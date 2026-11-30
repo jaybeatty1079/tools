@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Cold Christmas Challenge · Leaderboard</title>
+<!-- On the phone like an app (Jay's approved icon, media/icon). The manifest opens the icon on the home screen page. -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="media/icon/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cold Christmas">
+<meta name="theme-color" content="#0b1626">
+<meta name="description" content="Who's running the table at the Blue Chalk. Points, doors made and perfect runs in A Cold Christmas Challenge.">
+<style>
+:root { --night: #0b1324; --panel: #142039; --ink: #f6f1e4; --muted: #b9c2d3; --gold: #f2c14e; --line: rgba(246, 241, 228, .14); color-scheme: dark; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100vh; color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: radial-gradient(circle at 20% 10%, #1b2a4a 0, transparent 45%), var(--night); }
+main { max-width: 560px; margin: 0 auto; padding: 20px 16px 40px; }
+.back { color: var(--gold); text-decoration: none; font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; }
+h1 { font-family: Chalkduster, "Bradley Hand", "Segoe Print", Georgia, "Times New Roman", serif; font-size: clamp(1.5rem, 6vw, 2rem); margin: 8px 0 4px; line-height: 1.15; color: #eef6ff; text-shadow: 0 0 6px #ff2a2a, 0 0 22px #e01010, 0 0 48px #a00000; } /* the films' handwriting (Jay, 2026-11-27); see advent.html */
+h1 span { color: var(--gold); }
+.sub { color: var(--muted); margin: 0 0 16px; line-height: 1.4; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th { text-align: right; font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 700; padding: 6px 6px 8px; border-bottom: 1px solid var(--line); }
+td { text-align: right; padding: 10px 6px; border-bottom: 1px solid var(--line); }
+th:nth-child(2), td:nth-child(2) { text-align: left; }
+td:nth-child(1) { color: var(--muted); width: 2.2em; }
+td:nth-child(2) { font-weight: 700; overflow-wrap: anywhere; }
+td:nth-child(3) { color: var(--gold); font-weight: 800; }
+tr.top td:nth-child(1) { color: var(--gold); }
+.note { color: var(--muted); font-size: .85rem; line-height: 1.45; margin-top: 16px; }
+button { font: inherit; font-weight: 800; border: 0; border-radius: 12px; padding: 12px 16px; min-height: 44px; background: var(--gold); color: #2a1d00; cursor: pointer; margin-top: 16px; width: 100%; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+#msg { color: var(--muted); padding: 24px 0; text-align: center; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="advent.html#hall">‹ The hall</a>
+  <h1>Who’s running <span>the table</span></h1>
+  <p class="sub">Every first try in the hall, checked by replaying the strokes. A single shot is 1 point. A run is 1 a ball plus a bonus for clearing it, and the Break and Run on table 24 is worth the most.</p>
+  <p id="msg">Loading the chalkboard…</p>
+  <table id="board" hidden>
+    <thead><tr><th scope="col">#</th><th scope="col">Player</th><th scope="col">Points</th><th scope="col">Tables</th><th scope="col">First try</th><th scope="col">Runs</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <button id="img" type="button" hidden>Save the leaderboard picture for Facebook</button>
+  <p class="note" id="me" hidden></p>
+  <p class="note">Tables: tables made on the first try out of those played. First try: the share of the tables open so far that were made on the first try, with a star at 80, 90 and 100. Runs: runs cleared from the first ball to the last. Only your first real try at each table counts. Replays never change it, and late joiners can play every past table for full points.</p>
+  <p class="note"><a id="pageLink" hidden target="_blank" rel="noopener" style="color:var(--gold)">Drills and run-outs on Facebook ›</a> <a href="privacy.html" style="color:var(--muted)">Privacy</a></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.js"></script>
+<script src="shot/config.js"></script>
+<script src="shot/story.js"></script>
+<script src="shot/shots.js"></script>
+<script src="shot/progress.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id), C = window.RACKED_CONFIG || {};
+let rows = [];
+// First-try share: tables made on the first try out of the scored tables open so far. The marks are 80, 90 and 100.
+const P = Progress, OPEN = P.openCount(new Date(), /github\.io$/.test(location.hostname)), DAY = P.dayKey(new Date());
+const stars = m => m >= 100 ? ' ★★★' : m >= 90 ? ' ★★' : m >= 80 ? ' ★' : '';
+const byStrokes = SHOTS.filter(s => s.door <= OPEN && !s.match && !s.coming).length; // the server scores these; legend matches stay on the phone for now
+{ // this device's own line, with or without the server
+  const recs = {}; for (const s of SHOTS) { try { recs[s.door] = JSON.parse(localStorage.getItem('racked-shot-' + s.id)) || {}; } catch (e) { recs[s.door] = {}; } }
+  const t = P.summary(SHOTS, recs, OPEN, DAY);
+  if (t.plays) { $('me').textContent = `You, on this phone: ${t.made} of ${t.scored} shots made within their tries (${t.pct}%${stars(t.mark)}). ${t.plays} plays in all.`; $('me').hidden = false; }
+}
+if (C.page) { $('pageLink').href = C.page; $('pageLink').hidden = false; }
+(async function load() {
+  if (!C.url || !C.key || !window.supabase) { $('msg').textContent = 'The leaderboard opens with table 1 on December 1.'; return; }
+  const sb = window.supabase.createClient(C.url, C.key, { auth: { persistSession: false } });
+  const { data, error } = await sb.from('leaderboard').select('name,points,doors_made,perfect_runs,doors_played').limit(200);
+  if (error) { $('msg').textContent = 'The chalkboard didn’t load. Try again in a minute.'; return; }
+  rows = data || [];
+  if (!rows.length) { $('msg').textContent = 'Nobody’s on the board yet. Be the first.'; return; }
+  let rank = 0, prev = null;
+  $('rows').replaceChildren(...rows.map((r, i) => {
+    if (!prev || r.points !== prev.points || r.doors_made !== prev.doors_made) rank = i + 1; // ties share a place
+    prev = r;
+    const tr = document.createElement('tr'); if (rank <= 3) tr.className = 'top';
+    const pct = byStrokes ? Math.round(100 * r.doors_made / byStrokes) : 0;
+    for (const v of [rank, r.name, r.points, `${r.doors_made}/${r.doors_played}`, pct + '%' + stars(pct), r.perfect_runs]) { const td = document.createElement('td'); td.textContent = v; tr.append(td); }
+    r.rank = rank;
+    return tr;
+  }));
+  $('msg').hidden = true; $('board').hidden = false; $('img').hidden = false;
+})();
+
+// A square picture (1080 x 1080, shows in full in a Facebook feed) of the top ten, drawn on a canvas.
+$('img').onclick = async () => {
+  const S = 1080, c = document.createElement('canvas'); c.width = c.height = S;
+  const g = c.getContext('2d');
+  const bg = g.createRadialGradient(S * .25, S * .1, 10, S * .5, S * .5, S * .9); bg.addColorStop(0, '#1b2a4a'); bg.addColorStop(1, '#0b1324');
+  g.fillStyle = bg; g.fillRect(0, 0, S, S);
+  g.fillStyle = '#0e6b3b'; g.fillRect(60, 250, S - 120, 2);
+  g.textAlign = 'center'; g.fillStyle = '#f2c14e'; g.font = '700 30px system-ui, sans-serif'; g.fillText('THE HALL OF TABLES · LEADERBOARD', S / 2, 110);
+  g.fillStyle = '#f6f1e4'; g.font = '700 66px Georgia, serif'; g.fillText('A Cold Christmas Challenge', S / 2, 200);
+  const top = rows.slice(0, 10);
+  top.forEach((r, i) => {
+    const y = 320 + i * 66;
+    if (i % 2 === 0) { g.fillStyle = 'rgba(246,241,228,.05)'; g.fillRect(60, y - 44, S - 120, 62); }
+    g.textAlign = 'left'; g.fillStyle = r.rank <= 3 ? '#f2c14e' : '#b9c2d3'; g.font = '800 38px system-ui, sans-serif'; g.fillText(String(r.rank), 90, y);
+    g.fillStyle = '#f6f1e4'; g.font = '700 40px system-ui, sans-serif'; g.fillText(r.name.length > 20 ? r.name.slice(0, 19) + '…' : r.name, 170, y);
+    g.textAlign = 'right'; g.fillStyle = '#f2c14e'; g.font = '800 40px system-ui, sans-serif'; g.fillText(`${r.points} pts`, S - 90, y);
+  });
+  g.textAlign = 'center'; g.fillStyle = '#b9c2d3'; g.font = '500 28px system-ui, sans-serif';
+  g.fillText(`${rows.length} player${rows.length === 1 ? '' : 's'} · play every table at jaybeatty1079.github.io/tools/pool-advent`, S / 2, S - 60);
+  const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+  const file = new File([blob], 'racked-leaderboard.png', { type: 'image/png' });
+  if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: 'A Cold Christmas Challenge leaderboard' }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+};
+</script>
+</body>
+</html>

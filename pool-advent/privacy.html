@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Cold Christmas Challenge · Privacy</title>
+<meta name="description" content="What A Cold Christmas Challenge keeps when you sign in, and how to delete it.">
+<style>
+:root { --night: #0b1324; --ink: #f6f1e4; --muted: #b9c2d3; --gold: #f2c14e; color-scheme: dark; }
+body { margin: 0; color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--night); line-height: 1.5; }
+main { max-width: 620px; margin: 0 auto; padding: 20px 16px 48px; }
+a { color: var(--gold); }
+.back { text-decoration: none; font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; }
+h1 { font-family: Georgia, "Times New Roman", serif; margin: 8px 0 4px; }
+h2 { font-family: Georgia, "Times New Roman", serif; font-size: 1.2rem; margin: 24px 0 6px; }
+p, li { color: var(--muted); }
+strong { color: var(--ink); }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="advent.html#shop">‹ Back</a>
+  <h1>Privacy</h1>
+  <p>A Cold Christmas Challenge is a free pool game made for fun. You can play every table without signing in. Signing in only puts your scores on the public leaderboard.</p>
+
+  <h2>What we keep when you sign in</h2>
+  <ul>
+    <li><strong>From Facebook, Google or your email sign-in:</strong> your name, your email address and an account ID. Your email is never shown on the leaderboard.</li>
+    <li><strong>Your leaderboard name:</strong> first name and last initial unless you change it.</li>
+    <li><strong>Your first real try at each table:</strong> the strokes you took (aim, power, spin, where you placed the cue ball) and the score, so the game can check the score by replaying it.</li>
+  </ul>
+  <p>We don't post to your Facebook, see your friends list, run ads or sell anything. Scores and sign-ins are stored with Supabase, the database service the leaderboard runs on. Without signing in, your results stay in your own browser.</p>
+
+  <h2>Delete your data</h2>
+  <p><strong>Signed in:</strong> at the <a href="advent.html#shop">barber shop</a>, tap <strong>Delete my scores and sign-in</strong>. That removes your scores, your leaderboard name and your sign-in account right away.</p>
+  <p><strong>Can't sign in anymore?</strong> <span id="contact">Send a message to the game's Facebook page</span> with the name you played under, and it will be deleted within 30 days.</p>
+  <p>To remove the game from your Facebook account, go to Facebook Settings, then Apps and websites, and remove A Cold Christmas Challenge.</p>
+
+  <h2>Changes</h2>
+  <p>Last updated November 2026. If this page changes, the date here changes with it.</p>
+</main>
+<script src="shot/config.js"></script>
+<script>
+const page = (window.RACKED_CONFIG || {}).page, el = document.getElementById('contact');
+if (page) { const a = document.createElement('a'); a.href = page; a.textContent = el.textContent; el.replaceChildren(a); }
+</script>
+</body>
+</html>

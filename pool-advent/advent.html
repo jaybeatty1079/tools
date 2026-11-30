@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A Cold Christmas Challenge</title>
+<meta name="description" content="A free pool game for December. A new table opens every day until Christmas. Play the challenges. Unlock the mystery.">
+<!-- On the phone like an app (Jay's approved icon, media/icon). The manifest opens the icon on the home screen page. -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="media/icon/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cold Christmas">
+<meta name="theme-color" content="#0b1626">
+<meta property="og:title" content="A Cold Christmas Challenge">
+<meta property="og:description" content="A new table opens every day until Christmas. Play the challenges. Unlock the mystery.">
+<style>
+/* Three screens on one page: the opening (trailer), the barber shop (the only place), the hall of tables. Night blue, gold for what counts. */
+:root {
+  --night: #0b1324; --panel: #142039; --ink: #f6f1e4; --muted: #b9c2d3; --gold: #f2c14e; --red: #d63a3a; --felt: #0e6b3b; --line: rgba(246, 241, 228, .16);
+  --display: Chalkduster, "Bradley Hand", "Segoe Print", Georgia, "Times New Roman", serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; min-height: 100%; }
+body { color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: radial-gradient(circle at 50% 0, #1b2a4a 0, transparent 55%), var(--night); -webkit-tap-highlight-color: transparent; }
+main { max-width: 520px; margin: 0 auto; padding: 14px max(14px, env(safe-area-inset-right, 0px)) 32px max(14px, env(safe-area-inset-left, 0px)); text-align: center; }
+/* The handwriting of the teaser and trailer (Jay, 2026-11-27: "I like the handwriting font so we should keep that in the actual game too"). Chalkduster ships on
+   iPhones, iPads and Macs. Nothing is bundled or downloaded: Windows falls to Segoe Print, Android to the serif it had before. Headings only: it is wide and hard to read small. */
+h1, h2 { font-family: var(--display); margin: 0; line-height: 1.15; text-wrap: balance; outline: none; color: #eef6ff; text-shadow: 0 0 6px #ff2a2a, 0 0 22px #e01010, 0 0 48px #a00000; }
+h1 { font-size: clamp(1.5rem, 6.6vw, 2.1rem); }
+h1 span { color: #ff3030; text-shadow: 0 0 14px rgba(255, 40, 40, .55); } /* the films' red accent */
+h2 { font-size: 1.3rem; }
+.sub { color: var(--muted); margin: 8px 0; font-size: .95rem; }
+.btn { font: inherit; font-weight: 800; font-size: 1rem; min-height: 48px; padding: 12px 22px; border-radius: 14px; border: 1px solid var(--gold); background: var(--gold); color: #2a1d00; cursor: pointer; touch-action: manipulation; }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+a { color: var(--gold); }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.back { display: inline-block; min-height: 44px; line-height: 44px; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; text-decoration: none; }
+
+/* films */
+.film { position: relative; margin: 12px auto 8px; width: min(100%, calc((100dvh - 250px) * 9 / 16)); min-width: 200px; aspect-ratio: 9 / 16; border-radius: 16px; overflow: hidden; background: #000; box-shadow: 0 18px 40px rgba(0, 0, 0, .55); }
+.film video { width: 100%; height: 100%; display: block; object-fit: cover; }
+.playbtn { position: absolute; inset: 0; margin: auto; width: 84px; height: 84px; border-radius: 50%; border: 2px solid #fff; background: rgba(11, 19, 36, .6); color: #fff; font-size: 2rem; padding-left: 8px; cursor: pointer; touch-action: manipulation; }
+.overlay { position: fixed; inset: 0; z-index: 5; background: #05080f; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 14px; }
+.overlay .film { margin: 0; width: min(100%, calc((100dvh - 110px) * 9 / 16)); }
+.still { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; }
+.still svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.still div { position: relative; padding: 56px 16px 18px; background: linear-gradient(transparent, rgba(5, 8, 15, .94) 48px); }
+.still blockquote { margin: 0 0 4px; font-family: var(--display); font-size: 1.1rem; line-height: 1.3; }
+.still blockquote.long { font-size: .88rem; line-height: 1.4; }
+.still blockquote p { margin: 0 0 8px; color: inherit; font-size: inherit; letter-spacing: 0; text-transform: none; }
+.still p { margin: 0 0 12px; color: var(--muted); font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; }
+
+/* the street */
+.shop { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; border-radius: 16px; overflow: hidden; }
+.shop svg { display: block; width: 100%; height: auto; }
+.pole { animation: pole 1.2s linear infinite; }
+@keyframes pole { to { transform: translateY(12px); } }
+.flake { animation: fall 9s linear infinite; }
+.flake.b { animation-duration: 14s; }
+@keyframes fall { to { transform: translateY(430px); } }
+.glow { animation: glow 3.2s ease-in-out infinite alternate; }
+@keyframes glow { to { opacity: .78; } }
+.rooms { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; margin-top: 10px; }
+.rooms button { font-family: inherit; cursor: pointer; }
+.rooms a, .rooms button { display: grid; place-items: center; min-height: 64px; padding: 8px 6px; border-radius: 12px; border: 1px solid rgba(242, 193, 78, .5); background: linear-gradient(#3a2c12, #1c1609); color: var(--gold); font-weight: 800; font-size: .82rem; line-height: 1.15; text-decoration: none; }
+.rooms.new a { animation: lit 1.4s ease-out 3; }
+@keyframes lit { from { box-shadow: 0 0 0 0 rgba(242, 193, 78, .9); } to { box-shadow: 0 0 0 16px rgba(242, 193, 78, 0); } }
+.links { margin-top: 14px; font-size: .85rem; }
+/* "Play it like an app": the card on the first visit, and the steps in a dialog */
+.lb.app { margin: 0 0 12px; } .lb.app b { color: var(--ink); } .lb.app .btn { min-height: 44px; padding: 8px 16px; font-size: .92rem; }
+dialog { max-width: min(92vw, 420px); padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); color: var(--ink); }
+dialog::backdrop { background: rgba(4, 8, 16, .72); }
+dialog h2 { margin: 0 0 8px; } dialog ol { margin: 0 0 10px; padding-left: 1.3em; line-height: 1.45; text-align: left; } dialog li { margin: 7px 0; } dialog p { margin: 0 0 14px; color: var(--muted); font-size: .92rem; }
+.links a, .links button { display: inline-block; min-height: 44px; line-height: 44px; padding: 0 8px; color: var(--muted); background: none; border: 0; font: inherit; text-decoration: underline; cursor: pointer; }
+
+/* the hall */
+.score { margin: 6px 0 4px; font-weight: 800; color: var(--gold); font-variant-numeric: tabular-nums; }
+.bar { position: relative; height: 10px; border-radius: 5px; background: var(--panel); border: 1px solid var(--line); margin: 0 4px; }
+.bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; background: linear-gradient(90deg, #f08a24, var(--gold)); width: calc(var(--p, 0) * 100%); }
+.bar b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--muted); }
+.marks { position: relative; height: 20px; margin: 2px 4px 10px; font-size: .7rem; font-weight: 800; color: var(--muted); }
+.marks span { position: absolute; top: 2px; transform: translateX(-50%); }
+.marks span.hit { color: var(--gold); }
+.hall { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 8px; }
+.tile { display: block; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-decoration: none; cursor: pointer; touch-action: manipulation; border-radius: 10px; }
+.tile svg { display: block; width: 100%; height: auto; }
+.tile .cap { display: block; margin-top: 2px; font-size: .68rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.tile .wood { fill: #5a3219; } .tile .felt { fill: #12804a; } .tile .pk { fill: #050505; } .tile .lamp { fill: url(#lampG); }
+.tile .num { fill: #f6f1e4; font: 800 22px Georgia, serif; text-anchor: middle; }
+.tile .mk { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; display: none; }
+.tile.made .felt { fill: #0e6b3b; stroke: var(--gold); stroke-width: 2.5; } .tile.made .cap { color: var(--gold); }
+.tile.made .mk.y { display: block; stroke: var(--gold); }
+.tile.missed .mk.n { display: block; stroke: #ff6b6b; } .tile.missed .cap { color: #ff9c9c; }
+.tile.rest .lamp { opacity: .3; }
+.tile.dark { cursor: default; }
+.tile.dark .wood { fill: #1c120b; } .tile.dark .felt { fill: #0c1a14; } .tile.dark .lamp { display: none; } .tile.dark .num { fill: #45566a; } .tile.dark .cap { color: #45566a; }
+.tile.coming { cursor: default; }
+.tile.coming .felt { fill: #2a2140; } .tile.coming .lamp { opacity: .35; } .tile.coming .num { fill: #b9a9e8; } .tile.coming .cap { color: #b9a9e8; }
+.tile .star { fill: var(--gold); } .tile.dark .star { fill: #45566a; }
+.review { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; border: 1px dashed var(--line); border-radius: 12px; padding: 10px; font-size: .8rem; color: var(--muted); }
+.review b { width: 100%; color: var(--ink); }
+.review button { font: inherit; font-size: .8rem; min-height: 40px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; }
+
+/* sign-in (shown once config.js has the Supabase keys) */
+.lb { margin: 16px 0 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: rgba(20, 32, 57, .7); font-size: .9rem; color: var(--muted); }
+.lb p { margin: 0 0 10px; }
+.lb .row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; align-items: center; }
+.lb button, .lb input { font: inherit; font-size: .9rem; border-radius: 10px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); }
+.lb .g { background: #fff; color: #1f1f1f; font-weight: 700; border-color: #dadce0; display: inline-flex; align-items: center; gap: 8px; }
+.lb .fb { background: #1877F2; color: #fff; font-weight: 700; border-color: #1877F2; display: inline-flex; align-items: center; gap: 8px; }
+.lb .linkish { background: none; border: 0; color: var(--muted); text-decoration: underline; font-size: .8rem; margin-top: 4px; }
+.lb input { background: #0b1324; color: var(--ink); min-width: 0; flex: 1 1 140px; }
+.lb .ghost { background: transparent; color: var(--ink); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #111; color: #fff; padding: 10px 16px; border-radius: 99px; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 10; white-space: nowrap; }
+#toast.show { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .pole, .flake, .glow, .rooms.new a { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <!-- 1. The opening: the trailer. First visit it plays through; later visits get Skip. -->
+  <section id="s-open" hidden>
+    <h1 tabindex="-1">A Cold <span>Christmas</span> Challenge</h1>
+    <div class="film">
+      <video id="trailer" playsinline preload="metadata" width="540" height="960" poster="media/trailer-poster.jpg" src="media/trailer.mp4"></video>
+      <button class="playbtn" id="tPlay" type="button" aria-label="Play the trailer">▶</button>
+    </div>
+    <p class="sub">Play the challenges. Unlock the mystery.</p>
+    <button class="btn ghost" id="tSkip" type="button" hidden>Skip ›</button>
+  </section>
+
+  <!-- 2. The barber shop: the only place to go. One side room appears for each legend beaten, in Jay's order: post office, grocery, bowling alley. -->
+  <section id="s-shop" hidden>
+    <!-- Jay, 2026-11-27: "I don't like the "Frank's Barber"... Have it say Barber Shop and no person in the window... We can have "point pleasant somewhere, but we should also have "Welcome Pool Player"." DEFAULT: Point Pleasant sits in the line under the greeting. -->
+    <h2 tabindex="-1">Welcome Pool Player</h2>
+    <p class="sub" id="shopLine">Point Pleasant. One light is on.</p>
+    <section class="lb app" id="appCard" hidden aria-label="Play it like an app">
+      <p><b>Play it like an app</b><br>Put the game on your home screen and it’s one tap every night. Do it before you play your first table: your progress stays with the icon.</p>
+      <div class="row"><button class="btn" id="appShow" type="button">Show me how</button><button class="btn ghost" id="appLater" type="button">Not now</button></div>
+    </section>
+    <button class="shop" id="shop" type="button" aria-label="Barber Shop. Go in."></button>
+    <div class="rooms" id="rooms" hidden>
+      <!-- Jay, 2026-11-27: once the Post Office is open, "you now have the Barber Shop which has the main room, and a Post office": two places, side by side -->
+      <button type="button" data-room="shop" id="shopBtn">Barber Shop</button>
+      <a data-room="post" data-name="Post Office" href="shot/shot.html?room=post">Post Office</a>
+      <a data-room="grocery" data-name="Riverside Market" href="shot/shot.html?room=grocery">Riverside Market</a>
+      <a data-room="bowl" data-name="Pleasant Lanes" href="shot/shot.html?room=bowl">Pleasant Lanes</a>
+    </div>
+    <section class="lb" id="lb" hidden aria-label="Leaderboard sign-in">
+      <div id="lbOut">
+        <p>Sign in once and every first try goes on the leaderboard.</p>
+        <div class="row"><button class="fb" id="fbBtn" type="button" hidden><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4h-3V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>Continue with Facebook</button><button class="g" id="gBtn" type="button"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.7 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-5 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>Sign in with Google</button><div id="gsi" hidden></div></div>
+        <form class="row" id="mailForm" hidden style="margin-top:8px"><label class="visually-hidden" for="mail">Email</label><input type="email" id="mail" placeholder="or your email" autocomplete="email" required><button class="ghost" type="submit">Email me a code</button></form>
+        <form class="row" id="codeForm" hidden style="margin-top:8px"><label class="visually-hidden" for="code">6-digit code from the email</label><input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="6-digit code" required><button class="ghost" type="submit">Sign in</button></form>
+        <p id="inAppHint" hidden>To sign in, open this page in Safari or Chrome (tap ••• then Open in browser).</p>
+      </div>
+      <div id="lbIn" hidden>
+        <div class="row"><label for="pname">Playing as</label><input id="pname" maxlength="24" autocomplete="nickname"><button class="ghost" id="outBtn" type="button">Sign out</button></div>
+        <button class="linkish" id="delBtn" type="button">Delete my scores and sign-in</button>
+      </div>
+    </section>
+    <p class="links"><a href="#open">Trailer</a> <a href="leaderboard.html">Leaderboard</a> <button id="appLink" type="button" hidden>Play it like an app</button> <a id="pageLink" hidden target="_blank" rel="noopener">Drills on Facebook</a> <a href="privacy.html">Privacy</a></p>
+  </section>
+
+  <dialog id="appDlg" closedby="any" aria-labelledby="appDlgH"><h2 id="appDlgH">Play it like an app</h2><ol id="appSteps"></ol>
+    <p>From now on, play from the icon. A new table opens every night at midnight.</p><button class="btn" id="appClose" type="button">Got it</button></dialog>
+
+  <!-- 3. The hall of tables. -->
+  <section id="s-hall" hidden>
+    <a class="back" href="#shop">‹ Barber shop</a>
+    <h2 tabindex="-1">The hall</h2>
+    <p class="score" id="score" aria-live="polite"></p>
+    <div class="bar" id="bar"><i></i><b style="left:80%"></b><b style="left:90%"></b></div>
+    <div class="marks" id="marks"><span style="left:80%">80</span><span style="left:90%">90</span><span style="left:98%">100</span></div>
+    <div class="hall" id="hall"></div>
+    <p class="links"><a href="leaderboard.html">Leaderboard</a> <a id="shopLink" hidden target="_blank" rel="noopener">The 2027 pool calendar</a></p>
+    <div class="review" id="review" hidden>
+      <b>Review build (hidden on the live page): every table is open.</b>
+      <a href="shot/shot.html?door=1&review">Shoot any table as often as you like, with a make count</a>
+      <button id="rvSession" type="button">Start a new session</button>
+      <button id="rvJean" type="button"></button>
+      <button id="rvLegends" type="button"></button>
+      <button id="rvFilms" type="button">Show the films again</button>
+      <button id="rvReset" type="button">Reset everything</button>
+    </div>
+  </section>
+</main>
+
+<!-- Scene one: plays the first time through the barber shop door. No film file yet: a still, then on to the hall.
+     The same still carries Frank's line the day after Jean B is beaten, until a film replaces it. -->
+<div class="overlay" id="film" hidden>
+  <div class="film">
+    <video id="scene" playsinline width="540" height="960"></video>
+    <div class="still" id="still" hidden>
+      <svg viewBox="0 0 270 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="270" height="480" fill="#0a0d14"/><rect x="0" y="330" width="270" height="150" fill="#16110d"/><rect x="88" y="90" width="94" height="250" fill="#241a12"/><polygon points="96,98 174,98 150,330 96,330" fill="#f2c14e" opacity=".9"/><polygon points="96,330 150,330 230,480 40,480" fill="#f2c14e" opacity=".16"/><rect x="150" y="98" width="24" height="232" fill="#3a2a1c"/><circle cx="156" cy="218" r="3.5" fill="#f2c14e"/><rect x="112" y="150" width="14" height="150" rx="6" fill="#0a0d14"/><circle cx="119" cy="142" r="8" fill="#0a0d14"/></svg>
+      <div><blockquote id="stillQuote"></blockquote><p id="stillWho"></p><button class="btn" id="stillGo" type="button"></button></div>
+    </div>
+  </div>
+  <button class="btn ghost" id="sSkip" type="button" hidden>Skip ›</button>
+</div>
+<div id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.js"></script>
+<script src="shot/config.js"></script>
+<script src="shot/net.js"></script>
+<script src="shot/story.js"></script>
+<script src="shot/shots.js"></script>
+<script src="shot/progress.js"></script>
+<script>
+'use strict';
+const SHOP_URL = ''; // the Etsy link for the 2027 calendar goes here once the shop exists
+const $ = id => document.getElementById(id), P = Progress, params = new URLSearchParams(location.search), pv = params.has('preview') ? '&preview' : '';
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+// Tables open by date on the public page only. Anywhere else (localhost, the review link) or with ?preview, all 25 are open.
+const LIVE = /github\.io$/.test(location.hostname) && !params.has('preview');
+const OPEN = P.openCount(new Date(), LIVE), DAY = P.dayKey(new Date());
+let sess = P.session(store.get('racked-session'), Date.now()); store.set('racked-session', sess);
+const seen = store.get('racked-seen'); // { trailer, scene1: 'film' | 'still', rooms: how many side rooms were on the street last time, frank6 }
+const mark = (k, v = true) => { seen[k] = v; store.set('racked-seen', seen); };
+const rec = d => store.get('racked-shot-d' + d);
+const LEG = P.ROOM_AFTER; // the legends' tables: Jean B (post office), Ralph (grocery), Mr. Morales (bowling alley)
+const jeanBeaten = () => P.legendState(rec(LEG.post), DAY).beaten, laterBeaten = () => P.legendState(rec(LEG.grocery), DAY).beaten && P.legendState(rec(LEG.bowl), DAY).beaten;
+
+let toastTimer;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200); }
+
+// ---------- screens: #open, #shop, #hall. The hash is the history, so the phone's Back button works. ----------
+const SCREENS = { open: 'A Cold Christmas Challenge', shop: 'The barber shop · A Cold Christmas Challenge', hall: 'The hall of tables · A Cold Christmas Challenge' };
+function show() {
+  const name = SCREENS[location.hash.slice(1)] ? location.hash.slice(1) : 'open';
+  for (const k in SCREENS) $('s-' + k).hidden = k !== name;
+  document.title = SCREENS[name];
+  if (name !== 'open') $('trailer').pause(); else $('tSkip').hidden = !seen.trailer;
+  if (name === 'shop') drawShop();
+  if (name === 'hall') drawHall();
+  $('s-' + name).querySelector('h1, h2').focus({ preventScroll: true });
+  scrollTo(0, 0);
+}
+const go = name => { if (location.hash === '#' + name) show(); else location.hash = name; };
+addEventListener('hashchange', show);
+
+// ---------- films ----------
+// Plays a film from a tap. done() when it ends or is skipped; missing() when the file can't play. Skip shows when allowed, or if nothing has started after 10 seconds.
+function playFilm(v, { skip, canSkip, done, missing }) {
+  let over = false, started = false;
+  const end = fn => { if (over) return; over = true; clearTimeout(timer); v.pause(); fn(); };
+  const timer = setTimeout(() => { if (!started) skip.hidden = false; }, 10000);
+  v.onended = () => end(done); v.onerror = () => end(missing);
+  v.onplaying = () => { started = true; v.controls = true; }; // the browser's own controls: pause, volume, scrub
+  skip.hidden = !canSkip; skip.onclick = () => end(done);
+  if (v.error) return end(missing);
+  v.play().catch(() => { v.controls = true; });
+}
+$('tPlay').onclick = () => {
+  $('tPlay').hidden = true;
+  const next = () => { mark('trailer'); $('tPlay').hidden = false; go('shop'); };
+  playFilm($('trailer'), { skip: $('tSkip'), canSkip: !!seen.trailer, done: next, missing: next });
+};
+$('tSkip').onclick = () => go('shop');
+
+// A still with a line on it, in the film slot: the stand-in for a film that isn't made yet. quote: one string, or a list of paragraphs.
+function showStill(quote, who, label, next) {
+  const q = $('stillQuote'), paras = [].concat(quote);
+  q.replaceChildren(...paras.map(t => Object.assign(document.createElement('p'), { textContent: t }))); q.classList.toggle('long', paras.join('').length > 60);
+  $('stillWho').textContent = who; $('stillGo').textContent = label;
+  $('film').hidden = false; $('scene').hidden = true; $('sSkip').hidden = true; $('still').hidden = false;
+  $('stillGo').onclick = () => { $('film').hidden = true; next(); }; $('stillGo').focus();
+}
+// Frank, the day after Jean B is beaten (Jay's words). Shown once, on the way through the shop.
+// Jay's wording: he first wrote "the Bowling Alley"; when his 2026-11-27 order made Jean B open the Post Office he said to swap the place name for "Post Office".
+// 2026-11-27 evening: Jay wrote a scene with Chris for this moment (the film media/room-post.mp4); 2026-11-28 he gave its lines to Frank, not Vincent. It replaces Frank's Post Office line, so that sentence is
+// out (the films session's reading; Jay has not said it in those words). The card is now only the stand-in while the film file does not exist.
+// The line as it was: “Great shooting yesterday. You beat one of our LEGENDS. Each legend you beat, unlocks a side challenge. I’m guessing you saw the Post Office on the way here?”
+const FRANK_6 = ['“Great shooting yesterday. You beat one of our LEGENDS. Each legend you beat, unlocks a side challenge.”',
+  '“Well there’s a table waiting for you there, when you get around to it...”'];
+// The day after a legend is beaten, the first time through the barber shop door: that legend's side room is introduced, and from then on the street is the new
+// home screen, the Barber Shop and the room side by side (Jay: "From there, you should be taken to a new home screen which shows the Barber shop and now the new
+// Post Office"). Plays once, with Skip. With no film file the street still changes that day. DEFAULT (films session): the same for the rooms after Ralph and Mr. Morales.
+function roomIntro(room) {
+  const k = 'room-' + room, box = $('film'), v = $('scene');
+  const done = () => { mark(k); box.hidden = true; v.onerror = null; v.removeAttribute('src'); v.load(); drawShop(); go('shop'); };
+  box.hidden = false; $('still').hidden = true; v.hidden = false; v.controls = false; v.src = `media/${k}.mp4`;
+  playFilm(v, { skip: $('sSkip'), canSkip: true, done, missing: () => room === 'post' ? showStill(FRANK_6, 'Frank', 'Continue', done) : done() }); // DEFAULT (Claude): no film yet, so Frank's two lines stand in for the Post Office
+}
+// Through the barber shop door. Scene one plays the first time; after that, straight to the hall.
+function enter() {
+  if (OPEN < 1) return toast('The door opens December 1.');
+  for (const room in LEG) { const g = rec(LEG[room]).legend || {}; if (g.wonDay && g.wonDay !== DAY && !seen['room-' + room]) return roomIntro(room); }
+  if (seen.scene1 === 'film') return go('hall');
+  const again = seen.scene1 === 'still', box = $('film'), v = $('scene');
+  const close = () => { box.hidden = true; v.onerror = null; v.removeAttribute('src'); v.load(); go('hall'); };
+  box.hidden = false; $('still').hidden = true; v.hidden = false; v.controls = false; v.src = 'media/scene-one.mp4';
+  playFilm(v, { skip: $('sSkip'), canSkip: false, done: () => { mark('scene1', 'film'); close(); },
+    missing: () => { // no film file yet: the still once, then nothing until the film exists
+      if (again) return close();
+      mark('scene1', 'still'); showStill('“Good luck, pool player. Table 1 awaits.”', 'Vincent', 'To the tables ›', close);
+    } });
+}
+$('shop').onclick = $('shopBtn').onclick = enter;
+
+// ---------- the street, drawn in code: an empty town at night, one lit barber shop ----------
+function drawShop() {
+  const snow = [...Array(26)].map((_, i) => `<circle class="flake${i % 2 ? ' b' : ''}" style="animation-delay:-${(i * 1.7) % 14}s" cx="${(i * 47) % 360}" cy="${-10 - (i * 13) % 40}" r="${1 + i % 3 * .5}" fill="#dfe8f5" opacity=".7"/>`).join('');
+  const dark = (x, w, h) => `<rect x="${x}" y="${300 - h}" width="${w}" height="${h}" fill="#111c33"/>` + [0, 1].map(k => `<rect x="${x + 10 + k * (w / 2 - 4)}" y="${300 - h + 16}" width="${w / 2 - 18}" height="22" fill="#070c17"/>`).join('');
+  const stripes = [...Array(10)].map((_, i) => `<polygon points="0,${i * 12 - 24} 12,${i * 12 - 30} 12,${i * 12 - 24} 0,${i * 12 - 18}" fill="${i % 2 ? '#d63a3a' : '#3f6fb5'}"/>`).join('');
+  $('shop').innerHTML = `<svg viewBox="0 0 360 400" role="img" aria-label="A dark, empty street in the snow. One barber shop has its lights on."><defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070b16"/><stop offset="1" stop-color="#16233f"/></linearGradient>
+    <radialGradient id="warm" cx="50%" cy="60%" r="60%"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#e8a13a"/></radialGradient>
+    <clipPath id="poleClip"><rect x="0" y="0" width="12" height="60" rx="3"/></clipPath></defs>
+    <rect width="360" height="400" fill="url(#sky)"/>
+    ${dark(-10, 90, 150)}${dark(278, 100, 170)}${dark(70, 40, 190)}
+    <rect x="0" y="300" width="360" height="100" fill="#c9d6ea"/><rect x="0" y="300" width="360" height="8" fill="#e9f0fa"/>
+    <polygon class="glow" points="120,300 250,300 300,400 70,400" fill="#f2c14e" opacity=".28"/>
+    <rect x="104" y="120" width="162" height="180" fill="#3b2219"/><rect x="104" y="120" width="162" height="10" fill="#e9f0fa"/>
+    <rect x="116" y="138" width="138" height="30" rx="4" fill="#12213a" stroke="#f2c14e" stroke-width="1.5"/>
+    <text x="185" y="158" text-anchor="middle" font-family="Georgia,serif" font-size="13" font-weight="700" fill="#f2c14e" letter-spacing="1">BARBER SHOP</text>
+    <rect class="glow" x="118" y="182" width="74" height="78" rx="3" fill="url(#warm)"/><path d="M118 221 H192 M155 182 V260" stroke="#3b2219" stroke-width="3"/>
+    <rect x="206" y="182" width="46" height="118" rx="3" fill="#24130d"/><rect class="glow" x="212" y="190" width="34" height="56" rx="2" fill="url(#warm)"/><circle cx="214" cy="256" r="3" fill="#f2c14e"/>
+    <g transform="translate(92,196)"><rect x="-2" y="-8" width="16" height="8" rx="3" fill="#c9cfd8"/><g clip-path="url(#poleClip)"><rect width="12" height="60" fill="#f6f1e4"/><g class="pole">${stripes}</g></g><rect x="-2" y="60" width="16" height="8" rx="3" fill="#c9cfd8"/></g>
+    ${snow}</svg>`;
+  $('shopLine').textContent = OPEN < 1 ? 'Point Pleasant. The door opens December 1.' : 'Point Pleasant. One light is on.';
+  const open = P.roomsOpen(Object.fromEntries(Object.values(P.ROOM_AFTER).map(d => [d, rec(d)]))); let n = 0;
+  const DONE = { post: r => (r.masse || {}).won, grocery: r => (r.three || {}).won, bowl: r => (r.bowl || {}).won }; // each room's challenge, completed
+  for (const a of $('rooms').children) {
+    const room = a.dataset.room; if (room === 'shop') continue; // the barber shop is always there
+    a.hidden = !(open[room] && seen['room-' + room]); if (!a.hidden) n++; if (pv && !a.href.includes('preview')) a.href += pv; // on the street only once it has been introduced, the day after
+    a.textContent = a.dataset.name + (DONE[room](store.get('racked-room-' + room)) ? ' ★' : ''); // completed: a gold star (Jay: "When someone completes the Post Office, it has a gold star")
+  }
+  $('rooms').hidden = !n;
+  if (n) { $('rooms').classList.toggle('new', seen.rooms !== n); mark('rooms', n); } // a room that wasn't there last time pulses
+}
+
+// ---------- the hall: 25 tables, lit when open (table 25 is Christmas Day, the final table) ----------
+const STAR = (x, y, r) => `<polygon class="star" points="${[...Array(10)].map((_, k) => { const a = -Math.PI / 2 + k * Math.PI / 5, q = k % 2 ? r * .45 : r; return (x + q * Math.cos(a)).toFixed(1) + ',' + (y + q * Math.sin(a)).toFixed(1); }).join(' ')}"/>`;
+let LEFT = 0; // tables still to complete before table 25 opens (set in drawHall). Jay: "Table 25 opens only when all other tables have been completed"; the tile's wording is a DEFAULT
+function tile(s) {
+  const d = s.door, shut = d === SHOTS.length && d <= OPEN && LEFT > 0, open = d <= OPEN && !shut, r = rec(d), f = P.checks(r, s), n = f.length, tried = f.filter(Boolean).length, made = f.filter(x => x === 'made').length;
+  const beaten = s.match && P.legendState(r, DAY).beaten;
+  const first = n === 1 ? f[0] : tried && made === n ? 'made' : ''; // a five-shot table earns the gold check with all five made, each within its three tries (Jay, 2026-11-27)
+  const state = !open ? 'dark' : s.coming ? 'coming' : first || 'new';
+  const done = P.complete(r, s); // completed: the check, and the table page opens nothing to play (Jay, 2026-11-28)
+  const rest = open && !done && !s.match && !s.coming && P.dayState(r, s.perDay ? DAY : sess.id, n).locked; // table 23 counts its five chances by calendar day
+  const cap = shut ? `${LEFT} left` : !open ? `Dec ${d}` : s.coming ? 'Coming' : n > 1 ? (tried ? `${made} of ${n}` : `${n} shots`) : first === 'made' ? 'Made' : beaten ? 'Beaten' : first === 'missed' ? 'Missed' : s.match ? s.match.name : 'Open';
+  const how = n > 1 ? (tried ? `${made} of ${n} shots made` : `${n} shots, not played`) : first === 'made' ? 'made' : first === 'missed' ? 'not made yet' : 'not played';
+  const say = shut ? `Finish every table to open this one. ${LEFT} table${LEFT === 1 ? '' : 's'} left` : !open ? `Table ${d} opens December ${d}` : s.coming ? `Table ${d}: ${(s.coming.night || 'legend night').toLowerCase()}, coming` : `Table ${d}${s.match ? ', ' + s.match.name : ''}: ${how}${r.plays ? `, played ${r.plays} time${r.plays === 1 ? '' : 's'}` : ''}${done ? ', completed' : rest ? (s.perDay ? ', locked until tomorrow' : ', locked until your next visit') : ''}`;
+  const art = `<svg viewBox="0 0 60 96" aria-hidden="true"><polygon class="lamp" points="30,0 4,34 56,34"/><rect class="wood" x="6" y="16" width="48" height="78" rx="6"/><rect class="felt" x="11" y="21" width="38" height="68" rx="2"/>
+    ${[[11, 21], [49, 21], [11, 55], [49, 55], [11, 89], [49, 89]].map(([x, y]) => `<circle class="pk" cx="${x}" cy="${y}" r="2.8"/>`).join('')}
+    ${s.legend ? STAR(30, 34, 6) : ''}<text class="num" x="30" y="${s.legend ? 64 : 62}">${d}</text>
+    <path class="mk y" d="M21 76 l6 6 l12 -13"/><path class="mk n" d="M23 70 l14 12 M37 70 l-14 12"/></svg><span class="cap">${cap}</span>`;
+  return open && !s.coming ? `<a class="tile ${state}${rest ? ' rest' : ''}" href="shot/shot.html?door=${d}${pv}" aria-label="${say}">${art}</a>`
+    : `<button type="button" class="tile ${state}" aria-disabled="true" aria-label="${say}" data-say="${s.coming && open ? (s.coming.night || 'Legend night') + '. Coming.' : say + '.'}">${art}</button>`;
+}
+function drawHall() {
+  const recs = {}; for (const s of SHOTS) recs[s.door] = rec(s.door);
+  LEFT = P.tablesLeft(SHOTS, recs);
+  const t = window.rackedTotals = P.summary(SHOTS, recs, OPEN, DAY); // the leaderboard's numbers for this player
+  $('score').textContent = OPEN < 1 ? 'Table 1 opens December 1.' : `Made: ${t.made} of ${t.scored} shots · ${t.pct}%`;
+  $('bar').style.setProperty('--p', t.share);
+  [...$('marks').children].forEach(el => el.classList.toggle('hit', t.mark >= +el.textContent));
+  $('hall').innerHTML = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lampG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".85"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></linearGradient></defs></svg>` + SHOTS.map(tile).join('');
+  if (SHOP_URL) { $('shopLink').href = SHOP_URL; $('shopLink').hidden = false; }
+  $('review').hidden = LIVE; $('rvJean').textContent = jeanBeaten() ? 'Un-beat Jean B (hide the post office)' : 'Mark Jean B beaten yesterday (the Post Office scene at the shop door)';
+  $('rvLegends').textContent = laterBeaten() ? 'Un-beat Ralph and Mr. Morales (hide their rooms)' : 'Mark Ralph and Mr. Morales beaten (grocery, bowling alley)';
+}
+$('hall').addEventListener('click', e => { const b = e.target.closest('button.tile'); if (b) toast(b.dataset.say); });
+
+// review controls (not on the live page)
+$('rvSession').onclick = () => { sess = { id: String(Date.now()), at: Date.now() }; store.set('racked-session', sess); drawHall(); toast('New session: tables played are open again.'); };
+const setBeaten = (d, on, day) => { const r = rec(d); if (on) r.legend = { firstDay: day, wonDay: day }; else delete r.legend; store.set('racked-shot-d' + d, r); };
+$('rvJean').onclick = () => { setBeaten(LEG.post, !jeanBeaten(), 'the day before'); delete seen.rooms; delete seen['room-post']; store.set('racked-seen', seen); drawHall(); };
+$('rvLegends').onclick = () => { const on = !laterBeaten(); setBeaten(LEG.grocery, on, 'the day before'); setBeaten(LEG.bowl, on, 'the day before'); delete seen['room-grocery']; delete seen['room-bowl']; store.set('racked-seen', seen); drawHall(); };
+$('rvFilms').onclick = () => { delete seen.trailer; delete seen.scene1; for (const room in LEG) delete seen['room-' + room]; store.set('racked-seen', seen); go('open'); };
+$('rvReset').onclick = () => { if (!confirm('Clear every result, prize and setting for this game on this device?')) return; for (const k of Object.keys(localStorage)) if (k.startsWith('racked')) localStorage.removeItem(k); location.href = location.pathname + location.search; };
+
+show();
+</script>
+<script>
+// Sign-in bar: hidden until config.js has the Supabase keys. Signing in sends every first try saved on this device.
+(async function () {
+  if (!window.Net || !Net.on) return;
+  $('lb').hidden = false; $('mailForm').hidden = !Net.email; $('fbBtn').hidden = !Net.fb; $('gBtn').hidden = Net.inApp || Net.gis;
+  $('inAppHint').hidden = !(Net.inApp && !Net.fb && !Net.email);
+  if (window.RACKED_CONFIG.page) { $('pageLink').href = RACKED_CONFIG.page; $('pageLink').hidden = false; }
+  const short = u => { const f = String(u?.user_metadata?.full_name || u?.user_metadata?.name || '').trim().split(/\s+/).filter(Boolean); return f.length ? f[0] + (f[1] ? ' ' + f[f.length - 1][0] + '.' : '') : ''; };
+  async function showUser(u) {
+    $('lbOut').hidden = !!u; $('lbIn').hidden = !u;
+    if (!u) return;
+    if (!Net.name()) Net.setName(short(u) || 'Player');
+    $('pname').value = Net.name();
+    const n = await Net.syncAll();
+    if (n) toast(`${n} result${n === 1 ? '' : 's'} sent to the leaderboard`);
+  }
+  $('gBtn').onclick = () => Net.google();
+  // Google's own button, signing in on this page (see Net.googleButton). If its script cannot load, the redirect button comes back.
+  if (Net.gis && !Net.inApp) Net.googleButton($('gsi'), () => toast('Google sign-in didn’t go through. Try again.')).then(() => { $('gsi').hidden = false; }, () => { $('gBtn').hidden = false; });
+  $('fbBtn').onclick = () => Net.facebook();
+  let mail = '';
+  $('mailForm').onsubmit = async e => {
+    e.preventDefault(); mail = $('mail').value.trim();
+    const { error } = await Net.sendCode(mail);
+    if (error) return toast('That didn’t send. Check the address and try again.');
+    $('mailForm').hidden = true; $('codeForm').hidden = false; $('code').focus(); toast('Check your email for a 6-digit code.');
+  };
+  $('codeForm').onsubmit = async e => {
+    e.preventDefault();
+    const { error } = await Net.verifyCode(mail, $('code').value);
+    if (error) return toast('That code didn’t work. Try again or ask for a new one.');
+    $('codeForm').hidden = true; $('mailForm').hidden = !Net.email; $('code').value = '';
+  };
+  $('delBtn').onclick = async () => {
+    if (!confirm('Delete your scores, your name on the leaderboard and your sign-in? This can’t be undone.')) return;
+    toast(await Net.deleteMe() ? 'Deleted. You’re off the leaderboard.' : 'That didn’t go through. Try again in a minute.');
+    showUser(null); show();
+  };
+  $('outBtn').onclick = async () => { await Net.signOut(); showUser(null); };
+  $('pname').onchange = () => { const v = $('pname').value.trim(); if (v) Net.saveName(v).then(() => toast('Name saved')); };
+  Net.onChange(u => showUser(u));
+  showUser(await Net.user());
+})();
+// "Play it like an app" (Jay wants players to put the game on their phone; the words are the short in-game version in social/add-to-home-screen.md).
+// The card shows once, before table 1 is played: on iPhone the home screen icon keeps its own saved progress, apart from Safari and Facebook. After that
+// it is a small link. Only on a phone, only that phone's steps, the "open in Safari/Chrome" step first inside Facebook or Instagram, and nothing at all
+// when the game is already running from the icon. Off the live site, ?app=ios or ?app=android (and &inapp) shows it for review.
+(function () {
+  const ua = navigator.userAgent, forced = !LIVE && params.get('app');
+  const os = forced || (/iPhone|iPad|iPod/.test(ua) || navigator.maxTouchPoints > 1 && /Macintosh/.test(ua) ? 'ios' : /Android/.test(ua) ? 'android' : '');
+  if (!['ios', 'android'].includes(os) || matchMedia('(display-mode: standalone)').matches || navigator.standalone) return;
+  const inApp = /FBAN|FBAV|FB_IAB|Instagram/i.test(ua) || !LIVE && params.has('inapp');
+  const steps = os === 'ios'
+    ? [inApp && 'Tap ••• (top right), then <b>Open in external browser</b>.', 'In Safari, tap the <b>Share</b> button (the square with the arrow pointing up).', 'Scroll down and tap <b>Add to Home Screen</b>.', 'Tap <b>Add</b>. The icon lands on your home screen.']
+    : [inApp && 'Tap ⋮ (top right), then <b>Open in Chrome</b>.', 'In Chrome, tap ⋮ (top right).', 'Tap <b>Add to Home screen</b> (it may say <b>Install app</b>).', 'Tap <b>Add</b> or <b>Install</b>.'];
+  $('appSteps').innerHTML = steps.filter(Boolean).map(s => `<li>${s}</li>`).join('');
+  const first = !seen.app && !Object.keys(rec(1)).length; // first visit, table 1 not touched
+  const later = () => { mark('app'); $('appCard').hidden = true; $('appLink').hidden = false; };
+  $('appCard').hidden = !first; $('appLink').hidden = first;
+  $('appShow').onclick = () => { later(); $('appDlg').showModal(); };
+  $('appLater').onclick = later;
+  $('appLink').onclick = () => $('appDlg').showModal();
+  $('appClose').onclick = () => $('appDlg').close();
+})();
+</script>
+</body>
+</html>
