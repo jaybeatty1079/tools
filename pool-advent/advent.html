@@ -217,11 +217,11 @@ const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
-// Tables open by date on the public page only. Anywhere else (localhost, the review link) or with ?preview, all 25 are open.
-const LIVE = /github\.io$/.test(location.hostname) && !params.has('preview');
+// Tables open by date on the public page only. Anywhere else (localhost, the review link), all 25 are open. ?preview does nothing on the live page.
+const LIVE = /github\.io$/.test(location.hostname); // Jay 2026-11-29: ?preview no longer opens the live page
 const OPEN = P.openCount(new Date(), LIVE), DAY = P.dayKey(new Date());
 let sess = P.session(store.get('racked-session'), Date.now()); store.set('racked-session', sess);
-const seen = store.get('racked-seen'); // { trailer, scene1: 'film' | 'still', rooms: how many side rooms were on the street last time, frank6 }
+const seen = store.get('racked-seen'); // { trailer, scene1: 'film' | 'still', rooms: how many side rooms were on the street last time, frank6, legend7: Frank's door scene, legendFilm7: Jean's film at table 7 (set in shot.html) }
 const mark = (k, v = true) => { seen[k] = v; store.set('racked-seen', seen); };
 const rec = d => store.get('racked-shot-d' + d);
 const LEG = P.ROOM_AFTER; // the legends' tables: Jean B (post office), Ralph (grocery), Mr. Morales (bowling alley)
@@ -288,13 +288,22 @@ function roomIntro(room) {
   box.hidden = false; $('still').hidden = true; v.hidden = false; v.controls = false; v.src = `media/${k}.mp4`;
   playFilm(v, { skip: $('sSkip'), canSkip: true, done, missing: () => room === 'post' ? showStill(FRANK_6, 'Frank', 'Continue', done) : done() }); // DEFAULT (Claude): no film yet, so Frank's two lines stand in for the Post Office
 }
-// Through the barber shop door. Scene one plays the first time; after that, straight to the hall.
+// Frank's legend-night scene (Jay's six lines, films/legend1): once, the first time through the door after table 7 (Jean B) is open, no Skip.
+// With no film file it goes straight to the hall and stays unseen, so it still plays once the file exists.
+function legendNight() {
+  const box = $('film'), v = $('scene');
+  const close = () => { box.hidden = true; v.onerror = null; v.removeAttribute('src'); v.load(); go('hall'); };
+  box.hidden = false; $('still').hidden = true; v.hidden = false; v.controls = false; v.src = 'media/legend-night-7.mp4';
+  playFilm(v, { skip: $('sSkip'), canSkip: false, done: () => { mark('legend7'); close(); }, missing: close }); // Jay 2026-11-29: the first time, they have to watch it (no Skip); it is only marked seen when it ends
+}
+// Through the barber shop door. Scene one plays the first time; after that, straight to the hall (or Frank's legend-night scene, once, from table 7's day).
 function enter() {
   if (OPEN < 1) return toast('The door opens December 1.');
   for (const room in LEG) { const g = rec(LEG[room]).legend || {}; if (g.wonDay && g.wonDay !== DAY && !seen['room-' + room]) return roomIntro(room); }
-  if (seen.scene1 === 'film') return go('hall');
+  const hall = () => OPEN >= 7 && !seen.legend7 ? legendNight() : go('hall'); // OPEN: tables open by date (0 on the live site before Dec 1)
+  if (seen.scene1 === 'film') return hall();
   const again = seen.scene1 === 'still', box = $('film'), v = $('scene');
-  const close = () => { box.hidden = true; v.onerror = null; v.removeAttribute('src'); v.load(); go('hall'); };
+  const close = () => { box.hidden = true; v.onerror = null; v.removeAttribute('src'); v.load(); hall(); };
   box.hidden = false; $('still').hidden = true; v.hidden = false; v.controls = false; v.src = 'media/scene-one.mp4';
   playFilm(v, { skip: $('sSkip'), canSkip: false, done: () => { mark('scene1', 'film'); close(); },
     missing: () => { // no film file yet: the still once, then nothing until the film exists
@@ -375,7 +384,7 @@ $('rvSession').onclick = () => { sess = { id: String(Date.now()), at: Date.now()
 const setBeaten = (d, on, day) => { const r = rec(d); if (on) r.legend = { firstDay: day, wonDay: day }; else delete r.legend; store.set('racked-shot-d' + d, r); };
 $('rvJean').onclick = () => { setBeaten(LEG.post, !jeanBeaten(), 'the day before'); delete seen.rooms; delete seen['room-post']; store.set('racked-seen', seen); drawHall(); };
 $('rvLegends').onclick = () => { const on = !laterBeaten(); setBeaten(LEG.grocery, on, 'the day before'); setBeaten(LEG.bowl, on, 'the day before'); delete seen['room-grocery']; delete seen['room-bowl']; store.set('racked-seen', seen); drawHall(); };
-$('rvFilms').onclick = () => { delete seen.trailer; delete seen.scene1; for (const room in LEG) delete seen['room-' + room]; store.set('racked-seen', seen); go('open'); };
+$('rvFilms').onclick = () => { delete seen.trailer; delete seen.scene1; delete seen.legend7; for (const k in seen) if (k.startsWith('legendFilm')) delete seen[k]; for (const room in LEG) delete seen['room-' + room]; store.set('racked-seen', seen); go('open'); };
 $('rvReset').onclick = () => { if (!confirm('Clear every result, prize and setting for this game on this device?')) return; for (const k of Object.keys(localStorage)) if (k.startsWith('racked')) localStorage.removeItem(k); location.href = location.pathname + location.search; };
 
 show();

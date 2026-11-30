@@ -234,9 +234,9 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
 
-// Tables open by date on the live page only. Anywhere else (this review link, localhost) or with ?preview, all 25 are open.
+// Tables open by date on the live page only. Anywhere else (this review link, localhost), all 25 are open. ?preview does nothing on the live page.
 const params = new URLSearchParams(location.search), P = Progress;
-const LIVE = /github\.io$/.test(location.hostname) && !params.has('preview');
+const LIVE = /github\.io$/.test(location.hostname); // Jay 2026-11-29: ?preview no longer opens the live page
 const REVIEW = !LIVE && params.has('review'); // review only (never on the live site): unlimited tries and a make count per table, the real record untouched
 const ROOM = ['grocery', 'post', 'bowl'].includes(params.get('room')) ? params.get('room') : null; // a side room instead of a door
 const CAROMS = ROOM === 'grocery', POST = ROOM === 'post', BOWL = ROOM === 'bowl'; // the grocery has a carom table, the post office a pocket table
@@ -1016,8 +1016,11 @@ function startLegend() {
   // Jay, 2026-11-27: "the Legend Challenge should have a short scene... have her break the balls massive. That's it. and then you play her."
   // And: "If someone loses to the legend, they don't have to rewatch the scene everytime, they can hit skip." So it plays before every match, with Skip
   // on the screen from the start. With no film file the match starts straight away.
+  // Jay, 2026-11-29: "the first time anyone sees Dec 7, they have to watch Frank and Vincent's intro of Jean. Whenever they go back, the skip
+  // button will be there." So no Skip until this film has been seen once on this device (racked-seen.legendFilm7).
   $('result').hidden = true; mode = 'done';
-  filmSlot(`../media/legend-${day.door}.mp4`, go, go, true);
+  const fk = 'legendFilm' + day.door, watched = () => { store.set('racked-seen', Object.assign(store.get('racked-seen'), { [fk]: true })); go(); };
+  filmSlot(`../media/legend-${day.door}.mp4`, watched, go, !!store.get('racked-seen')[fk]);
 }
 function legendEnd(won) {
   const b = bot, was = P.legendState(saved, DAY).beaten;
