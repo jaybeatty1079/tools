@@ -183,7 +183,7 @@
       <rect x="8" y="20" width="108" height="10" fill="#1d3557"/><text x="62" y="27.6" font-size="6.4" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" letter-spacing=".6" fill="#f4ecd6">POST OFFICE</text>
       <rect x="8" y="32" width="108" height="86" fill="#5c4325"/>
       ${[...Array(7)].map((_, r) => [...Array(7)].map((_, k) => `<rect x="${11 + k * 15}" y="${35 + r * 11.8}" width="13" height="9.8" rx="1" fill="#a07b3b"/><circle cx="${21 + k * 15}" cy="${40 + r * 11.8}" r="1" fill="#e2c275"/>`).join('')).join('')}
-      <rect x="134" y="26" width="64" height="9" fill="#b3262b"/><text x="166" y="33" font-size="6.2" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" fill="#fff">SORTING ROOM</text>
+      <rect x="134" y="26" width="64" height="9" fill="#b3262b"/><text x="166" y="33" font-size="6.2" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" fill="#fff">MAIL ROOM</text>
       <rect x="134" y="37" width="64" height="93" fill="#0a0d12"/>
       <rect x="138" y="41" width="56" height="89" fill="url(#${id}warm)"/>
       <path d="M160 41 v10" stroke="#111" stroke-width="1"/><path d="M151 56 q15 -9 30 0 z" fill="#1d6b45"/><path d="M151 56 L140 104 L192 104 L181 56 z" fill="#ffe7a3" opacity=".22"/>

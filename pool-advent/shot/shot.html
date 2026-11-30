@@ -149,6 +149,20 @@ dialog p { margin: 0 0 12px; color: var(--muted); font-size: .85rem; }
 .runrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
 .runrow .run { flex: 1 1 7.5rem; min-width: 0; }
 .runrow .move { padding: 3px 8px; }
+.watch.how { width: 28px; padding: 3px 0; } .top { gap: 4px; } .top .watch { padding: 3px 8px; } .top .chip { padding: 3px 7px; } /* room for the ? on a phone's top row */
+/* Jay, 2026-11-29: "there are a lot of words which shrink the table. You can't read the words that well and most people aren't reading more than a few
+   words". So the play screen carries one short line. The shot's name is off the screen (still read out), and the whole instruction shows over the
+   table for a few seconds when a shot starts, and again on a tap of the line. */
+.play h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#call { display: none; }
+.callshort { display: block; width: 100%; margin: 0; padding: 0; border: 0; background: none; font: inherit; font-size: 1rem; font-weight: 700; line-height: 1.3; color: var(--ink); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; touch-action: manipulation; }
+.play #line, .play #run { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; } /* the hint and the gold line: one line each, whole in the flash */
+.brief span { display: block; margin-top: 6px; color: var(--gold); font-size: .95rem; }
+.callshort.more::after { content: " ⓘ"; color: var(--gold); }
+.brief { position: absolute; z-index: 1; top: 8px; left: 8px; right: 64px; margin: 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--gold); background: rgba(8, 13, 26, .9); color: var(--ink); font-size: 1.05rem; font-weight: 700; line-height: 1.3; text-align: center; text-wrap: balance; pointer-events: none; opacity: 0; transition: opacity .3s; }
+.brief.on { opacity: 1; } .brief.low { top: auto; bottom: 8px; } /* low: the ball to hit is at the top of the table, so the words go to the bottom */
+@media (prefers-reduced-motion: reduce) { .brief { transition: none; } }
+.elevbar { touch-action: none; cursor: ew-resize; } .elevbar input { pointer-events: none; } /* the whole bar is the control (below): a phone's own slider only moves from its small thumb */
 .move[aria-pressed="true"] { background: var(--gold); color: #101a30; } /* MASSE is on: the label keeps its width, so nothing beside it moves */
 .watch, .move { flex: none; font: inherit; font-size: .76rem; font-weight: 800; min-height: 30px; padding: 3px 10px; border-radius: 99px; border: 1px solid var(--gold); background: transparent; color: var(--gold); white-space: nowrap; touch-action: manipulation; cursor: pointer; }
 .watch:disabled { opacity: .35; }
@@ -165,14 +179,16 @@ dialog p { margin: 0 0 12px; color: var(--muted); font-size: .85rem; }
 <main class="app" id="app">
   <div class="play" id="play">
   <header>
-    <div class="top"><p class="eyebrow" id="eyebrow"><a href="../advent.html#hall">‹ Hall</a> · Table 1</p><span class="tok" id="tok" title="Red-tipped feathers">0</span><span class="prize" id="pChalk" hidden title="A premium piece of chalk">Chalk</span><span class="prize" id="pGlove" hidden title="A premium glove, won at three cushion in the back room at Riverside Market">Glove</span><span class="prize" id="pBreak" hidden title="The monster break cue, won at the bowling alley: your breaks hit harder">Monster break cue</span><span class="prize" id="pPB" hidden>PB</span><button class="watch" id="watch" type="button" hidden>▶ Watch it</button><span class="chip" id="chip">Try 1 of 3</span></div>
+    <div class="top"><p class="eyebrow" id="eyebrow"><a href="../advent.html#hall">‹ Hall</a> · Table 1</p><span class="tok" id="tok" title="Red-tipped feathers">0</span><span class="prize" id="pChalk" hidden title="A premium piece of chalk">Chalk</span><span class="prize" id="pGlove" hidden title="A premium glove, won at three cushion in the back room at Riverside Market">Glove</span><span class="prize" id="pBreak" hidden title="The monster break cue, won at the bowling alley: your breaks hit harder">Monster break cue</span><span class="prize" id="pPB" hidden>PB</span><button class="watch" id="watch" type="button" hidden>▶ Watch it</button><button class="watch how" id="howBtn" type="button" aria-label="How to play" title="How to play">?</button><span class="chip" id="chip">Try 1 of 3</span></div>
     <h1 id="title"></h1>
+    <button class="callshort" id="callShort" type="button" hidden></button>
     <p class="call" id="call"></p>
     <p class="call hintline" id="line" hidden aria-live="polite"></p>
     <div class="runrow"><p class="run" id="run" hidden aria-live="polite"></p><button class="move" id="bankBtn" type="button" hidden>BANK</button><button class="move" id="masseBtn" type="button" hidden aria-pressed="false">MASSE</button><button class="move" id="moveBall" type="button" hidden>Move the cue ball</button></div>
   </header>
   <div class="stage" id="stage">
     <canvas id="table" tabindex="0" aria-label="Pool table. Aim with the AIM bar below it. You can also drag anywhere to swing the cue, or tap a spot to aim straight at it."></canvas>
+    <p class="brief" id="brief" aria-hidden="true"></p>
     <div class="power" id="power" role="slider" tabindex="0" aria-label="Shot power. Pull down, let go to shoot." aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       <div class="ticks"></div><div class="want"></div><div class="fill"></div><div class="pct" id="pct"></div><div class="handle"></div><div class="capzone" id="capZone" hidden>BREAK<br>CUE</div><div class="label" id="pullLabel">PULL</div>
     </div>
@@ -220,6 +236,7 @@ dialog p { margin: 0 0 12px; color: var(--muted); font-size: .85rem; }
 <script src="scenes.js"></script>
 <script src="rooms.js"></script>
 <script src="match.js"></script>
+<script src="howto.js"></script>
 <script>
 'use strict';
 const E = PoolEngine, { W, L, R, CD } = E, TB = E.TABLE;
@@ -250,7 +267,7 @@ const ROOMS = P.roomsOpen(Object.fromEntries(Object.values(P.ROOM_AFTER).map(d =
 // Jay, later on 2026-11-27: "Let's save the PB chalk for another prize. Masse button should be unlimited (probably rarely used)." So the post office's prize is the MASSE
 // button (see masseCan), kept in the room's own record. The chalk belongs to no room now: its chip (#pChalk), prize.chalk and chalkScene() stay, unhooked, for the prize Jay names later.
 const PRIZE_ROOM = { glove: 'grocery', breakCue: 'bowl' };
-const HALL = `../advent.html${params.has('preview') ? '?preview' : ''}#hall`, TOWN = HALL.replace('#hall', '#shop');
+const HALL = `../advent.html${params.has('preview') ? '?preview' : ''}#hall`, TOWN = HALL.replace('#hall', '#shop'); // on the buttons: HALL is "Pool Hall Challenges", TOWN is "Main Menu" (Jay, 2026-11-29: "back to town... I don't know what that means")
 const tokens = () => SHOTS.reduce((n, x) => n + P.firsts(store.get('racked-shot-' + x.id), x, DAY).filter(f => f === 'made').length, 0); // shots made on the first try
 
 let shot = SHOTS[0], T, st, angle = 0, power = 0, tip = { x: 0, y: 0 }, mode = 'aim', saved = {};
@@ -570,7 +587,7 @@ function draw(now) {
   const lv = mode === 'aim' ? hintLevel() : 0; // the hint ladder: the pocket that wants the cue ball from the second try, the saved line on the third
   if (lv && shot.danger != null) { const pk = TB.pockets[shot.danger]; ctx.strokeStyle = `rgba(255,96,96,${.5 + .45 * pulse})`; ctx.lineWidth = .45; ctx.beginPath(); ctx.arc(pk.hole[0], pk.hole[1], pk.hr + .5 + .25 * pulse, 0, Math.PI * 2); ctx.stroke(); }
   if (lv === 2 && !placing()) drawWant();
-  if (mode === 'aim' && !placing()) POST || masseOn && elev ? drawMasse() : bankOn ? drawLong() : ROOM ? drawPath() : !MT && (shot.kick || shot.bank || (shot.game === 'banks' && T.shots > 0)) ? drawLong() : drawGuide();
+  if (mode === 'aim' && !placing()) POST && T.setup.noGuide ? 0 : POST || masseOn && elev ? drawMasse() : bankOn ? drawLong() : ROOM ? drawPath() : !MT && (shot.kick || shot.bank || (shot.game === 'banks' && T.shots > 0)) ? drawLong() : drawGuide();
   for (const f of falls) {
     const k = Math.min(1, (now - f.t0) / 260);
     drawBall(f.b, f.x + (f.hx - f.x) * k, f.y + (f.hy - f.y) * k, 1 - .45 * k, 1 - k);
@@ -607,7 +624,7 @@ function load(id) {
   history.replaceState(null, '', `?door=${day.door}${params.has('preview') ? '&preview' : ''}${REVIEW ? '&review' : ''}`);
   setPart();
   if (day.coming) { const night = lg.night || 'Legend night', left = day.door === SHOTS.length && !REVIEW ? P.tablesLeft(SHOTS, Object.fromEntries(SHOTS.map(x => [x.door, store.get('racked-shot-' + x.id)]))) : 0; // table 25 opens only when the other 24 are completed (Jay); the wording is a DEFAULT
-    $('chip').textContent = night; return card({ kicker: `Table ${day.door} · ${night}`, head: lg.name, text: left ? `Finish every table to open this one. ${left} table${left === 1 ? '' : 's'} left.` : `${lg.call} Coming.`.trim(), buttons: [{ label: 'To the hall', href: HALL }] }); }
+    $('chip').textContent = night; return card({ kicker: `Table ${day.door} · ${night}`, head: lg.name, text: left ? `Finish every table to open this one. ${left} table${left === 1 ? '' : 's'} left.` : `${lg.call} Coming.`.trim(), buttons: [{ label: 'Pool Hall Challenges', href: HALL }] }); }
   if (!REVIEW && P.complete(saved, day)) { if (pi) { pi = 0; setPart(); } return showDone(); }
   if (day.match) return legendIntro();
   if (at.locked && !REVIEW) return showLocked();
@@ -764,7 +781,7 @@ function showResult(o, r) { // r: what progress.js made of this try ({ kind, nex
     kicker, head, made: o.made, text, buttons: [{ label: `Shot ${pi + 2} of ${parts.length}`, onclick: () => { pi++; tryNo = 1; setPart(); } }] });
   const bankWon = day.door === 10 && !BANK_FREE && parts.every((_, i) => ((saved.parts || {})[i] || {}).made) ? ' The BANK button is yours now, as often as you like.' : '';
   card({ kicker: `${where()} · Done`, head, made: o.made, text: text + bankWon, reward: madeLine(), won: o.extra || P.checks(saved, day).every(x => x === 'made'),
-    buttons: [{ label: 'To the hall', href: HALL }, { label: 'See the table', ghost: true, onclick: () => { $('result').hidden = true; } }] });
+    buttons: [{ label: 'Pool Hall Challenges', href: HALL }, { label: 'See the table', ghost: true, onclick: () => { $('result').hidden = true; } }] });
   showTokens();
   if (parts.length === 1 && !day.game && window.Net?.on) Net.user().then(u => sync(!u ? 'Sign in at the barber shop to put this on the leaderboard.' : (store.get(key()).real?.synced ? 'On the leaderboard.' : 'Saving to the leaderboard…')));
 }
@@ -774,7 +791,7 @@ function reviewCard(o) { // review: count this try per shot, show every count, o
   $('chip').textContent = `Review ${rv[k].join('/')}`;
   card({ kicker: `${where()} · Review`, head: headOf(o), made: o.made, stack: true,
     text: `Made ${rv[k][0]} of ${rv[k][1]} on this shot.${runOf(o)}`, reward: Object.entries(rv).map(([d, x]) => `T${d}: ${x[0]}/${x[1]}`).join('  ·  '),
-    buttons: [{ label: 'Shoot it again', onclick: () => again() }, ...(more ? [{ label: `On to shot ${pi + 2}`, ghost: true, onclick: () => { pi++; setPart(); } }] : next ? [{ label: `On to table ${next.door}`, ghost: true, onclick: () => { load(next.id); sel.value = next.id; } }] : []), { label: 'To the hall', ghost: true, href: HALL }] });
+    buttons: [{ label: 'Shoot it again', onclick: () => again() }, ...(more ? [{ label: `On to shot ${pi + 2}`, ghost: true, onclick: () => { pi++; setPart(); } }] : next ? [{ label: `On to table ${next.door}`, ghost: true, onclick: () => { load(next.id); sel.value = next.id; } }] : []), { label: 'Pool Hall Challenges', ghost: true, href: HALL }] });
 }
 // Jay, 2026-11-28: "After completing a challenge successfully they cannot play that again, they can only play an old challenge they weren't able to complete
 // the first day it opened." A completed table (every shot made, or its legend beaten) opens to this card and nothing to play. Watch it stays (the mobile
@@ -783,10 +800,10 @@ function showDone() {
   const lg = day.match, w = !lg && !rf && solve();
   mode = 'done'; $('chip').textContent = 'Completed'; $('chip').classList.remove('real'); watchBtn();
   card({ kicker: `Table ${day.door} · Completed`, head: lg ? `You beat ${lg.name}.` : 'Completed.', text: 'A table you have completed can’t be played again.', reward: lg ? 'Beaten' : madeLine(), won: true,
-    buttons: [{ label: 'To the hall', href: HALL }].concat(w ? [{ label: parts.length > 1 ? `Watch shot ${pi + 1}` : 'Watch it', ghost: true, onclick: () => { $('result').hidden = true; mode = 'aim'; watch(); } }] : []) });
+    buttons: [{ label: 'Pool Hall Challenges', href: HALL }].concat(w ? [{ label: parts.length > 1 ? `Watch shot ${pi + 1}` : 'Watch it', ghost: true, onclick: () => { $('result').hidden = true; mode = 'aim'; watch(); } }] : []) });
 }
 function showLocked() {
-  card({ kicker: `Table ${day.door}`, head: day.perDay ? 'Come back tomorrow.' : 'Come back next visit.', text: `${madeLine()}. ${day.perDay ? 'Five chances a day.' : maxTries() > 1 ? 'Three tries at each shot, every visit.' : 'One try each visit.'}`, reward: played(), buttons: [{ label: 'To the hall', href: HALL }] });
+  card({ kicker: `Table ${day.door}`, head: day.perDay ? 'Come back tomorrow.' : 'Come back next visit.', text: `${madeLine()}. ${day.perDay ? 'Five chances a day.' : maxTries() > 1 ? 'Three tries at each shot, every visit.' : 'One try each visit.'}`, reward: played(), buttons: [{ label: 'Pool Hall Challenges', href: HALL }] });
 }
 
 // ---------- the challenge tables, 15 to 20 (Jay, 2026-11-27). The rules are in engine.js; this is what the player reads, the two clocks, and the
@@ -867,7 +884,7 @@ function refreshIntro() {
   rf = { i: 0, made: 0, left: day.clock, sc: day.shotClock, phase: 'wait', t: 0, last: '' }; setPart(); mode = 'done';
   card({ kicker: `Table ${day.door} · ${REVIEW ? 'Review' : `Try ${tryNo} of ${maxTries()}`}`, head: day.title, stack: true,
     text: 'Twenty shots, one chance at each. Make ten. You get five seconds to shoot each one, and five minutes in all. The easy ones come first.',
-    buttons: [{ label: 'Start', onclick: () => { audio(); $('result').hidden = true; refreshReady(); } }, { label: 'To the hall', ghost: true, href: HALL }] });
+    buttons: [{ label: 'Start', onclick: () => { audio(); $('result').hidden = true; refreshReady(); } }, { label: 'Pool Hall Challenges', ghost: true, href: HALL }] });
 }
 function refreshReady() { rf.phase = 'ready'; rf.t = 0; rf.sc = day.shotClock; mode = 'aim'; runLine(); }
 function refreshNext(made, why) { // the shot is over, made or not: on to the next one, with no card in between
@@ -1007,7 +1024,7 @@ function legendIntro() {
   MT = null; bowlLine(); T = E.newTurn({ brk: lg.game, inHand: 'kitchen' }); st = T.st; // her rack behind the card
   $('chip').textContent = 'Legend night'; $('title').textContent = lg.name; $('call').textContent = lg.call; $('line').textContent = shot.line;
   card({ kicker: `Table ${shot.door} · Legend night`, head: lg.name, text: `${lg.call} ${shot.line}`, reward: s.beaten ? 'Beaten' : '', won: s.beaten, stack: true,
-    buttons: [{ label: s.beaten ? 'Play her again' : s.left ? `Play: try ${P.TRIES - s.left + 1} of ${P.TRIES} today` : 'Back tomorrow', disabled: !s.left, onclick: startLegend }, { label: 'To the hall', ghost: true, href: HALL }] });
+    buttons: [{ label: s.beaten ? 'Play her again' : s.left ? `Play: try ${P.TRIES - s.left + 1} of ${P.TRIES} today` : 'Back tomorrow', disabled: !s.left, onclick: startLegend }, { label: 'Pool Hall Challenges', ghost: true, href: HALL }] });
 }
 function startLegend() {
   audio(); P.legendStart(saved, DAY); store.set(key(), saved); // the try is spent when the match starts: walking out counts
@@ -1028,9 +1045,9 @@ function legendEnd(won) {
   const left = P.legendState(saved, DAY).left; MT = null; bowlLine(); $('chip').textContent = 'Legend night';
   setTimeout(() => { (won ? SND.win : SND.lose)(); card(won
     ? { kicker: `${b.name} · beaten`, head: `You beat ${b.name}.`, made: true, text: '“You ought to look into a break cue, could really help that break of yours...”', reward: was ? '' : 'A new place in town', won: true,
-      buttons: [{ label: 'Back to town', href: TOWN }].concat(REVIEW ? [{ label: 'Play her again', ghost: true, onclick: legendIntro }] : []) } // beaten is beaten: no rematch (Jay, 2026-11-28), except in review
+      buttons: [{ label: 'Main Menu', href: TOWN }].concat(REVIEW ? [{ label: 'Play her again', ghost: true, onclick: legendIntro }] : []) } // beaten is beaten: no rematch (Jay, 2026-11-28), except in review
     : { kicker: `${b.name} · ${b.game}-ball`, head: `${b.name} wins.`, text: was ? 'She stays beaten.' : left ? `${left} ${left === 1 ? 'try' : 'tries'} left today.` : 'That’s today’s tries. Come back tomorrow.',
-      buttons: (left ? [{ label: was ? 'Play her again' : 'Try again', onclick: legendIntro }] : []).concat({ label: 'To the hall', ghost: !!left, href: HALL }) }); }, 350);
+      buttons: (left ? [{ label: was ? 'Play her again' : 'Try again', onclick: legendIntro }] : []).concat({ label: 'Pool Hall Challenges', ghost: !!left, href: HALL }) }); }, 350);
 }
 function sync(text) { $('rSync').hidden = !text; $('rSync').textContent = text || ''; }
 function showTokens() { const n = tokens(); $('tok').textContent = n; $('tok').title = `${n} red-tipped feather${n === 1 ? '' : 's'}`; }
@@ -1056,7 +1073,7 @@ function loadRoom() {
   if (POST) return loadPost();
   if (BOWL) return loadBowl();
   showTokens(); showPrizes();
-  $('eyebrow').innerHTML = `<a href="${treeURL}">‹ Town</a> · Side room`;
+  $('eyebrow').innerHTML = `<a href="${treeURL}">‹ Main Menu</a> · Side room`;
   $('title').textContent = 'The back room at Riverside Market';
   $('call').textContent = 'A carom table: no pockets, three balls. You shoot the white.';
   $('hint').textContent = 'Drag on the table to aim and pull the power bar to shoot. The dotted line is where the white will go, on to the second ball, with the cushions it touches numbered. Pull the bar part way and the line changes with the speed and the spin.';
@@ -1077,7 +1094,7 @@ function roomIntro() {
     text: 'Chris stops for a snack. The lights are on and the shelves are full, but nobody is at the register. Then the door marked EMPLOYEES ONLY swings open by itself: a heated table, no pockets, three balls. A red note on the door.',
     rules: ['Caroms: the white touches both balls. 6 in 5 minutes.', 'Three cushion: three cushions before the second ball. 2 in 5 minutes.',
       'The clock stops while the balls roll. Win three cushion: a premium glove.', 'Play either one as often as you like.'],
-    stack: true, buttons: [btn('carom'), btn('three'), { label: 'Back to town', ghost: true, href: treeURL }] });
+    stack: true, buttons: [btn('carom'), btn('three'), { label: 'Main Menu', ghost: true, href: treeURL }] });
 }
 function startGame(id) {
   audio();
@@ -1125,7 +1142,7 @@ function roomEnd(won) {
   setTimeout(() => { (won ? SND.win : SND.lose)(); card({
     scene: { place: 'grocery', note: won ? 'NOT BAD' : 'SEE YOU TOMORROW', alt: 'The back room of the grocery store' },
     kicker: `${g.name} · ${won ? `${g.need} in ${used}` : 'Time'}`, head: won ? `${g.need} of ${g.need}.` : `${g.pts} of ${g.need}.`, made: won, text, reward, won: !!reward,
-    buttons: [{ label: 'Back room', onclick: roomIntro }, { label: 'Back to town', ghost: true, href: treeURL }] }); }, 350);
+    buttons: [{ label: 'Back room', onclick: roomIntro }, { label: 'Main Menu', ghost: true, href: treeURL }] }); }, 350);
 }
 // The path guide: the engine plays the shot ahead on a copy of the table, and the page draws the white's line.
 function drawPath() {
@@ -1158,8 +1175,8 @@ function drawPath() {
   }
 }
 
-// ---------- side room: the sorting room at the post office. Three masse shots, each bending further, in 5 minutes of aiming ----------
-const MASSE = Rooms.MASSE;
+// ---------- side room: the mail room at the post office. Five masse shots in 8 minutes of aiming: three with the guide line, then two without where the 3 has to be pocketed ---------- (Jay, 2026-11-29: "we should call it the mail room... people may get confused with sorting room")
+const MASSE = Rooms.MASSE, POST_CLOCK = 480; // DEFAULT (Claude): eight minutes for five shots (it was three shots in five minutes)
 let elev = 0; // cue height in degrees, 0 level; raised in the post office, and anywhere else by the MASSE button
 const sinElev = () => (POST || masseOn && !demo) && elev ? Math.round(Math.sin(elev * Math.PI / 180) * 1e4) / 1e4 : 0; // the stroke carries the sine; the engine never calls sin
 function setElev(d) {
@@ -1171,53 +1188,57 @@ function setElev(d) {
 }
 function loadPost() {
   showTokens(); showPrizes(); $('elevBox').hidden = false; $('elevBar').hidden = false; setElev(0);
-  $('eyebrow').innerHTML = `<a href="${treeURL}">‹ Town</a> · Side room`;
+  $('eyebrow').innerHTML = `<a href="${treeURL}">‹ Main Menu</a> · Side room`;
   $('title').textContent = 'The Post Office'; // one line: the cue height bar needs the room
-  $('call').textContent = 'Curve the white around the blockers onto the red 3.';
+  $('call').textContent = 'Curve the white onto the red 3.';
   $('hint').textContent = 'Slide CUE HEIGHT to raise the cue, and tap the spin button to pick the side of the white to hit. The dotted line bends with the cue height, the side, the speed and the aim, and ends where the white first touches something: gold on the red 3 means it counts.';
-  document.title = 'The sorting room · A Cold Christmas Challenge';
+  document.title = 'The mail room · A Cold Christmas Challenge';
   setupTable(MASSE[0]); roomLine(); postIntro();
 }
 function postIntro() {
   const s = gameState('masse'), done = s.cleared || 0, can = true; // always open (Jay's scene, Frank since 2026-11-28: "Play it as often as you want... those locations are always available"); it was one try a day
-  card({ scene: { place: 'post', note: 'BEND IT', alt: 'A dark post office at night, the sorting room door open on a green pool table where the white curves around a wall of balls' },
+  card({ scene: { place: 'post', note: 'BEND IT', alt: 'A dark post office at night, the mail room door open on a green pool table where the white curves around a wall of balls' },
     kicker: 'Side room · Post Office', head: s.won ? 'The Post Office ★' : 'The Post Office', // Jay, 2026-11-27: "We need to avoid any large reading": two sentences, no rules list
-    text: 'Raise the cue with the CUE HEIGHT bar, hit the white off center, and curve it onto the red 3. Three shots in five minutes.',
+    text: 'Raise the cue with the CUE HEIGHT bar, hit the white off center, and curve it onto the red 3. Five shots in eight minutes. The last two have no guide line.',
     reward: s.won ? `Done${fast() ? ' · your best ' + clockText(fast()) : ''}` : 'Prize: the MASSE button', won: s.won,
-    stack: true, buttons: [{ label: s.won ? 'Play again ★' : !can ? 'Back tomorrow' : done ? `Go on: shot ${done + 1} of 3` : 'Start: shot 1 of 3', disabled: !can, onclick: startPost },
-      { label: 'Back to town', ghost: true, href: treeURL }] });
+    stack: true, buttons: [{ label: s.won ? 'Play again ★' : !can ? 'Back tomorrow' : done ? `Go on: shot ${done + 1} of ${MASSE.length}` : `Start: shot 1 of ${MASSE.length}`, disabled: !can, onclick: startPost },
+      { label: 'Main Menu', ghost: true, href: treeURL }] });
 }
 function startPost() {
   audio();
   const s = gameState('masse');
-  game = { id: 'masse', name: 'Masse', i: s.won ? 0 : s.cleared || 0, left: CLOCK, forPrize: !s.won };
+  game = { id: 'masse', name: 'Masse', i: s.won ? 0 : Math.min(s.cleared || 0, MASSE.length - 1), left: POST_CLOCK, forPrize: !s.won };
   if (!s.won) saveGame('masse', { day: today(), tries: ((store.get(roomKey).masse || {}).tries || 0) + 1 }); // tries: visits until it is completed. Replays after that change nothing but the best time
   setupTable(MASSE[game.i]); $('result').hidden = true; roomLine(); postCall();
 }
 const fast = () => (store.get(roomKey).masse || {}).fast || 0; // the quickest three for three, in seconds: what a replay can improve (Jay: "play it again for fun to try to improve your score")
-const postCall = (miss) => { $('call').textContent = `${miss ? 'Missed. ' : ''}${MASSE[game.i].name}: curve the white onto the red 3.`; };
+// Jay, 2026-11-29: "the first 2 shots use guide lines just like you're doing now. The last shot though... no guide line help and the player should be
+// trying to masse and make a ball that's hanging in the pocket instead of just hitting it." (And of the first shot: "a little confused on what you wanted me to do".)
+const postCall = (why = '') => { const w = why ? why + ' ' : ''; $('call').textContent = MASSE[game.i].pot ? `${w}Pocket the red 3. No guide line. Bend it past the 8 and knock it in.`
+  : `${w}Hit the red 3 first. Raise the cue, pick a side on the ball, and curve around the balls in the way.`; }; // why: Rooms.masseWhy's few words, so a miss says what went wrong
 function postFinish() {
   E.settle(st);
-  if (Rooms.masseMade(st, T.setup.target)) {
+  const why = Rooms.masseWhy(st, T.setup);
+  if (!why) {
     game.i++; if (game.forPrize) saveGame('masse', { cleared: game.i });
     SND.win();
     if (game.i >= MASSE.length) return postEnd(true);
     setupTable(MASSE[game.i]); roomLine(true); postCall();
-  } else { setupTable(MASSE[game.i]); postCall(true); }
+  } else { setupTable(MASSE[game.i]); postCall(why); }
 }
 function postEnd(won) {
-  const g = game, used = clockText(CLOCK - g.left);
+  const g = game, used = clockText(POST_CLOCK - g.left);
   if (won && g.forPrize) saveGame('masse', { won: true }); // the win is the prize: it unlocks the MASSE button on the other tables (MASSE_WON)
-  const best = won && (!fast() || CLOCK - g.left < fast()); if (best) saveGame('masse', { fast: Math.round((CLOCK - g.left) * 10) / 10 });
+  const best = won && (!fast() || POST_CLOCK - g.left < fast()); if (best) saveGame('masse', { fast: Math.round((POST_CLOCK - g.left) * 10) / 10 });
   const text = won && g.forPrize ? 'The MASSE button is yours now, at every table: tap it to raise the cue and masse when you want.' // "masse button", "elevate and masse when they want" are Jay's; the rest is Claude's
     : won ? (best ? 'Your best time.' : `Your best is ${clockText(fast())}.`)
-    : `Time. ${g.forPrize && g.i ? `You cleared ${g.i} of 3, and they stay cleared. ` : ''}Try again any time.`;
+    : `Time. ${g.forPrize && g.i ? `You cleared ${g.i} of ${MASSE.length}, and they stay cleared. ` : ''}Try again any time.`;
   game = null; mode = 'done'; roomLine();
   const show = () => { (won ? SND.win : SND.lose)(); card({
-    scene: { place: 'post', note: won ? 'DELIVERED' : 'SEE YOU TOMORROW', alt: 'The sorting room at the post office' },
-    kicker: `Masse · ${won ? `3 shots in ${used}` : 'Time'}`, head: won ? 'Three for three.' : `${g.i} of 3.`, made: won, text,
+    scene: { place: 'post', note: won ? 'DELIVERED' : 'SEE YOU TOMORROW', alt: 'The mail room at the post office' },
+    kicker: `Masse · ${won ? `${MASSE.length} shots in ${used}` : 'Time'}`, head: won ? 'Five for five.' : `${g.i} of ${MASSE.length}.`, made: won, text,
     reward: won && g.forPrize ? 'Prize: the MASSE button' : '', won: won && g.forPrize,
-    buttons: [{ label: 'Sorting room', onclick: postIntro }, { label: 'Back to town', ghost: true, href: treeURL }] }); };
+    buttons: [{ label: 'Mail room', onclick: postIntro }, { label: 'Main Menu', ghost: true, href: treeURL }] }); };
   setTimeout(show, 350);
 }
 // Jay: "There is one scene where the chalk is zoom in close on and you can see the initials PB". The films session makes media/chalk-pb.mp4. Not called anywhere now:
@@ -1231,7 +1252,7 @@ function bowlState() { const r = store.get(roomKey).bowl || {}; return { beaten:
 function saveBowl(patch) { const all = store.get(roomKey); all.bowl = Object.assign(all.bowl || {}, patch); store.set(roomKey, all); }
 function loadBowl() {
   showTokens(); showPrizes();
-  $('eyebrow').innerHTML = `<a href="${treeURL}">‹ Town</a> · Side room`;
+  $('eyebrow').innerHTML = `<a href="${treeURL}">‹ Main Menu</a> · Side room`;
   $('title').textContent = 'Pleasant Lanes'; $('call').textContent = 'Three bowlers and a pool table by the snack bar.';
   $('hint').textContent = 'Drag on the table to aim, pull the power bar to shoot. With ball in hand, drag the white where you want it. In 8-ball the 8 goes in the pocket it is aimed at.';
   document.title = 'Pleasant Lanes · A Cold Christmas Challenge';
@@ -1246,7 +1267,7 @@ function bowlIntro() {
     rules: ['Gus plays 8-ball, Marlene 9-ball, Big Earl 10-ball. First to 2 racks.', 'Take turns: miss or foul and it is their shot. A foul gives ball in hand.',
       'Beat all three for the monster break cue. It breaks harder at every table from then on.', 'Play as often as you like. Bowlers you beat stay beaten.'],
     stack: true, buttons: (s.won ? [0, 1, 2].map(btn) : [Object.assign(btn(next), { label: can ? `Play ${BOWLERS[next].name}: ${BOWLERS[next].game}-ball${next ? ` (${next} of 3 beaten)` : ''}` : 'Back tomorrow' })])
-      .concat({ label: 'Back to town', ghost: true, href: treeURL }) });
+      .concat({ label: 'Main Menu', ghost: true, href: treeURL }) });
 }
 function startBowl(i) {
   audio();
@@ -1306,7 +1327,7 @@ function bowlEnd(won) {
   MT = null; bowlLine();
   setTimeout(() => { (won ? SND.win : SND.lose)(); card({ scene: { place: 'bowl', note: won ? 'GOOD GAME' : 'SEE YOU TOMORROW', alt: 'The pool table at the bowling alley' },
     kicker: `${b.name} · ${b.game}-ball`, head: won ? 'Match to you.' : `${b.name} wins.`, made: won, text, reward, won: !!reward,
-    buttons: [{ label: 'The lanes', onclick: () => { $('title').textContent = 'Pleasant Lanes'; $('chip').textContent = 'Side room'; bowlIntro(); } }, { label: 'Back to town', ghost: true, href: treeURL }] }); }, 350);
+    buttons: [{ label: 'The lanes', onclick: () => { $('title').textContent = 'Pleasant Lanes'; $('chip').textContent = 'Side room'; bowlIntro(); } }, { label: 'Main Menu', ghost: true, href: treeURL }] }); }, 350);
 }
 
 // The masse guide: the engine plays the stroke ahead and the page draws the white's curve up to the first thing it touches.
@@ -1453,6 +1474,28 @@ pad.addEventListener('pointerup', () => { tdrag = false; });
 $('spinBtn').onclick = () => { if (mode === 'aim') dlg.showModal(); };
 $('spinCenter').onclick = () => { setTip(0, 0); if (POST) setElev(0); };
 $('elev').oninput = e => { setElev(+e.target.value); $('elevBar').classList.remove('nudge'); };
+// Jay, 2026-11-29: "you couldn't elevate the cue". A phone's own slider moves only from its small thumb, so the whole bar takes the touch, like the AIM bar.
+{ const bar = $('elevBar'), inp = $('elev'); let on = false;
+  const at = e => { const r = inp.getBoundingClientRect(); setElev((e.clientX - r.left) / r.width * 80); bar.classList.remove('nudge'); };
+  bar.addEventListener('pointerdown', e => { on = true; bar.setPointerCapture(e.pointerId); at(e); e.preventDefault(); });
+  bar.addEventListener('pointermove', e => { if (on) at(e); });
+  for (const k of ['pointerup', 'pointercancel']) bar.addEventListener(k, () => { on = false; }); } // the keyboard still drives the slider itself
+// ---------- the instruction: one short line above the table; the whole of it over the table for a few seconds ----------
+{ const b = $('brief'), short = $('callShort'), extra = [$('line'), $('run')]; let timer = 0, wait = false, lastHint = '';
+  const shown = el => el.hidden ? '' : el.textContent.trim();
+  const flash = () => { if (!$('result').hidden) { wait = true; return; } wait = false;
+    b.replaceChildren($('call').textContent, ...extra.filter(el => el.id === 'line' ? shown(el) : shown(el).length > 40).map(el => Object.assign(document.createElement('span'), { textContent: shown(el) })));
+    const tb = T && T.setup && T.setup.target != null && st.balls.find(x => x.n === T.setup.target); b.classList.toggle('low', !!tb && tb.y < 35);
+    b.classList.add('on'); clearTimeout(timer); timer = setTimeout(() => b.classList.remove('on'), Math.min(10000, 2500 + 45 * b.textContent.length)); }; // longer words stay longer
+  const changed = () => { const full = $('call').textContent.trim(), first = (full.match(/^.*?[.!?](?=\s|$)/) || [full])[0], s = full.length <= 40 ? full : first;
+    short.textContent = s; short.hidden = !full; short.setAttribute('aria-label', full); short.classList.toggle('more', s !== full); b.classList.remove('on'); wait = false;
+    if (s !== full || extra.some(el => shown(el).length > 40)) setTimeout(flash); }; // after this tick: the lines under it are written right after the instruction
+  new MutationObserver(changed).observe($('call'), { childList: true, characterData: true, subtree: true }); changed();
+  new MutationObserver(() => { const h = shown($('line')); if (h !== lastHint) { lastHint = h; if (h) flash(); } }).observe($('line'), { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }); // a new hint shows itself
+  new MutationObserver(() => { if ($('result').hidden && wait) flash(); }).observe($('result'), { attributes: true, attributeFilter: ['hidden'] });
+  for (const el of [short, ...extra]) el.onclick = () => b.classList.contains('on') ? b.classList.remove('on') : flash();
+  for (const el of [$('table'), fine, pw]) el.addEventListener('pointerdown', () => b.classList.remove('on')); }
+$('howBtn').onclick = () => { store.set('racked-seen', Object.assign(store.get('racked-seen'), { howto: true })); HowTo.open(); };
 $('spinDone').onclick = () => dlg.close();
 
 // review controls (not on the live page)
@@ -1474,10 +1517,10 @@ new ResizeObserver(resize).observe(stage); // re-fit whenever the header or the 
 window.addEventListener('resize', resize);
 const want = Math.min(SHOTS.length, Math.max(1, +params.get('door') || OPEN || 1));
 if (ROOM) {
-  if (!ROOMS[ROOM]) $('app').innerHTML = `<div class="locked"><h1>Nothing here yet</h1><p class="call">The rest of town is dark.</p><p><a href="${TOWN}">Back to town</a></p></div>`;
+  if (!ROOMS[ROOM]) $('app').innerHTML = `<div class="locked"><h1>Nothing here yet</h1><p class="call">The rest of town is dark.</p><p><a href="${TOWN}">Main Menu</a></p></div>`;
   else { loadRoom(); resize(); requestAnimationFrame(frame); }
 } else if (want > OPEN) {
-  $('app').innerHTML = `<div class="locked"><h1>Table ${want} isn’t open yet</h1><p class="call">It opens December ${want}.</p><p><a href="${HALL}">To the hall</a></p></div>`;
+  $('app').innerHTML = `<div class="locked"><h1>Table ${want} isn’t open yet</h1><p class="call">It opens December ${want}.</p><p><a href="${HALL}">Pool Hall Challenges</a></p></div>`;
 } else {
   load('d' + want); sel.value = 'd' + want;
   resize();

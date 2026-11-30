@@ -54,7 +54,8 @@ a { color: var(--gold); }
 
 /* the street */
 .shop { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; border-radius: 16px; overflow: hidden; }
-.shop svg { display: block; width: 100%; height: auto; }
+.shop svg { display: block; width: 100%; height: auto; } .shop a { cursor: pointer; }
+.cal { margin: 0 0 4px; color: var(--gold); font-size: .8rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
 .pole { animation: pole 1.2s linear infinite; }
 @keyframes pole { to { transform: translateY(12px); } }
 .flake { animation: fall 9s linear infinite; }
@@ -116,7 +117,8 @@ dialog h2 { margin: 0 0 8px; } dialog ol { margin: 0 0 10px; padding-left: 1.3em
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #111; color: #fff; padding: 10px 16px; border-radius: 99px; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 10; white-space: nowrap; }
 #toast.show { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { .pole, .flake, .glow, .rooms.new a { animation: none; } }
+#howCard { margin: 0 0 12px; } #howCard p { margin: 0 0 8px; color: var(--ink); font-weight: 700; } #howBtn { animation: lit 1.4s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .pole, .flake, .glow, .rooms.new a, #howBtn { animation: none; } }
 </style>
 </head>
 <body>
@@ -135,13 +137,16 @@ dialog h2 { margin: 0 0 8px; } dialog ol { margin: 0 0 10px; padding-left: 1.3em
   <!-- 2. The barber shop: the only place to go. One side room appears for each legend beaten, in Jay's order: post office, grocery, bowling alley. -->
   <section id="s-shop" hidden>
     <!-- Jay, 2026-11-27: "I don't like the "Frank's Barber"... Have it say Barber Shop and no person in the window... We can have "point pleasant somewhere, but we should also have "Welcome Pool Player"." DEFAULT: Point Pleasant sits in the line under the greeting. -->
+    <p class="cal">Christmas Interactive Calendar</p><!-- Jay, 2026-11-29: on the main menu, above the Barber Shop -->
     <h2 tabindex="-1">Welcome Pool Player</h2>
     <p class="sub" id="shopLine">Point Pleasant. One light is on.</p>
     <section class="lb app" id="appCard" hidden aria-label="Play it like an app">
       <p><b>Play it like an app</b><br>Put the game on your home screen and it’s one tap every night. Do it before you play your first table: your progress stays with the icon.</p>
       <div class="row"><button class="btn" id="appShow" type="button">Show me how</button><button class="btn ghost" id="appLater" type="button">Not now</button></div>
     </section>
-    <button class="shop" id="shop" type="button" aria-label="Barber Shop. Go in."></button>
+    <!-- Jay, 2026-11-29: "How to play" on the main menu, highlighted for anyone new until they have opened it once. After that it is the link in the row below. -->
+    <div id="howCard" hidden><p>New here? Watch how the game works.</p><button class="btn" id="howBtn" type="button">How to play</button></div>
+    <div class="shop" id="shop"></div>
     <div class="rooms" id="rooms" hidden>
       <!-- Jay, 2026-11-27: once the Post Office is open, "you now have the Barber Shop which has the main room, and a Post office": two places, side by side -->
       <button type="button" data-room="shop" id="shopBtn">Barber Shop</button>
@@ -162,7 +167,7 @@ dialog h2 { margin: 0 0 8px; } dialog ol { margin: 0 0 10px; padding-left: 1.3em
         <button class="linkish" id="delBtn" type="button">Delete my scores and sign-in</button>
       </div>
     </section>
-    <p class="links"><a href="#open">Trailer</a> <a href="leaderboard.html">Leaderboard</a> <button id="appLink" type="button" hidden>Play it like an app</button> <a id="pageLink" hidden target="_blank" rel="noopener">Drills on Facebook</a> <a href="privacy.html">Privacy</a></p>
+    <p class="links"><button class="howLink" type="button">How to play</button> <a href="#open">Trailer</a> <a href="leaderboard.html">Leaderboard</a> <button id="appLink" type="button" hidden>Play it like an app</button> <a id="pageLink" hidden target="_blank" rel="noopener">Drills on Facebook</a> <a href="privacy.html">Privacy</a></p>
   </section>
 
   <dialog id="appDlg" closedby="any" aria-labelledby="appDlgH"><h2 id="appDlgH">Play it like an app</h2><ol id="appSteps"></ol>
@@ -170,13 +175,13 @@ dialog h2 { margin: 0 0 8px; } dialog ol { margin: 0 0 10px; padding-left: 1.3em
 
   <!-- 3. The hall of tables. -->
   <section id="s-hall" hidden>
-    <a class="back" href="#shop">‹ Barber shop</a>
-    <h2 tabindex="-1">The hall</h2>
+    <a class="back" href="#shop">‹ Main Menu</a>
+    <h2 tabindex="-1">Pool Hall Challenges</h2>
     <p class="score" id="score" aria-live="polite"></p>
     <div class="bar" id="bar"><i></i><b style="left:80%"></b><b style="left:90%"></b></div>
     <div class="marks" id="marks"><span style="left:80%">80</span><span style="left:90%">90</span><span style="left:98%">100</span></div>
     <div class="hall" id="hall"></div>
-    <p class="links"><a href="leaderboard.html">Leaderboard</a> <a id="shopLink" hidden target="_blank" rel="noopener">The 2027 pool calendar</a></p>
+    <p class="links"><button class="howLink" type="button">How to play</button> <a href="leaderboard.html">Leaderboard</a> <a id="shopLink" hidden target="_blank" rel="noopener">The 2027 pool calendar</a></p>
     <div class="review" id="review" hidden>
       <b>Review build (hidden on the live page): every table is open.</b>
       <a href="shot/shot.html?door=1&review">Shoot any table as often as you like, with a make count</a>
@@ -209,6 +214,7 @@ dialog h2 { margin: 0 0 8px; } dialog ol { margin: 0 0 10px; padding-left: 1.3em
 <script src="shot/story.js"></script>
 <script src="shot/shots.js"></script>
 <script src="shot/progress.js"></script>
+<script src="shot/howto.js"></script>
 <script>
 'use strict';
 const SHOP_URL = ''; // the Etsy link for the 2027 calendar goes here once the shop exists
@@ -221,7 +227,7 @@ const store = {
 const LIVE = /github\.io$/.test(location.hostname); // Jay 2026-11-29: ?preview no longer opens the live page
 const OPEN = P.openCount(new Date(), LIVE), DAY = P.dayKey(new Date());
 let sess = P.session(store.get('racked-session'), Date.now()); store.set('racked-session', sess);
-const seen = store.get('racked-seen'); // { trailer, scene1: 'film' | 'still', rooms: how many side rooms were on the street last time, frank6, legend7: Frank's door scene, legendFilm7: Jean's film at table 7 (set in shot.html) }
+const seen = store.get('racked-seen'); // { trailer, scene1: 'film' | 'still', rooms: how many side rooms were on the street last time, frank6, howto: How to play was opened, legend7: Frank's door scene, legendFilm7: Jean's film at table 7 (set in shot.html) }
 const mark = (k, v = true) => { seen[k] = v; store.set('racked-seen', seen); };
 const rec = d => store.get('racked-shot-d' + d);
 const LEG = P.ROOM_AFTER; // the legends' tables: Jean B (post office), Ralph (grocery), Mr. Morales (bowling alley)
@@ -237,12 +243,19 @@ function show() {
   for (const k in SCREENS) $('s-' + k).hidden = k !== name;
   document.title = SCREENS[name];
   if (name !== 'open') $('trailer').pause(); else $('tSkip').hidden = !seen.trailer;
-  if (name === 'shop') drawShop();
+  if (name === 'shop') { drawShop(); howDraw(); }
   if (name === 'hall') drawHall();
   $('s-' + name).querySelector('h1, h2').focus({ preventScroll: true });
   scrollTo(0, 0);
 }
 const go = name => { if (location.hash === '#' + name) show(); else location.hash = name; };
+// ---------- How to play (shot/howto.js): highlighted on the menu until it has been opened once ----------
+const howDraw = () => { $('howCard').hidden = !!seen.howto; };
+function howOpen() { mark('howto'); howDraw(); HowTo.open(); }
+$('howBtn').onclick = howOpen; for (const b of document.querySelectorAll('.howLink')) b.onclick = howOpen;
+// Safari has no closedby yet: a tap on the backdrop closes the app dialog there too
+if (!('closedBy' in HTMLDialogElement.prototype)) $('appDlg').addEventListener('click', e => {
+  const d = $('appDlg'), r = d.getBoundingClientRect(); if (e.target === d && (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right)) d.close(); });
 addEventListener('hashchange', show);
 
 // ---------- films ----------
@@ -311,31 +324,49 @@ function enter() {
       mark('scene1', 'still'); showStill('“Good luck, pool player. Table 1 awaits.”', 'Vincent', 'To the tables ›', close);
     } });
 }
-$('shop').onclick = $('shopBtn').onclick = enter;
+$('shopBtn').onclick = enter;
+$('shop').onclick = e => { const a = e.target.closest('a'); if (a && a.dataset.room) return; e.preventDefault(); enter(); }; // a place on the hill is its own link; anywhere else is the barber shop door
 
 // ---------- the street, drawn in code: an empty town at night, one lit barber shop ----------
 function drawShop() {
   const snow = [...Array(26)].map((_, i) => `<circle class="flake${i % 2 ? ' b' : ''}" style="animation-delay:-${(i * 1.7) % 14}s" cx="${(i * 47) % 360}" cy="${-10 - (i * 13) % 40}" r="${1 + i % 3 * .5}" fill="#dfe8f5" opacity=".7"/>`).join('');
   const dark = (x, w, h) => `<rect x="${x}" y="${300 - h}" width="${w}" height="${h}" fill="#111c33"/>` + [0, 1].map(k => `<rect x="${x + 10 + k * (w / 2 - 4)}" y="${300 - h + 16}" width="${w / 2 - 18}" height="22" fill="#070c17"/>`).join('');
   const stripes = [...Array(10)].map((_, i) => `<polygon points="0,${i * 12 - 24} 12,${i * 12 - 30} 12,${i * 12 - 24} 0,${i * 12 - 18}" fill="${i % 2 ? '#d63a3a' : '#3f6fb5'}"/>`).join('');
-  $('shop').innerHTML = `<svg viewBox="0 0 360 400" role="img" aria-label="A dark, empty street in the snow. One barber shop has its lights on."><defs>
+  // Jay, 2026-11-29: "when they're all open they create a little village". Each side place that is open (and has been introduced) is a small lit
+  // building on the hill behind the barber shop, in his order: post office, market, lanes. Tap one to go in. The name buttons under the picture stay.
+  const open = P.roomsOpen(Object.fromEntries(Object.values(P.ROOM_AFTER).map(d => [d, rec(d)])));
+  const DONE = { post: r => (r.masse || {}).won, grocery: r => (r.three || {}).won, bowl: r => (r.bowl || {}).won }; // each room's challenge, completed
+  const NAME = { post: 'Post Office', grocery: 'Riverside Market', bowl: 'Pleasant Lanes' }, SIGN = { post: 'POST OFFICE', grocery: 'MARKET', bowl: 'LANES' };
+  const AT = { post: [62, -12, '#27324d'], grocery: [180, -8, '#3d2a1c'], bowl: [298, -14, '#2c2440'] }; // centre, ground line, wall
+  const village = Object.keys(AT).filter(r => open[r] && seen['room-' + r]), top = village.length ? -110 : 0;
+  const place = room => { const [cx, y, wall] = AT[room], star = DONE[room](store.get('racked-room-' + room)) ? ' ★' : '';
+    const extra = room === 'grocery' ? [...Array(8)].map((_, k) => `<rect x="${cx - 44 + k * 11}" y="${y - 45}" width="11" height="6" fill="${k % 2 ? '#f6f1e4' : '#d63a3a'}"/>`).join('') // the market's awning
+      : room === 'bowl' ? `<circle cx="${cx + 28}" cy="${y - 33}" r="3" fill="#f6f1e4"/><ellipse cx="${cx + 28}" cy="${y - 23}" rx="4.5" ry="8" fill="#f6f1e4"/><rect x="${cx + 24.5}" y="${y - 30}" width="7" height="2" fill="#d63a3a"/>` // a pin in the window
+      : `<rect x="${cx - 36}" y="${y - 34}" width="16" height="11" fill="#f6f1e4"/><path d="M${cx - 36} ${y - 34} l8 6 l8 -6" fill="none" stroke="#b33" stroke-width="1.2"/>`; // a letter in the window
+    return `<a href="shot/shot.html?room=${room}${pv}" data-room="${room}" aria-label="${NAME[room]}${star ? ', completed' : ''}">
+      <rect x="${cx - 46}" y="${y - 72}" width="92" height="72" fill="${wall}"/><rect x="${cx - 49}" y="${y - 76}" width="98" height="7" rx="2" fill="#e9f0fa"/>
+      <rect x="${cx - 41}" y="${y - 64}" width="82" height="17" rx="3" fill="#12213a" stroke="#f2c14e" stroke-width="1"/>
+      <text x="${cx}" y="${y - 51.5}" text-anchor="middle" font-family="Georgia,serif" font-size="${room === 'post' ? 9.5 : 11}" font-weight="700" fill="#f2c14e" letter-spacing=".5">${SIGN[room]}${star}</text>
+      <rect class="glow" x="${cx - 40}" y="${y - 38}" width="24" height="22" rx="2" fill="url(#warm)"/><rect class="glow" x="${cx + 16}" y="${y - 38}" width="24" height="22" rx="2" fill="url(#warm)"/>
+      <rect x="${cx - 9}" y="${y - 36}" width="18" height="36" rx="2" fill="#24130d"/><rect class="glow" x="${cx - 6}" y="${y - 32}" width="12" height="14" rx="1" fill="url(#warm)"/>${extra}</a>`; };
+  $('shop').innerHTML = `<svg viewBox="0 ${top} 360 ${400 - top}" role="img" aria-label="${village.length ? 'A snowy village at night: the barber shop, and ' + village.map(r => NAME[r]).join(', ') + ' lit on the hill behind it.' : 'A dark, empty street in the snow. One barber shop has its lights on.'}"><defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070b16"/><stop offset="1" stop-color="#16233f"/></linearGradient>
     <radialGradient id="warm" cx="50%" cy="60%" r="60%"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#e8a13a"/></radialGradient>
     <clipPath id="poleClip"><rect x="0" y="0" width="12" height="60" rx="3"/></clipPath></defs>
-    <rect width="360" height="400" fill="url(#sky)"/>
+    <rect y="${top}" width="360" height="${400 - top}" fill="url(#sky)"/>
+    ${village.length ? `<path d="M0 -4 C 80 -24 140 -2 180 -8 S 300 -22 360 -6 V 140 H 0 Z" fill="#131d36" stroke="#55688f" stroke-width="1.5"/>` + village.map(place).join('') : ''}
     ${dark(-10, 90, 150)}${dark(278, 100, 170)}${dark(70, 40, 190)}
     <rect x="0" y="300" width="360" height="100" fill="#c9d6ea"/><rect x="0" y="300" width="360" height="8" fill="#e9f0fa"/>
     <polygon class="glow" points="120,300 250,300 300,400 70,400" fill="#f2c14e" opacity=".28"/>
-    <rect x="104" y="120" width="162" height="180" fill="#3b2219"/><rect x="104" y="120" width="162" height="10" fill="#e9f0fa"/>
+    <a href="#hall" aria-label="Barber Shop. Go in."><rect x="104" y="120" width="162" height="180" fill="#3b2219"/><rect x="104" y="120" width="162" height="10" fill="#e9f0fa"/>
     <rect x="116" y="138" width="138" height="30" rx="4" fill="#12213a" stroke="#f2c14e" stroke-width="1.5"/>
     <text x="185" y="158" text-anchor="middle" font-family="Georgia,serif" font-size="13" font-weight="700" fill="#f2c14e" letter-spacing="1">BARBER SHOP</text>
     <rect class="glow" x="118" y="182" width="74" height="78" rx="3" fill="url(#warm)"/><path d="M118 221 H192 M155 182 V260" stroke="#3b2219" stroke-width="3"/>
-    <rect x="206" y="182" width="46" height="118" rx="3" fill="#24130d"/><rect class="glow" x="212" y="190" width="34" height="56" rx="2" fill="url(#warm)"/><circle cx="214" cy="256" r="3" fill="#f2c14e"/>
+    <rect x="206" y="182" width="46" height="118" rx="3" fill="#24130d"/><rect class="glow" x="212" y="190" width="34" height="56" rx="2" fill="url(#warm)"/><circle cx="214" cy="256" r="3" fill="#f2c14e"/></a>
     <g transform="translate(92,196)"><rect x="-2" y="-8" width="16" height="8" rx="3" fill="#c9cfd8"/><g clip-path="url(#poleClip)"><rect width="12" height="60" fill="#f6f1e4"/><g class="pole">${stripes}</g></g><rect x="-2" y="60" width="16" height="8" rx="3" fill="#c9cfd8"/></g>
     ${snow}</svg>`;
-  $('shopLine').textContent = OPEN < 1 ? 'Point Pleasant. The door opens December 1.' : 'Point Pleasant. One light is on.';
-  const open = P.roomsOpen(Object.fromEntries(Object.values(P.ROOM_AFTER).map(d => [d, rec(d)]))); let n = 0;
-  const DONE = { post: r => (r.masse || {}).won, grocery: r => (r.three || {}).won, bowl: r => (r.bowl || {}).won }; // each room's challenge, completed
+  $('shopLine').textContent = OPEN < 1 ? 'Point Pleasant. The door opens December 1.' : village.length ? 'Point Pleasant. The lights are coming on.' : 'Point Pleasant. One light is on.'; // DEFAULT (Claude): the village line
+  let n = 0;
   for (const a of $('rooms').children) {
     const room = a.dataset.room; if (room === 'shop') continue; // the barber shop is always there
     a.hidden = !(open[room] && seen['room-' + room]); if (!a.hidden) n++; if (pv && !a.href.includes('preview')) a.href += pv; // on the street only once it has been introduced, the day after
@@ -384,7 +415,7 @@ $('rvSession').onclick = () => { sess = { id: String(Date.now()), at: Date.now()
 const setBeaten = (d, on, day) => { const r = rec(d); if (on) r.legend = { firstDay: day, wonDay: day }; else delete r.legend; store.set('racked-shot-d' + d, r); };
 $('rvJean').onclick = () => { setBeaten(LEG.post, !jeanBeaten(), 'the day before'); delete seen.rooms; delete seen['room-post']; store.set('racked-seen', seen); drawHall(); };
 $('rvLegends').onclick = () => { const on = !laterBeaten(); setBeaten(LEG.grocery, on, 'the day before'); setBeaten(LEG.bowl, on, 'the day before'); delete seen['room-grocery']; delete seen['room-bowl']; store.set('racked-seen', seen); drawHall(); };
-$('rvFilms').onclick = () => { delete seen.trailer; delete seen.scene1; delete seen.legend7; for (const k in seen) if (k.startsWith('legendFilm')) delete seen[k]; for (const room in LEG) delete seen['room-' + room]; store.set('racked-seen', seen); go('open'); };
+$('rvFilms').onclick = () => { delete seen.trailer; delete seen.scene1; delete seen.legend7; delete seen.howto; for (const k in seen) if (k.startsWith('legendFilm')) delete seen[k]; for (const room in LEG) delete seen['room-' + room]; store.set('racked-seen', seen); go('open'); };
 $('rvReset').onclick = () => { if (!confirm('Clear every result, prize and setting for this game on this device?')) return; for (const k of Object.keys(localStorage)) if (k.startsWith('racked')) localStorage.removeItem(k); location.href = location.pathname + location.search; };
 
 show();
