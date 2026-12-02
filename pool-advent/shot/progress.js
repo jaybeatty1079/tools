@@ -166,6 +166,16 @@
     return shots.filter(s => s.door < shots.length && (s.coming || !checks(recs[s.door] || {}, s).every(c => c === 'made'))).length;
   }
 
-  const api = { YEAR, openCount, dayKey, session, SHOT_TRIES, norm, complete, dayState, recordShot, legendState, legendStart, legendEnd, firsts, checks, taken, summary, ENDING_AT, ending, tablesLeft, TRIES, ROOM_AFTER, roomsOpen };
+  // Legend tables (Jay, 2026-12-01): "unless they complete the previous week of challenges, they don't get to see that Legend match... they can't see the
+  // second or 3rd Legend matches unless the previous week's challenges are complete AND the other legends matches are complete." Whether they play on the
+  // day or start late. Returns '' when the table is open, else the sentence to show; a table not built (coming) is never complete. Wording is a DEFAULT.
+  function legendLock(shots, recs, door) {
+    const left = shots.filter(s => s.door < door && (s.door >= door - 6 || s.legend) && !complete(recs[s.door] || {}, s)).map(s => s.door);
+    if (!left.length) return '';
+    const list = left.length > 1 ? left.slice(0, -1).join(', ') + ' and ' + left[left.length - 1] : left[0];
+    return `Finish the week before${door > 7 ? ' and beat the legends before' : ''} to meet this legend. Still to finish: table${left.length > 1 ? 's' : ''} ${list}.`;
+  }
+
+  const api = { legendLock, YEAR, openCount, dayKey, session, SHOT_TRIES, norm, complete, dayState, recordShot, legendState, legendStart, legendEnd, firsts, checks, taken, summary, ENDING_AT, ending, tablesLeft, TRIES, ROOM_AFTER, roomsOpen };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Progress = api;
 })(this);

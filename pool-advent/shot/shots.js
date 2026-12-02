@@ -49,12 +49,17 @@
   const SHOTS = GEOM.map((g, i) => Object.assign({ id: 'd' + (i + 1), door: i + 1 }, g, STORY[i + 1]));
   // Legend nights (the Sundays) and Christmas Eve: no practice shot (Vincent: "a practice shot on occasion").
   // Real names are never shown. Legend nights are days 7, 14 and 21 (Jay's redesign, 2026-11-26; they were 6, 13 and 20).
-  // Table 7 is a match (shot/match.js). Straight pool and one pocket are not built, so 14 and 21 are placeholders that can't be
+  // Tables 7 and 14 are matches (shot/match.js; bot names the legend there). One pocket is not built, so 21 is a placeholder that can't be
   // played or scored. Each keeps its old shot underneath for the engine tests only.
   for (const d of [7, 14, 21]) SHOTS[d - 1].legend = true;
-  SHOTS[6].match = { name: 'Jean B', game: 9, race: 3, call: '9-ball. First to win 3 games.' };
-  SHOTS[13].coming = { name: 'Ralph', call: 'Straight pool to 30.' };
-  SHOTS[20].coming = { name: 'Mr. Morales', call: 'One pocket to 8.' };
+  SHOTS[6].match = { name: 'Jean B', bot: 'jean', game: 9, race: 3, call: '9-ball. First to win 3 games.' };
+  // Ralph (Jay, 2026-12-01): straight pool to 30. The rules lines and the win line are Claude's wording (DEFAULT); Jay's rules are in match.js.
+  SHOTS[13].match = { name: 'Ralph', bot: 'ralph', game: 'straight', race: 30, him: 'him', he: 'He', call: 'Straight pool. First to 30 points.',
+    rules: ['Call a ball and a pocket. If that ball goes in that pocket, any way at all, it counts, and so does every other ball that drops. The call follows your aim; tap CALL to call another ball or pocket.', 'Tap SAFETY to play safe. A safety still has to be a legal hit (a ball, then a rail), or it costs 1.',
+      'Every ball you make is a point. A foul costs 1; three fouls in a row cost 15 more.', 'When 14 are down they go back up. The last ball and the cue ball stay where they are.',
+      'The opening break is a safety break: two balls and the cue ball have to reach a rail.'],
+    beat: 'Ralph unscrews his cue and shakes your hand.' };
+  SHOTS[20].coming = { name: 'Mr. Morales', call: 'One pocket. First to win 2 games.' };   // Jay 2026-12-01: race to 2. Also Jay 2026-12-01: a SAFETY button here too, as on table 14 (a safety that is not a legal hit costs a point)
   for (const d of [7, 14, 21, 24]) SHOTS[d - 1].noPractice = true;
   // The redesigned days (Jay, 2026-11-26): five different shots on one theme, three tries at each. So far: day 1.
   // Per shot: hints = [after one miss, after two]. win = the band of the power bar that makes it with the saved stroke's spin

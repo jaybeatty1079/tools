@@ -27,7 +27,7 @@
     11: { line: 'Hit the cue ball low to pull it back.' },
     12: { line: 'Barely touch the edge of it.' },
     13: { line: 'Think about the 2 before you shoot the 1.' },
-    14: { line: 'Coming.' },
+    14: { line: 'Three tries a day.' },
     15: { line: 'Put the cue ball where the 1 is easy.' },
     16: { line: 'Aim dead center between them.' },
     17: { line: 'Hit the 1 and the rail together.' },
