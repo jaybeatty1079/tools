@@ -151,7 +151,7 @@
   // back to a day counts, and every legend beaten; the side rooms are optional and do not count. Not complete = null: no ending and no discount code.
   // The ending is ranked against a fixed score (summary().score, made ÷ shots taken), never against other players.
   // The cutoffs are Jay's numbers (2026-11-27, night): Santa Chucky at 0.80 or higher, The Miz at 0.60 or higher, the regular ending below that.
-  // A table that is not built yet (coming) cannot be made, so nobody is complete until tables 14, 21 and 25 are built.
+  // A table that is not built yet (coming) cannot be made, so nobody is complete until table 25 is built.
   const ENDING_AT = { chucky: .8, miz: .6 };
   function ending(shots, recs) {
     if (!shots.every(s => !s.coming && checks(recs[s.door] || {}, s).every(c => c === 'made'))) return null;

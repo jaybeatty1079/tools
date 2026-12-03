@@ -14,6 +14,7 @@
   }
   function startRack(M) {
     if (M.game === 'straight') return straightBreak(M);
+    if (M.game === 'one') return oneBreak(M);
     M.turn = M.breaker; M.groups = [null, null];
     M.T = E.newTurn({ brk: M.game, inHand: 'kitchen', breakCue: !!M.breakCue[M.turn] });
   }
@@ -35,6 +36,7 @@
   // Call after E.endShot(M.T). Returns what happened: { next: 'same' | 'switch' | 'rack' | 'match', who, why, hand }.
   function afterShot(M) {
     if (M.game === 'straight') return straightAfter(M);
+    if (M.game === 'one') return oneAfter(M);
     const T = M.T, st = T.st, me = M.turn, other = 1 - me, brk = !!T.setup.brk && T.shots === 1;
     const potted = st.potted.filter(n => n), foul = ['scratch', 'nohit', 'foul'].includes(T.why);
     if (T.kind === 'eight' && T.group) { M.groups[me] = T.group; M.groups[other] = T.group === SOLIDS ? STRIPES : SOLIDS; }
@@ -178,6 +180,99 @@
     return best || Object.assign(bash(T), { safe: true });
   }
 
+  // ---------- one pocket: Mr. Morales on table 21, first to win 2 games (Jay, 2026-12-01) ----------
+  // Jay's rules: one pocket, all 15 balls, the break; a SAFETY button as on Ralph's table, and a safety that is not a legal hit costs a ball.
+  // The rest is the usual one pocket rules (BCA), each a DEFAULT:
+  // DEFAULT the pockets: the two corner pockets at the foot (the rack end, the top of the screen). The breaker's is the one on the side the cue ball
+  //   is placed for the break (left half: top left), so nothing has to be picked; the other player gets the other one. They stay for the whole game.
+  // DEFAULT a ball in your pocket counts for you, a ball in the other player's pocket counts for them (whoever shot it), a ball in any other pocket is
+  //   spotted. First to 8 wins the game, the moment it is reached, even on the other player's shot.
+  // DEFAULT you shoot again after a ball in your own pocket; a called SAFETY ends the turn whatever drops (the balls still count where they land).
+  // DEFAULT the fouls are straight pool's (straightFoul: scratch, no ball hit, no rail after contact with nothing made, from the kitchen a ball behind
+  //   the line first). A foul spots every ball made on it and costs one ball: one of yours goes back on the foot spot, or with none you owe it (the
+  //   count goes below zero, and the next ball you make is spotted to pay it). A scratch gives ball in hand behind the line; any other foul leaves the
+  //   cue ball where it stopped. Three fouls in a row lose the game; any legal shot clears the count.
+  // DEFAULT the break has no extra rule beyond a legal hit. Breaks alternate each game; you break the first (bot.breaker, as with Ralph).
+  function oneBreak(M) {
+    Object.assign(M, { turn: M.breaker, pockets: null, balls: [0, 0], won: [[], []], fouls: [0, 0] });
+    M.T = turnOf({ game: 'one', brk: true, cue: [W / 2, 88], balls: E.rack(8), inHand: 'kitchen', breakCue: !!M.breakCue[M.turn] });
+  }
+  const pocketFor = x => x <= W / 2 ? 0 : 1; // the breaker's pocket, from where the cue ball sits for the break
+  function oneShot(M, hand) { // every stroke is its own turn, as in straight pool, from where the balls lie
+    const st = M.T.st, obj = st.balls.filter(b => b.n && !b.down);
+    if (hand === 'kitchen' && obj.length && obj.every(b => b.y > E.HEAD_Y)) spotBall(st, obj.reduce((a, b) => b.y < a.y ? b : a).n);
+    M.T = turnOf({ game: 'one', mine: M.pockets[M.turn], theirs: M.pockets[1 - M.turn], cue: hand ? freeSpot(upBalls(st), [W / 2, 88]) : [st.balls[0].x, st.balls[0].y], balls: upBalls(st), inHand: hand || false });
+  }
+  // After E.endShot. Returns { next: 'same' | 'switch' | 'rack' | 'match', who (the next shooter, or the game's winner), why, mine, theirs (balls that
+  // counted for the shooter and for the other player), spotted (balls put back up), hand, three }. why: made, missed, safe, a foul, or 'three'.
+  function oneAfter(M) {
+    const T = M.T, st = T.st, me = M.turn, other = 1 - me, r = T.strokes[T.strokes.length - 1] || {};
+    if (T.setup.brk) { const k = pocketFor(r.c ? r.c[0] : T.setup.cue[0]); M.pockets = []; M.pockets[me] = k; M.pockets[other] = 1 - k; }
+    const potted = st.potted.filter(n => n), at = n => st.balls.find(b => b.n === n).pocket, foul = straightFoul(T);
+    const ev = { who: me, mine: 0, theirs: 0, spotted: 0, hand: false, brk: !!T.setup.brk };
+    const credit = (who, n) => { if (M.balls[who] < 0) { M.balls[who]++; spotBall(st, n); ev.spotted++; } else { M.balls[who]++; M.won[who].push(n); } };
+    if (foul) {
+      potted.forEach(n => spotBall(st, n)); ev.spotted += potted.length;
+      if (M.balls[me] > 0) { // one of the fouler's balls goes back up. Each turn's table holds only the balls that were up, so it is added back first
+        const n = M.won[me].pop(); if (!st.balls.some(b => b.n === n)) st.balls.push(Object.assign({}, st.balls[st.balls.length - 1], { n, down: true }));
+        M.balls[me]--; spotBall(st, n); ev.spotted++;
+      } else M.balls[me]--;
+      if (++M.fouls[me] >= 3) return Object.assign(winRack(M, other, 'three'), { three: true, foul });
+      M.turn = other; oneShot(M, foul === 'scratch' && 'kitchen');
+      return Object.assign(ev, { next: 'switch', who: other, why: foul, hand: foul === 'scratch' });
+    }
+    M.fouls[me] = 0;
+    for (const n of potted) {
+      const k = at(n);
+      if (k === M.pockets[me]) { credit(me, n); ev.mine++; } else if (k === M.pockets[other]) { credit(other, n); ev.theirs++; } else { spotBall(st, n); ev.spotted++; }
+    }
+    for (const w of [me, other]) if (M.balls[w] >= 8) return Object.assign(winRack(M, w, 'eight'), { mine: ev.mine, theirs: ev.theirs });
+    if (ev.mine && !r.safe) { oneShot(M, false); return Object.assign(ev, { next: 'same', why: 'made' }); }
+    M.turn = other; oneShot(M, false);
+    return Object.assign(ev, { next: 'switch', who: other, why: r.safe ? 'safe' : 'missed' });
+  }
+  // Mr. Morales's stroke. A pot into his pocket that he has checked drops (exactly, on a copy of the table) and that leaves him the best next shot;
+  // else the safety, of safeTries tried, that leaves the other player the least: their best pot into their pocket, a ball dropped in their pocket,
+  // and how the balls sit (nearer his pocket is better for him). That last part is the one pocket player's game: moving balls toward his hole.
+  const potsInto = (s, k) => options(view(s)).filter(o => o.k === k);
+  const bestInto = (s, k) => { const o = potsInto(s, k); return o.length ? o[0].score : -2; };
+  const lean = (s, mine, theirs) => { // + when the balls sit nearer his pocket than the other one
+    const P = TABLE.pockets; let v = 0;
+    for (const b of s.balls) if (b.n && !b.down) v += Math.hypot(b.x - P[theirs].hole[0], b.y - P[theirs].hole[1]) - Math.hypot(b.x - P[mine].hole[0], b.y - P[mine].hole[1]);
+    return v / W;
+  };
+  const dropped = (s, k) => s.balls.filter(b => b.n && b.down && b.pocket === k).length;
+  function onePick(T, bot, rng) {
+    if (T.setup.brk) { const k = bot.oneBreak; return { a: k.a, pw: k.pw, c: k.c, ty: k.ty || 0, brk: true, safe: true }; }
+    const st = T.st, c = st.balls[0], hand = E.inHand(T), mine = T.setup.mine, theirs = T.setup.theirs;
+    let best = null;
+    for (const o of options(T).filter(o => o.k === mine && o.score >= (bot.shotMin ?? -9)).slice(0, bot.sims || 1)) {
+      const s = trial(T, o), b = s.balls.find(x => x.n === o.n);
+      if (s.balls[0].down || !b.down || b.pocket !== mine || dropped(s, theirs)) continue;
+      const leave = bestInto(s, mine) + .1 * lean(s, mine, theirs);
+      if (!best || leave > best.leave) best = Object.assign({ leave }, o);
+    }
+    if (best) return best;
+    if (bot.safeTries === 0) return options(T).find(o => o.k === mine) || bash(T); // a player who never plays safe: the best-looking pot at his pocket, or just a hit
+    const spots = hand ? [[W / 2, 88], [14, 86], [36, 86]].filter(p => E.canPlace(st, p[0], p[1], true)) : [[c.x, c.y]], cands = [];
+    for (const p of spots) for (const b of st.balls) {
+      if (!b.n || b.down || (hand && b.y > E.HEAD_Y) || !clear(st, p, [b.x, b.y], [0, b.n])) continue;
+      const a = Math.atan2(b.y - p[1], b.x - p[0]), off = Math.asin(Math.min(1, 1.5 * R / Math.hypot(b.x - p[0], b.y - p[1])));
+      for (const t of [-off, -off / 2, 0, off / 2, off]) for (const pw of [.24, .34, .48]) cands.push({ a: a + t, pw, c: hand ? p : null, safe: true });
+    }
+    for (let i = cands.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [cands[i], cands[j]] = [cands[j], cands[i]]; }
+    // each safety is also tried a little off (his aim error to one side, 10% softer); it must stay legal both ways, and counts at the worse of the two
+    const off = (bot.sigma || 0) * Math.PI / 180, val = s => bestInto(s, theirs) + .6 * dropped(s, theirs) - .6 * dropped(s, mine) - (bot.lean ?? .3) * lean(s, mine, theirs);
+    const foulIn = s => straightFoul({ st: s, setup: { inHand: hand, balls: upBalls(st) } });
+    for (const o of cands.slice(0, bot.safeTries || 4)) {
+      const s = trial(T, o); if (foulIn(s)) continue;
+      const s2 = trial(T, Object.assign({}, o, { a: o.a + (rng() < .5 ? off : -off), pw: o.pw * .9 })); if (foulIn(s2)) continue;
+      const v = Math.max(val(s), val(s2));
+      if (!best || v < best.v) best = Object.assign({ v }, o);
+    }
+    return best || Object.assign(bash(T), { safe: true });
+  }
+
   // ---------- the bowlers ----------
   // A bowler looks for straight-in pots (the legal ball, a clear path to a pocket), likes short easy cuts, and then
   // misses the aim by a normal spread of sigma degrees. Better bowlers try their few best shots ahead (exactly, on a
@@ -225,6 +320,7 @@
     const gauss = () => Math.sqrt(-2 * Math.log(rng() + 1e-12)) * Math.cos(2 * Math.PI * rng());
     let pick;
     if (T.setup.game === 'straight') pick = straightPick(T, bot, rng);
+    else if (T.setup.game === 'one') pick = onePick(T, bot, rng);
     else if (T.shots === 0 && T.setup.brk) { // the break: from the kitchen at the apex, hard, a little off line
       // a bowler breaks from somewhere near the middle; a legend has a spot (breakAt), a tip height (breakTy) and a steady arm (breakSigma, breakSpeedErr)
       const ap = T.st.balls.find(b => b.n === 1), [bx, by] = bot.breakAt || [25, 84], cx = bx + (rng() - .5) * (bot.breakSpread ?? 16), cy = by, [lo, more] = bot.breakPw || [.85, .15];
@@ -244,6 +340,7 @@
       r.k = E.callFor(T.st, Math.atan2(r.dy, r.dx)); Object.assign(c, { x: was[0], y: was[1], down: was[2] });
     }
     if (T.setup.game === 'straight') Object.assign(r, pick.safe ? { safe: true } : { b: pick.n, k: pick.k });
+    if (T.setup.game === 'one' && pick.safe && !pick.brk) r.safe = true;
     return r;
   }
   function rec(T, o) {
@@ -270,8 +367,16 @@
     // else plays the safety that leaves the least. safeBreak: a thin clip on the back corner ball, the cue ball back to the head rail; found by a search
     // over the engine (2 object balls and the cue ball to a rail in 8 of 8 nudged tries, aim +-0.3 deg, speed +-5%). breaker 0: you break first (DEFAULT, the lag).
     ralph: { name: 'Ralph', game: 'straight', race: 30, breaker: 0, sigma: .75, speedErr: .1, sims: 4, shotMin: .45, safeTries: 14,
-      safeBreak: { c: [42, 76], a: -1.7539, pw: .5 }, breakSigma: .15, breakSpeedErr: .03 }
+      safeBreak: { c: [42, 76], a: -1.7539, pw: .5 }, breakSigma: .15, breakSpeedErr: .03 },
+    // Mr. Morales: one pocket, first to win 2 games (rules above oneBreak). A pot into his pocket he has checked drops, else the safety that leaves the
+    // least and moves balls toward his pocket (lean). oneBreak: from the left of the kitchen (his pocket the top left), found by one-break-search.js
+    // (legal in every nudged try, nothing in the other pocket, cue ball back up the table). breaker 0: you break the first game (DEFAULT).
+    // Tuned 2026-12-02 with one-tune.js against the careful-player model (aim error 0.8, goes at its pocket, never plays safe, like most phone players),
+    // 10 matches each: his aim error 0.8 -> you win 20%, 0.9 50%, 1.0 80%, 1.1 60% (10 matches swing about 15 points). 0.8 matches Jean's 1 in 4.
+    // A match runs 350 to 400 strokes, about 30 minutes of rolling balls alone, longer than Ralph's. About 0.7 s a decision on a Mac (12 safeties tried twice), likely 1 to 2 s on a phone, while he "lines up".
+    morales: { name: 'Mr. Morales', game: 'one', race: 2, breaker: 0, sigma: .8, speedErr: .1, sims: 4, shotMin: .3, safeTries: 12, lean: 1,
+      oneBreak: { c: [10, 82], a: -1.2689, pw: .45 }, breakSigma: .15, breakSpeedErr: .03 }
   };
-  const api = { newMatch, afterShot, bowlerStroke, options, straightTurn: s => turnOf(Object.assign({ game: 'straight' }, s)), BOWLERS, LEGENDS, RACK15 };
+  const api = { newMatch, afterShot, bowlerStroke, options, straightTurn: s => turnOf(Object.assign({ game: 'straight' }, s)), oneTurn: s => turnOf(Object.assign({ game: 'one' }, s)), pocketFor, BOWLERS, LEGENDS, RACK15 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Match = api;
 })(this);

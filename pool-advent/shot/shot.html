@@ -582,6 +582,10 @@ function draw(now) {
     if (b) { ctx.strokeStyle = `rgba(242,193,78,${.55 + .4 * pulse})`; ctx.lineWidth = .35; ctx.beginPath(); ctx.arc(b.x, b.y, R + .6, 0, Math.PI * 2); ctx.stroke(); }
     if (mode === 'callpick') { ctx.strokeStyle = `rgba(242,193,78,${.35 + .35 * pulse})`; ctx.lineWidth = .3; for (const pk of TB.pockets) { ctx.beginPath(); ctx.arc(pk.hole[0], pk.hole[1], pk.hr + .45, 0, Math.PI * 2); ctx.stroke(); } }
   }
+  if (MT && MT.game === 'one' && T) { // one pocket: a gold ring on your pocket, a white one on his; before the break, the breaker's follows the cue ball's side
+    const k = MT.pockets ? null : Match.pocketFor(st.balls[0].x), pk = MT.pockets || (MT.turn ? [1 - k, k] : [k, 1 - k]);
+    for (const who of [0, 1]) { const h = TB.pockets[pk[who]]; ctx.strokeStyle = who ? 'rgba(255,255,255,.6)' : `rgba(242,193,78,${.6 + .35 * pulse})`; ctx.lineWidth = .5; ctx.beginPath(); ctx.arc(h.hole[0], h.hole[1], h.hr + .7, 0, Math.PI * 2); ctx.stroke(); }
+  }
   if (mode === 'pick') for (const n of oppUp()) { // table 20: ring the balls that may come off; a picked one gets a red ring and a cross
     const b = st.balls.find(x => x.n === n), on = picks.includes(n); ctx.strokeStyle = on ? '#ff6060' : `rgba(242,193,78,${.45 + .4 * pulse})`; ctx.lineWidth = on ? .45 : .3;
     ctx.beginPath(); ctx.arc(b.x, b.y, R + .7, 0, Math.PI * 2); if (on) { ctx.moveTo(b.x - 1.6, b.y - 1.6); ctx.lineTo(b.x + 1.6, b.y + 1.6); ctx.moveTo(b.x + 1.6, b.y - 1.6); ctx.lineTo(b.x - 1.6, b.y + 1.6); } ctx.stroke();
@@ -623,6 +627,7 @@ const whereShort = () => `Table ${day.door}${rf ? ` · ${rf.i + 1}/${day.list.le
 const rkey = () => `${day.door}${parts.length > 1 ? '.' + (pi + 1) : ''}`; // review counts are kept per shot
 function load(id) {
   day = SHOTS.find(x => x.id === id) || SHOTS[0]; parts = day.parts || [day];
+  window.Net?.count('table', day.door);
   saved = P.norm(store.get(key()));
   const at = P.dayState(saved, period(), parts.length), lg = day.match || day.coming;
   pi = REVIEW ? 0 : at.part; tryNo = REVIEW ? 1 : Math.min(at.tryNo, maxTries()); MT = null;
@@ -690,6 +695,7 @@ function hit() {
   if (!botStroke && E.inHand(T)) r.c = [c.x, c.y];
   if (!botStroke && T.kind === 'eight') r.k = E.callFor(st, angle);
   if (!botStroke && MT && MT.game === 'straight') { const c = T.setup.brk ? null : theCall(); Object.assign(r, c && c.k >= 0 ? { b: c.b, k: c.k } : { safe: true }); callPick = null; safeOn = false; } // no ball on the aim line: a safety
+  if (!botStroke && MT && MT.game === 'one') { if (safeOn && !T.setup.brk) r.safe = true; safeOn = false; } // one pocket: SAFETY ends the turn whatever drops
   if (!botStroke && T.took && T.shots === 1) r.x = T.took; // table 20: the server-style record of which three came off
   botStroke = null; bankOn = masseOn = false; // the BANK line and the raised cue are for one shot
   breakSnd = T.shots === 0 && !!T.setup.brk; // this stroke is a break: its first ball contact gets the break sound
@@ -732,6 +738,7 @@ function conclude(o) { // saves a finished try and shows how it went
   const r = P.recordShot(saved, period(), pi, parts.length, o, maxTries()); // a make on any of the tries earns the check; the first try is kept too
   if (o.extra) saved.extra = true; // the extra mark was reached on some try; what it earns is Jay's to decide
   store.set(key(), saved);
+  if (r.kind === 'first' && pi === 0) window.Net?.count('try', day.door);
   // shortcut: only one-shot tables go to the server; its results table is keyed by (player, table) and needs a shot column before five-shot days can
   if (r.kind === 'first' && parts.length === 1 && !day.game && window.Net) Net.submit(shot, saved.real).then(d => d && sync(d.saved ? 'On the leaderboard.' : 'Your first real attempt is already on the leaderboard. That one stands.'));
   // The whole rack against the ghost earns the PB mark and its scene, once.
@@ -1032,7 +1039,7 @@ function demoFinish() {
 // ---------- legend night: Jean B on table 7. 9-ball, first to 3, two tries a day, no practice. Beat her and the post office opens. ----------
 function legendIntro() {
   const lg = shot.match, s = P.legendState(saved, DAY), him = lg.him || 'her';
-  MT = null; bowlLine(); T = E.newTurn({ brk: lg.game === 'straight' ? 8 : lg.game, inHand: 'kitchen' }); st = T.st; // the legend's rack behind the card
+  MT = null; bowlLine(); T = E.newTurn({ brk: typeof lg.game === 'string' ? 8 : lg.game, inHand: 'kitchen' }); st = T.st; // the legend's rack behind the card
   $('chip').textContent = 'Legend night'; $('title').textContent = lg.name; $('call').textContent = lg.call; $('line').textContent = shot.line;
   card({ kicker: `Table ${shot.door} · Legend night`, head: lg.name, text: `${lg.call} ${shot.line}`, rules: lg.rules, reward: s.beaten ? 'Beaten' : '', won: s.beaten, stack: true,
     buttons: [{ label: s.beaten ? `Play ${him} again` : s.left ? `Play: try ${P.TRIES - s.left + 1} of ${P.TRIES} today` : 'Back tomorrow', disabled: !s.left, onclick: startLegend }, { label: 'Pool Hall Challenges', ghost: true, href: HALL }] });
@@ -1041,7 +1048,7 @@ function startLegend() {
   audio(); P.legendStart(saved, DAY); store.set(key(), saved); // the try is spent when the match starts: walking out counts
   bot = Object.assign({ legend: true }, Match.LEGENDS[shot.match.bot]);
   const go = () => { MT = Match.newMatch(bot.game, bot.race, { breakCue: [!!prize.breakCue, !!bot.breakCue], breaker: bot.breaker || 0 }); $('line').textContent = ''; callPick = null; safeOn = false;
-    bowlMsg = bot.game === 'straight' ? 'You break. A safety break: two balls and the cue ball have to reach a rail, or it costs 2.' : 'You break.'; nextVisit(); };
+    bowlMsg = bot.game === 'straight' ? 'You break. A safety break: two balls and the cue ball have to reach a rail, or it costs 2.' : bot.game === 'one' ? ONE_BREAK_YOU : 'You break.'; nextVisit(); };
   // Jay, 2026-11-27: "the Legend Challenge should have a short scene... have her break the balls massive. That's it. and then you play her."
   // And: "If someone loses to the legend, they don't have to rewatch the scene everytime, they can hit skip." So it plays before every match, with Skip
   // on the screen from the start. With no film file the match starts straight away.
@@ -1058,7 +1065,7 @@ function legendEnd(won) {
   setTimeout(() => { (won ? SND.win : SND.lose)(); card(won
     ? { kicker: `${b.name} · beaten`, head: `You beat ${b.name}.`, made: true, text: lg.beat || '“You ought to look into a break cue, could really help that break of yours...”', reward: was ? '' : 'A new place in town', won: true,
       buttons: [{ label: 'Main Menu', href: TOWN }].concat(REVIEW ? [{ label: `Play ${him} again`, ghost: true, onclick: legendIntro }] : []) } // beaten is beaten: no rematch (Jay, 2026-11-28), except in review
-    : { kicker: `${b.name} · ${b.game === 'straight' ? `straight pool, ${MT0[0]} to ${MT0[1]}` : b.game + '-ball'}`, head: `${b.name} wins.`, text: was ? `${lg.he || 'She'} stays beaten.` : left ? `${left} ${left === 1 ? 'try' : 'tries'} left today.` : 'That’s today’s tries. Come back tomorrow.',
+    : { kicker: `${b.name} · ${b.game === 'straight' ? `straight pool, ${MT0[0]} to ${MT0[1]}` : b.game === 'one' ? `one pocket, games ${MT0[0]} to ${MT0[1]}` : b.game + '-ball'}`, head: `${b.name} wins.`, text: was ? `${lg.he || 'She'} stays beaten.` : left ? `${left} ${left === 1 ? 'try' : 'tries'} left today.` : 'That’s today’s tries. Come back tomorrow.',
       buttons: (left ? [{ label: was ? `Play ${him} again` : 'Try again', onclick: legendIntro }] : []).concat({ label: 'Pool Hall Challenges', ghost: !!left, href: HALL }) }); }, 350);
 }
 function sync(text) { $('rSync').hidden = !text; $('rSync').textContent = text || ''; }
@@ -1291,13 +1298,13 @@ function startBowl(i) {
 }
 function bowlLine() {
   const el = $('run'); el.hidden = !MT;
-  el.classList.toggle('wide', !!MT && MT.game === 'straight');
+  el.classList.toggle('wide', !!MT && (MT.game === 'straight' || MT.game === 'one'));
   if (!MT) { $('chip').textContent = ROOM ? 'Side room' : 'Legend night'; $('chip').classList.remove('real'); return; }
   const fouls = i => `${MT.fouls[i]} foul${MT.fouls[i] === 1 ? '' : 's'}`; // under 40 letters, so the line is not flashed over the table after every shot
-  el.textContent = MT.game === 'straight' ? `You ${MT.score[0]} (${fouls(0)}) · ${bot.name} ${MT.score[1]} (${fouls(1)})` : `You ${MT.score[0]} · ${bot.name} ${MT.score[1]} · first to ${MT.race}`;
+  el.textContent = MT.game === 'straight' ? `You ${MT.score[0]} (${fouls(0)}) · ${bot.name} ${MT.score[1]} (${fouls(1)})` : MT.game === 'one' ? `You ${MT.balls[0]} · ${bot.name} ${MT.balls[1]} · games ${MT.score[0]}-${MT.score[1]}` : `You ${MT.score[0]} · ${bot.name} ${MT.score[1]} · first to ${MT.race}`;
   $('chip').textContent = MT.turn ? `${bot.name}'s shot` : 'Your shot'; $('chip').classList.toggle('real', !MT.turn);
   const g = MT.game === 8 && MT.groups[0] ? ` You have ${MT.groups[0] === E.SOLIDS ? 'solids (1-7)' : 'stripes (9-15)'}.` : '';
-  const two = MT.game === 'straight' && !MT.turn && MT.fouls[0] === 2 ? ' You are on two fouls: one more costs 16.' : ''; // WPA 3.13: the warning on two
+  const two = !MT.turn && MT.fouls[0] === 2 ? MT.game === 'straight' ? ' You are on two fouls: one more costs 16.' : MT.game === 'one' ? ' You are on two fouls: one more loses the game.' : '' : ''; // WPA 3.13: the warning on two
   $('call').textContent = bowlMsg + g + two;
 }
 function nextVisit() {
@@ -1344,12 +1351,31 @@ function straightSay(ev, name) {
   if (ev.why === 'badbreak') return `${name} broke short: 2 off. Two balls and the cue ball have to reach a rail. ${next}`;
   return `${name} ${ev.why === 'safe' ? 'played safe' : ev.why === 'safebreak' ? 'broke safe' : 'missed'}. ${next}`;
 }
+// ---------- one pocket (Mr. Morales, table 21). The rules are in match.js, above oneBreak. ----------
+const ONE_BREAK_YOU = 'You break. Your pocket is the top corner on the side you break from (gold ring). Balls in it count for you; first to 8.';
+function oneSay(ev, name) {
+  const FOUL = { scratch: 'scratched', nohit: 'missed everything', norail: 'sent nothing to a rail', behind: 'shot at a ball behind the line from the kitchen' };
+  const you = name === 'You', next = ev.who ? `${bot.name}’s shot.` : ev.hand ? 'Your shot, ball in hand behind the line: drag the white, then tap Set.' : 'Your shot.';
+  if (FOUL[ev.why]) { const owes = MT.balls[MT.turn ? 0 : 1] < 0; // the fouler is the one not shooting next
+    return `${name} ${FOUL[ev.why]}: ${owes ? `${you ? 'you owe' : 'he owes'} a ball` : 'one ball goes back on the spot'}. ${next}`; }
+  const bits = [ev.mine ? `${ev.mine} in ${you ? 'your' : 'his'} pocket` : '', ev.theirs ? `${ev.theirs} in ${you ? `${bot.name}’s` : 'yours'}` : '', ev.spotted ? `${ev.spotted} spotted` : ''].filter(Boolean).join(', ');
+  if (ev.why === 'made') return `${bits}. ${ev.who ? `${bot.name} stays up.` : 'Shoot again.'}`;
+  return `${name} ${ev.brk ? (you ? 'broke' : 'breaks') : ev.why === 'safe' ? 'played safe' : 'missed'}${bits ? ` (${bits})` : ''}. ${next}`;
+}
 function bowlFinish() {
   E.endShot(T);
   const shooter = MT.turn, ev = Match.afterShot(MT), name = shooter ? bot.name : 'You';
   if (MT.game === 'straight') {
     if (ev.next === 'match') { mode = 'done'; bowlLine(); return legendEnd(ev.who === 0); }
     bowlMsg = straightSay(ev, name); return nextVisit();
+  }
+  if (MT.game === 'one') {
+    if (ev.next === 'match') { mode = 'done'; bowlLine(); return legendEnd(ev.who === 0); }
+    if (ev.next === 'rack') { mode = 'done'; bowlLine(); const mine = ev.who === 0;
+      return setTimeout(() => { (mine ? SND.win : SND.lose)(); card({ kicker: `${bot.name} · one pocket`, head: mine ? 'Game to you.' : `Game to ${bot.name}.`, made: mine,
+        text: `${ev.three ? `${name === 'You' ? 'Three fouls in a row from you' : `Three fouls in a row from ${bot.name}`}. ` : ''}Games: you ${MT.score[0]}, ${bot.name} ${MT.score[1]}. ${MT.breaker ? `${bot.name} breaks the next one.` : 'You break the next one.'}`,
+        buttons: [{ label: 'Next game', onclick: () => { $('result').hidden = true; bowlMsg = MT.breaker ? `${bot.name} breaks. His pocket is the top corner on his side.` : ONE_BREAK_YOU; nextVisit(); } }] }); }, 350); }
+    bowlMsg = oneSay(ev, name); return nextVisit();
   }
   if (ev.next === 'same') { bowlMsg = shooter ? `${bot.name} drops one and stays up.` : 'Good. Shoot again.'; return nextVisit(); }
   if (ev.next === 'switch') {
@@ -1417,7 +1443,8 @@ function frame(now) {
   const pl = placing() || mode === 'pick'; if ($('setBall').hidden === pl) { $('setBall').hidden = !pl; fine.hidden = pl; }
   const mv = mode === 'aim' && placed && !!E.inHand(T) && !ROOM; if ($('moveBall').hidden === mv) $('moveBall').hidden = !mv;
   const cl = myCall() && (mode === 'callpick' || (mode === 'aim' && !placing())), ct = callLabel(), cb = $('callBtn'), sb = $('safeBtn');
-  if (cb.hidden === cl) { cb.hidden = sb.hidden = !cl; } if (cl && cb.textContent !== ct) cb.textContent = ct; if (sb.getAttribute('aria-pressed') !== String(safeOn)) sb.setAttribute('aria-pressed', safeOn);
+  const os = !!MT && MT.game === 'one' && !MT.turn && !!T && !T.setup.brk && mode === 'aim' && !placing(); // one pocket: SAFETY, no call
+  if (cb.hidden === cl) cb.hidden = !cl; if (sb.hidden === (cl || os)) sb.hidden = !(cl || os); if (cl && cb.textContent !== ct) cb.textContent = ct; if (sb.getAttribute('aria-pressed') !== String(safeOn)) sb.setAttribute('aria-pressed', safeOn);
   const bk = mode === 'callpick' ? !$('bankBtn').hidden : bankCan(), bt = bankOn ? 'BANK line on' : BANK_FREE ? 'BANK' : 'BANK · 1 a rack', bb = $('bankBtn'); if (bb.hidden === bk) bb.hidden = !bk; if (bk && bb.textContent !== bt) bb.textContent = bt;
   if (!POST && mode !== 'callpick') { // the MASSE button (left as it is while a straight pool call is picked, so the buttons don't jump), and the CUE HEIGHT bar it brings; the bar waits for the balls to stop before it goes, so the table is not resized mid-roll
     const mk = masseCan(), mb = $('masseBtn'), eb = $('elevBar'), show = mk && masseOn;

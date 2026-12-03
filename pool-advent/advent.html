@@ -226,6 +226,7 @@ const store = {
 // Tables open by date on the public page only. Anywhere else (localhost, the review link), all 25 are open. ?preview does nothing on the live page.
 const LIVE = /github\.io$/.test(location.hostname); // Jay 2026-11-29: ?preview no longer opens the live page
 const OPEN = P.openCount(new Date(), LIVE), DAY = P.dayKey(new Date());
+window.Net?.count('open');
 let sess = P.session(store.get('racked-session'), Date.now()); store.set('racked-session', sess);
 const seen = store.get('racked-seen'); // { trailer, scene1: 'film' | 'still', rooms: how many side rooms were on the street last time, frank6, howto: How to play was opened, legend7/legend14/legend21: Frank's door scenes, legendFilm7: Jean's film at table 7 (set in shot.html) }
 const mark = (k, v = true) => { seen[k] = v; store.set('racked-seen', seen); };

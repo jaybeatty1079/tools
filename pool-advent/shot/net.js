@@ -48,6 +48,15 @@
       return true;
     },
     signOut() { return sb.auth.signOut(); },
+    // Play counter (backend/plays.sql): event + table + a random device ID, live page only, no sign-in needed. Never blocks the game.
+    count(event, door) {
+      if (!C.url || !C.key || !/(^|\.)github\.io$/.test(location.hostname)) return;
+      let device = '';
+      try { device = localStorage.getItem('racked-device') || crypto.randomUUID(); localStorage.setItem('racked-device', device); } catch (e) { return; }
+      fetch(C.url + '/rest/v1/plays', { method: 'POST', keepalive: true,
+        headers: { apikey: C.key, Authorization: 'Bearer ' + C.key, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ event, door: door || null, device }) }).catch(() => {});
+    },
     async saveName(n) { Net.setName(n); if (sb && await Net.user()) await sb.functions.invoke('submit', { body: { name: Net.name() } }); },
     // Sends one door's real result. Resolves to the server's answer, or null if not signed in or offline (it stays queued).
     async submit(shot, real) {

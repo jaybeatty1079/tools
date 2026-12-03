@@ -34,7 +34,7 @@
     18: { line: 'Find the kick first. The rest is open.' },
     19: { line: 'Pick the spot that makes the 1 easy.' },
     20: { line: 'Take the easy ball. Then the next one.' },
-    21: { line: 'Coming.' },
+    21: { line: 'Three tries a day.' },
     22: { line: 'Line the 1 up with the 9.' },
     23: { line: 'No hurry. One ball at a time.' },
     24: { line: 'Hit the break hard and square.' }

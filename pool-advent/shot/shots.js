@@ -49,7 +49,7 @@
   const SHOTS = GEOM.map((g, i) => Object.assign({ id: 'd' + (i + 1), door: i + 1 }, g, STORY[i + 1]));
   // Legend nights (the Sundays) and Christmas Eve: no practice shot (Vincent: "a practice shot on occasion").
   // Real names are never shown. Legend nights are days 7, 14 and 21 (Jay's redesign, 2026-11-26; they were 6, 13 and 20).
-  // Tables 7 and 14 are matches (shot/match.js; bot names the legend there). One pocket is not built, so 21 is a placeholder that can't be
+  // Tables 7, 14 and 21 are matches (shot/match.js; bot names the legend there). Each was once a placeholder that couldn't be
   // played or scored. Each keeps its old shot underneath for the engine tests only.
   for (const d of [7, 14, 21]) SHOTS[d - 1].legend = true;
   SHOTS[6].match = { name: 'Jean B', bot: 'jean', game: 9, race: 3, call: '9-ball. First to win 3 games.' };
@@ -59,7 +59,15 @@
       'Every ball you make is a point. A foul costs 1; three fouls in a row cost 15 more.', 'When 14 are down they go back up. The last ball and the cue ball stay where they are.',
       'The opening break is a safety break: two balls and the cue ball have to reach a rail.'],
     beat: 'Ralph unscrews his cue and shakes your hand.' };
-  SHOTS[20].coming = { name: 'Mr. Morales', call: 'One pocket. First to win 2 games.' };   // Jay 2026-12-01: race to 2. Also Jay 2026-12-01: a SAFETY button here too, as on table 14 (a safety that is not a legal hit costs a point)
+  // Mr. Morales (Jay, 2026-12-01): one pocket, first to win 2 games, a SAFETY button as on table 14 (a safety that is not a legal hit costs a ball).
+  // Built 2026-12-02; the rules lines and the win line are Claude's wording (DEFAULT); the rules themselves are in match.js, above oneBreak.
+  SHOTS[20].match = { name: 'Mr. Morales', bot: 'morales', game: 'one', race: 2, him: 'him', he: 'He', call: 'One pocket. First to win 2 games.',
+    rules: ['The breaker’s pocket is the top corner on the side they break from. The other player gets the other top corner. Yours has the gold ring.',
+      'A ball in your pocket counts for you, a ball in his counts for him, whoever makes it. Any other pocket: the ball goes back on the spot.',
+      'Make one in your pocket and you shoot again. First to 8 balls wins the game.',
+      'Tap SAFETY to play safe: your turn ends whatever drops. It still has to be a legal hit (a ball, then a rail), or it costs a ball.',
+      'A foul costs one ball: one of yours goes back on the spot, or you owe it. Three fouls in a row lose the game.'],
+    beat: 'Mr. Morales nods, slowly, and starts taking his cue apart.' };
   for (const d of [7, 14, 21, 24]) SHOTS[d - 1].noPractice = true;
   // The redesigned days (Jay, 2026-11-26): five different shots on one theme, three tries at each. So far: day 1.
   // Per shot: hints = [after one miss, after two]. win = the band of the power bar that makes it with the saved stroke's spin
