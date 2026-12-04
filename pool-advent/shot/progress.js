@@ -54,6 +54,7 @@
     const kind = p.first ? 'more' : 'first';
     if (!p.first) { p.first = result; if (n === 1) rec.real = result; }
     if (!p.made) p.taken = (p.taken || 0) + 1; // shots taken until it is first made; replays after that don't count against the score
+    if (result.made && !p.made && result.eye) p.eye = true; // made with a Red Eye: complete, but left out of the score
     if (result.made) p.made = true;
     rec.at = part; rec.tries = (rec.tries || 0) + 1;
     const tryNo = rec.tries;
@@ -134,16 +135,18 @@
   // The player's numbers. recs: door -> record. It counts SHOTS (five on a five-shot day), not tables.
   // share = shots made within their tries out of the scored shots open so far; mark = the 80, 90 or 100 line reached.
   function summary(shots, recs, open, day) {
-    let scored = 0, played = 0, made = 0, plays = 0, shotsTaken = 0;
+    let scored = 0, played = 0, made = 0, plays = 0, shotsTaken = 0, scoreMade = 0;
     for (const s of shots) {
       const r = recs[s.door] || {}; plays += r.plays || 0;
       if (s.door > open) continue;
-      for (const f of checks(r, s)) { scored++; if (f) played++; if (f === 'made') made++; }
-      for (const t of taken(r, s)) shotsTaken += t;
+      const eye = i => !!(r.parts && r.parts[i] && r.parts[i].eye);
+      checks(r, s).forEach((f, i) => { scored++; if (f) played++; if (f === 'made') { made++; if (!eye(i)) scoreMade++; } });
+      taken(r, s).forEach((t, i) => { if (!eye(i)) shotsTaken += t; });
     }
     const share = scored ? made / scored : 0, pct = Math.round(share * 100);
     // score: shots made ÷ shots taken (Jay, 2026-11-27), what the secret endings will go by. Every shot on the first try = 1.
-    const score = shotsTaken ? made / shotsTaken : 0;
+    // A shot made with a Red Eye counts toward complete and the 80/90/100 bar, but neither as made nor taken in the score (DEFAULT, Claude, 2026-12-03).
+    const score = shotsTaken ? scoreMade / shotsTaken : 0;
     return { scored, played, made, plays, share, pct, mark: [100, 90, 80].find(m => share * 100 >= m) || 0, shotsTaken, score };
   }
 
@@ -176,6 +179,17 @@
     return `Finish the week before${door > 7 ? ' and beat the legends before' : ''} to meet this legend. Still to finish: table${left.length > 1 ? 's' : ''} ${list}.`;
   }
 
-  const api = { legendLock, YEAR, openCount, dayKey, session, SHOT_TRIES, norm, complete, dayState, recordShot, legendState, legendStart, legendEnd, firsts, checks, taken, summary, ENDING_AT, ending, tablesLeft, TRIES, ROOM_AFTER, roomsOpen };
+  // Red Eye (Jay, 2026-12-03): a reward earned once per table, Dec 8 on. Tables 8 to 12: all five shots made on the first try (a perfect day).
+  // 13: the whole rack against the ghost. 14: Ralph beaten in the first match. 15 to 18: the table's bonus mark. A try that used a Red Eye earns none.
+  // rec: the table's saved record after this try; o: the finished try (none for a legend). Spent one at a time, any table but 25 (DEFAULT).
+  function earnsEye(shot, rec, o) {
+    const d = shot.door;
+    if (d >= 8 && d <= 12) return firsts(rec, shot).every(f => f === 'made') && !Object.values(rec.parts || {}).some(p => p.eye);
+    if (d === 13) return !!(o && o.full && !o.eye);
+    if (d === 14) return !!(rec.legend && rec.legend.wonDay && rec.legend.taken === 1);
+    return d >= 15 && d <= 18 && !!(o && o.extra && !o.eye);
+  }
+  const eyesLeft = e => Object.keys((e && e.got) || {}).length - ((e && e.used) || 0);
+  const api = { earnsEye, eyesLeft, legendLock, YEAR, openCount, dayKey, session, SHOT_TRIES, norm, complete, dayState, recordShot, legendState, legendStart, legendEnd, firsts, checks, taken, summary, ENDING_AT, ending, tablesLeft, TRIES, ROOM_AFTER, roomsOpen };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Progress = api;
 })(this);

@@ -444,6 +444,56 @@
   }
   // The ghost: once the pass mark is reached the player may stop there. Ends the turn as made; does nothing otherwise.
   function stop(T) { if (!T.over && T.setup.pass && T.balls >= T.setup.pass) Object.assign(T, { over: true, made: true, why: 'made' }); return T; }
+  // Red Eye (Jay, 2026-12-03): "that trouble shot was made no matter what and they're shooting the next ball from an optimal place."
+  // No stroke is played: the ball the shot needs drops in its nearest pocket, the table's own rules (endShot) score it as a legal make
+  // (a bank on table 19, in order on 18), and the cue ball is set straight behind the easiest next ball. Never on a break or table 20's pick.
+  // Returns T, or null where it can't be used. A turn that used one carries T.eye (the score leaves it out).
+  const nearest = b => TABLE.pockets.reduce((k, pk, i) => hyp(b.x - pk.hole[0], b.y - pk.hole[1]) < hyp(b.x - TABLE.pockets[k].hole[0], b.y - TABLE.pockets[k].hole[1]) ? i : k, 0);
+  const sink = (b, p) => Object.assign(b, { down: true, pocket: p, rails: 1, cush: 63, vx: 0, vy: 0, wx: 0, wy: 0, wz: 0 });
+  function redEye(T) {
+    const st = T.st, S = T.setup;
+    if (T.over || st.carom || (T.shots === 0 && S.brk) || (S.take && T.shots === 1 && !T.took)) return null;
+    T.eye = true; T.shots++; T.hand = false;
+    if (T.kind === 'single') { // a door shot: made, whatever it asked for (a zone, a safety, a split)
+      for (const [n, p] of S.target == null ? [] : [[S.target, S.pocket]].concat(S.also || [])) sink(st.balls.find(x => x.n === n), p);
+      T.strokes.push({ eye: true });
+      return Object.assign(T, { over: true, made: true, why: 'made', balls: 1 });
+    }
+    const up = onBalls(T), o = T.order;
+    const n = S.game === 'spot' ? st.balls[1].n : S.game === 'line' && o.length && o[0] === 8 ? Math.max(...up) : Math.min(...up); // the line drill keeps its order
+    const b = st.balls.find(x => x.n === n), p = nearest(b), c = st.balls[0];
+    if (c.down) Object.assign(c, { down: false, pocket: -1 }); // a ghost break that scratched: the cue ball comes back up first
+    T.on = up; T.strokes.push({ eye: true, k: p });
+    st.t = 0; st.firstHit = n; st.cueRails = 0; st.potted = [n]; st.touch = [[n, 0]]; for (const x of st.balls) { x.rails = 0; x.cush = 0; }
+    sink(b, p);
+    endShot(T);
+    if (!T.over && S.game !== 'spot') { const at = bestSpot(T); if (at) Object.assign(c, { x: at[0], y: at[1] }); else T.hand = true; } // nowhere clean: ball in hand
+    return T;
+  }
+  // The cue ball's place after a Red Eye: straight behind a ball it may hit, on the line to a pocket, both paths clear. The shortest shot wins.
+  function bestSpot(T) {
+    const st = T.st, c = st.balls[0], clear = (a, z, skip) => st.balls.every(o => o.down || skip.includes(o.n) || segDist(o.x, o.y, a, z) >= 2 * R + 0.1);
+    let best = null;
+    for (const n of onBalls(T)) {
+      const b = st.balls.find(x => x.n === n);
+      TABLE.pockets.forEach((pk, i) => {
+        const ax = b.x - pk.aim[0], ay = b.y - pk.aim[1], d = hyp(ax, ay), ux = ax / d, uy = ay / d;
+        if (i > 3 && Math.abs(ux) < 0.7) return; // a side pocket takes a ball only from across the table
+        if (!clear([b.x, b.y], pk.aim, [0, n])) return;
+        for (const back of [8, 11, 6, 15]) {
+          const x = b.x + ux * back, y = b.y + uy * back;
+          if (!canPlace(st, x, y, false) || !clear([x, y], [b.x, b.y], [0, n])) continue;
+          if (!best || d + back < best[2]) best = [x, y, d + back];
+          break;
+        }
+      });
+    }
+    return best;
+  }
+  function segDist(px, py, a, z) {
+    const vx = z[0] - a[0], vy = z[1] - a[1], t = Math.max(0, Math.min(1, ((px - a[0]) * vx + (py - a[1]) * vy) / (vx * vx + vy * vy)));
+    return hyp(px - a[0] - t * vx, py - a[1] - t * vy);
+  }
   // Every stroke in order, as the server replays them. Throws on a stroke that isn't allowed.
   function replay(setup, strokes) {
     const T = newTurn(setup);
@@ -471,6 +521,6 @@
   }
 
   const api = { R, W, L, CD, DT, ELEV_MAX, BREAK_SPEED, BREAK_CUE_SPEED, SOLIDS, STRIPES, FOOT, HEAD_Y, TABLE, makeState, strokeOf, validStroke, hit, strike, step, moving, running, settle, simulate, outcome, aim, perfectAngle, bodyToWorld,
-    rack, canPlace, inZone, hidden, CAROM, caromPoint, newTurn, onBalls, inHand, maxSpeed, begin, endShot, stop, replay, points, callFor, left, HEAD, banked, timeUp, clocked, take };
+    rack, canPlace, inZone, hidden, CAROM, caromPoint, newTurn, onBalls, inHand, maxSpeed, begin, endShot, stop, replay, redEye, points, callFor, left, HEAD, banked, timeUp, clocked, take };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PoolEngine = api;
 })(this);

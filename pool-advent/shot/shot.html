@@ -30,6 +30,19 @@ header { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
 .eyebrow { margin: 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
 .eyebrow a { color: inherit; text-decoration: none; }
 .chip { flex: none; font-size: .72rem; font-weight: 700; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.eye { display: inline-flex; align-items: center; gap: 5px; border-color: #d1262b; color: #ff5a55; }
+.eye i { width: 12px; height: 7px; border-radius: 50%; background: radial-gradient(circle, #ff3b30 0 30%, #7a0d10 31% 60%, transparent 62%); box-shadow: 0 0 6px #ff2a22; }
+.eye:disabled { opacity: .45; }
+.eyescene { position: fixed; inset: 0; z-index: 60; background: #000; display: grid; place-items: center; animation: eyeIn 1.9s ease forwards; }
+.eyescene .frame { position: relative; height: 100vh; max-width: 100vw; aspect-ratio: 768 / 1376; overflow: hidden; }
+.eyescene img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.55) contrast(1.15); animation: eyeDark 1.9s ease forwards; }
+.eyescene .frame i { position: absolute; top: 32.1%; width: 6%; aspect-ratio: 1.6; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle, #fff3 0 8%, #ff2a1e 14% 34%, #a00a0a88 50%, transparent 70%); mix-blend-mode: screen; opacity: 0; animation: eyeFlash 1.9s ease forwards; }
+.eyescene .frame i:first-of-type { left: 46.2%; } .eyescene .frame i:last-of-type { left: 56%; }
+.eyescene b { position: absolute; bottom: 12%; font: 800 clamp(2rem, 9vw, 4rem) Impact, 'Arial Narrow', sans-serif; letter-spacing: .08em; color: #f4f7ff; text-shadow: 0 0 18px #ff2a1e, 0 0 4px #ff2a1e; opacity: 0; animation: eyeWord 1.9s ease forwards; }
+@keyframes eyeIn { 0% { opacity: 0; } 10%, 85% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes eyeDark { 0%, 30% { filter: brightness(.55) contrast(1.15); } 40% { filter: brightness(.08); } 50%, 100% { filter: brightness(.3) contrast(1.3) saturate(.6); } }
+@keyframes eyeFlash { 0%, 38% { opacity: 0; scale: .4; } 46% { opacity: 1; scale: 1.5; } 60%, 100% { opacity: 1; scale: 1; } }
+@keyframes eyeWord { 0%, 50% { opacity: 0; } 62%, 100% { opacity: 1; } }
 .tok { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: .78rem; font-weight: 800; color: var(--gold); font-variant-numeric: tabular-nums; }
 .tok::before { content: ""; width: 14px; height: 6px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: linear-gradient(90deg, #15131a 0 70%, #d1262b 70%); transform: rotate(-24deg); box-shadow: 0 0 0 1px rgba(255,255,255,.25); }
 .chip.real { background: var(--gold); color: #2a1d00; border-color: var(--gold); }
@@ -180,7 +193,7 @@ dialog p { margin: 0 0 12px; color: var(--muted); font-size: .85rem; }
 <main class="app" id="app">
   <div class="play" id="play">
   <header>
-    <div class="top"><p class="eyebrow" id="eyebrow"><a href="../advent.html#hall">‹ Hall</a> · Table 1</p><span class="tok" id="tok" title="Red-tipped feathers">0</span><span class="prize" id="pChalk" hidden title="A premium piece of chalk">Chalk</span><span class="prize" id="pGlove" hidden title="A premium glove, won at three cushion in the back room at Riverside Market">Glove</span><span class="prize" id="pBreak" hidden title="The monster break cue, won at the bowling alley: your breaks hit harder">Monster break cue</span><span class="prize" id="pPB" hidden>PB</span><button class="watch" id="watch" type="button" hidden>▶ Watch it</button><button class="watch how" id="howBtn" type="button" aria-label="How to play" title="How to play">?</button><span class="chip" id="chip">Try 1 of 3</span></div>
+    <div class="top"><p class="eyebrow" id="eyebrow"><a href="../advent.html#hall">‹ Hall</a> · Table 1</p><span class="tok" id="tok" title="Red-tipped feathers">0</span><span class="prize" id="pChalk" hidden title="A premium piece of chalk">Chalk</span><span class="prize" id="pGlove" hidden title="A premium glove, won at three cushion in the back room at Riverside Market">Glove</span><span class="prize" id="pBreak" hidden title="The monster break cue, won at the bowling alley: your breaks hit harder">Monster break cue</span><span class="prize" id="pPB" hidden>PB</span><button class="watch eye" id="eyeBtn" type="button" hidden title="Red Eye: Chris takes this shot, and it goes in" aria-label="Use a Red Eye"><i></i><b>0</b></button><button class="watch" id="watch" type="button" hidden>▶ Watch it</button><button class="watch how" id="howBtn" type="button" aria-label="How to play" title="How to play">?</button><span class="chip" id="chip">Try 1 of 3</span></div>
     <h1 id="title"></h1>
     <button class="callshort" id="callShort" type="button" hidden></button>
     <p class="call" id="call"></p>
@@ -205,6 +218,7 @@ dialog p { margin: 0 0 12px; color: var(--muted); font-size: .85rem; }
   </div>
   </div>
   <p class="hint" id="hint">Slide the AIM bar under the table to aim: slowly for small turns, fast to swing the cue. You can also drag on the table, or tap a spot. Pull the bar on the right down and let go to shoot.</p>
+  <div class="eyescene" id="eyeScene" hidden><div class="frame"><img src="../media/red-eye.jpg" alt=""><i></i><i></i></div><b>RED EYE</b></div>
   <div class="filmbox" id="pbFilm" hidden><video id="pbVideo" playsinline></video><button id="pbSkip" type="button" hidden>Skip ›</button></div>
   <div class="test" id="test" hidden>
     <b>Review build (hidden on the live page)</b>
@@ -709,6 +723,9 @@ function finish() {
   if (ROOM) return roomFinish();
   if (demo) return demoFinish();
   E.endShot(T);
+  afterRules();
+}
+function afterRules() { // the shot's rules have run (E.endShot, or E.redEye): show where the try stands
   if (rf) return refreshNext(T.made);
   if (shot.game === 'clock') T.over ? E.clocked(T, clk) : clk >= shot.clock && E.timeUp(T); // cleared: the clock decides the mark. Not cleared and out of time: over
   if (!T.over) { // a run: keep shooting
@@ -730,6 +747,7 @@ function finish() {
 function endTurn() { // the try is over: count it and show how it went
   mode = 'done'; runLine(); watchBtn();
   const o = { made: T.made, full: !!T.full, why: T.why, balls: T.balls, points: E.points(T), strokes: T.strokes, at: Date.now() };
+  if (T.eye) o.eye = true; // a Red Eye was used on this try: no leaderboard, no score, no reward
   if (shot.game) { Object.assign(o, { extra: !!T.extra, shots: T.shots }, shot.game === 'clock' || shot.game === 'banks' ? { time: Math.round(clk * 10) / 10 } : {}); showClock(); }
   conclude(o);
 }
@@ -740,14 +758,15 @@ function conclude(o) { // saves a finished try and shows how it went
   store.set(key(), saved);
   if (r.kind === 'first' && pi === 0) window.Net?.count('try', day.door);
   // shortcut: only one-shot tables go to the server; its results table is keyed by (player, table) and needs a shot column before five-shot days can
-  if (r.kind === 'first' && parts.length === 1 && !day.game && window.Net) Net.submit(shot, saved.real).then(d => d && sync(d.saved ? 'On the leaderboard.' : 'Your first real attempt is already on the leaderboard. That one stands.'));
+  if (r.kind === 'first' && parts.length === 1 && !day.game && !o.eye && window.Net) Net.submit(shot, saved.real).then(d => d && sync(d.saved ? 'On the leaderboard.' : 'Your first real attempt is already on the leaderboard. That one stands.'));
   // The whole rack against the ghost earns the PB mark and its scene, once.
   const pb = !!(shot.pass && o.full && !prize.pb);
   if (pb) { prize = Object.assign({}, prize, { pb: true }); store.set('racked-prizes', Object.assign(store.get('racked-prizes'), { pb: true })); showPrizes(); }
+  const eye = P.earnsEye(day, saved, o) && earnEye(), then = () => eye ? eyeCard(() => showResult(o, r)) : showResult(o, r);
   setTimeout(() => {
-    if (pb) return pbScene(() => showResult(o, r));
+    if (pb) return pbScene(then);
     (o.made ? SND.win : SND.lose)();
-    showResult(o, r);
+    then();
   }, 350);
 }
 // The PB scene (Jay approved it, 2026-11-26): the film media/pb-scene.mp4 when it exists (the films session makes it), else the P.B. card.
@@ -832,10 +851,10 @@ const groupName = g => g[0] === 1 ? 'solids (1-7)' : 'stripes (9-15)', oppUp = (
 function gameLine() {
   const g = shot.game, hand = !E.inHand(T) || placed || T.over ? '' : E.inHand(T) === 'kitchen' ? 'Drag the cue ball behind the line, then tap Set. ' : 'Drag the cue ball where you want it, then tap Set. ';
   if (mode === 'pick') return `You’re ${groupName(T.group)}. Tap ${Math.min(shot.take, oppUp().length)} of the ${T.group[0] === 1 ? 'stripes' : 'solids'} to take off.`;
-  if (g === 'hang') return hand + (T.shots ? `${T.balls} of 6 down · ${T.over ? `${T.shots} shot${T.shots === 1 ? '' : 's'}` : `shot ${T.shots + 1} of ${shot.maxShots}`}` : 'Three shots or fewer earns a reward.');
-  if (g === 'clock') return hand + (T.shots ? `${T.balls} of 6 down` : 'Thirty seconds earns a reward. The clock starts on the break.');
-  if (g === 'spot') return T.balls ? `${T.balls} in a row${T.balls >= shot.need && !T.over ? ' · three is done, five earns a reward' : ''}` : 'Five in a row earns a reward.';
-  if (g === 'line') return hand + (T.shots ? `${T.balls} of 8 down${inRow(T.order) ? ' · in order' : ''}` : 'In order, from either end, earns a reward.');
+  if (g === 'hang') return hand + (T.shots ? `${T.balls} of 6 down · ${T.over ? `${T.shots} shot${T.shots === 1 ? '' : 's'}` : `shot ${T.shots + 1} of ${shot.maxShots}`}` : 'Three shots or fewer earns a Red Eye.');
+  if (g === 'clock') return hand + (T.shots ? `${T.balls} of 6 down` : 'Thirty seconds earns a Red Eye. The clock starts on the break.');
+  if (g === 'spot') return T.balls ? `${T.balls} in a row${T.balls >= shot.need && !T.over ? ' · three is done, five earns a Red Eye' : ''}` : 'Five in a row earns a Red Eye.';
+  if (g === 'line') return hand + (T.shots ? `${T.balls} of 8 down${inRow(T.order) ? ' · in order' : ''}` : 'In order, from either end, earns a Red Eye.');
   if (g === 'banks') return hand + (T.shots ? `Banks: ${T.balls} of ${shot.need} · ${E.left(T).length} ball${E.left(T).length === 1 ? '' : 's'} left` : 'The clock starts after the break.');
   const on = E.onBalls(T); // 8-ball, three off
   return hand + (!T.shots ? 'One miss is allowed.' : T.made ? 'Run out' : T.over ? `${T.balls} of your group down` : `You’re ${groupName(T.group)} · ${on[0] === 8 ? 'now the 8, in the pocket you aim at' : `${T.balls} down`} · ${T.misses ? 'no miss left' : 'one miss allowed'}`);
@@ -851,11 +870,11 @@ function gameHead(o) {
 }
 function gameTail(o) { // the sentence after the first-try line: where it stood, or what the extra mark is
   const g = shot.game;
-  if (o.extra) return ' A reward is coming.';
-  if (g === 'hang') return o.made ? ' Three shots or fewer earns a reward.' : ` ${o.balls} of 6 down.`;
-  if (g === 'clock') return o.made ? ' Thirty seconds earns a reward.' : ` ${o.balls} of 6 down.`;
-  if (g === 'spot') return o.made ? ' Five in a row earns a reward.' : ' Three in a row passes.';
-  if (g === 'line') return o.made ? ' In order, from either end, earns a reward.' : ` ${o.balls} of 8 down.`;
+  if (o.extra) return ' Bonus mark.';
+  if (g === 'hang') return o.made ? ' Three shots or fewer earns a Red Eye.' : ` ${o.balls} of 6 down.`;
+  if (g === 'clock') return o.made ? ' Thirty seconds earns a Red Eye.' : ` ${o.balls} of 6 down.`;
+  if (g === 'spot') return o.made ? ' Five in a row earns a Red Eye.' : ' Three in a row passes.';
+  if (g === 'line') return o.made ? ' In order, from either end, earns a Red Eye.' : ` ${o.balls} of 8 down.`;
   if (g === 'banks') return o.made ? '' : ` ${o.balls} of ${shot.need} banks.`;
   return o.made ? '' : ` ${o.balls} of your group down.`;
 }
@@ -1005,7 +1024,37 @@ function drawWant() { // third try: the saved stroke's line in gold, cue ball to
 const timed = () => shot.game === 'clock' || shot.game === 'banks';
 // Jay, 2026-11-27: '"watch it" button should be available at all times'. It shows wherever there is a saved stroke (not in a match or a side room: nothing is saved there),
 // and it can be pressed any time the player is aiming. Pressed in the middle of a try, the balls go back where they were afterwards. It never costs a try.
-function watchBtn() { const b = $('watch'); b.hidden = !solve() || !!ROOM || !!day.match || !!day.coming; b.disabled = !(mode === 'aim' && !demo); }
+function watchBtn() { eyeBtn(); const b = $('watch'); b.hidden = !solve() || !!ROOM || !!day.match || !!day.coming; b.disabled = !(mode === 'aim' && !demo); }
+// ---------- Red Eye (Jay, 2026-12-03): a reward earned on tables 8 to 18 (P.earnsEye). Tap it and Chris's eyes flash red; the trouble shot
+// goes in and the cue ball is left straight behind the easiest next ball (E.redEye). Any table but 25, the legends, table 22 and the side rooms (DEFAULT).
+// racked-redeye: { got: { door: time }, used }. Review mode shows it with no count and spends nothing.
+const eyes = () => store.get('racked-redeye');
+function earnEye() {
+  if (REVIEW) return false;
+  const e = eyes(); if ((e.got || {})[day.door]) return false;
+  e.got = Object.assign(e.got || {}, { [day.door]: Date.now() }); store.set('racked-redeye', e); return true;
+}
+function eyeCard(next) {
+  const n = P.eyesLeft(eyes());
+  SND.win(); card({ kicker: `Table ${day.door} · Reward`, head: 'You’ve earned a Red Eye!', made: true, reward: `Red Eye${n > 1 ? ` × ${n}` : ''}`, won: true,
+    text: 'When a shot is too much, tap the red eye at the top of the table. Chris takes that shot, and it goes in. Use it on any table but the last one.',
+    buttons: [{ label: 'Continue', onclick: next }] });
+}
+function eyeBtn() {
+  const b = $('eyeBtn'), n = P.eyesLeft(eyes());
+  b.hidden = !(n > 0 || REVIEW) || !T || !!ROOM || !!MT || !!day.match || !!day.coming || !!rf || day.door === SHOTS.length;
+  b.querySelector('b').textContent = REVIEW ? '∞' : n;
+  b.disabled = !(mode === 'aim' && !demo && !T.over && !(T.shots === 0 && T.setup.brk) && !(shot.take && T.shots === 1 && !T.took));
+}
+function useEye() {
+  eyeBtn(); if ($('eyeBtn').disabled || $('eyeBtn').hidden) return;
+  if (!REVIEW) { const e = eyes(); e.used = (e.used || 0) + 1; store.set('racked-redeye', e); }
+  mode = 'eye'; setPower(0, true); eyeBtn();
+  filmSlot('../media/red-eye.mp4', go, () => { const box = $('eyeScene'); box.hidden = false; box.style.animation = 'none'; box.offsetWidth; box.style.animation = '';
+    for (const el of box.querySelectorAll('img, i, b')) { el.style.animation = 'none'; el.offsetWidth; el.style.animation = ''; }
+    setTimeout(() => { box.hidden = true; go(); }, 1900); });
+  function go() { E.redEye(T); breakSnd = false; play('pocket', 120); falls = []; afterRules(); if (T.over) return; mode = 'aim'; placed = !E.inHand(T); eyeBtn(); }
+}
 function watch() {
   const sol = solve(); if (!sol || mode !== 'aim' || demo) return;
   const keep = T.shots ? { T: JSON.parse(JSON.stringify(T)), placed, clk, passed } : null; // mid-try: this table, to put back after the film of the saved strokes
@@ -1061,9 +1110,10 @@ function startLegend() {
 function legendEnd(won) {
   const b = bot, was = P.legendState(saved, DAY).beaten, lg = shot.match, him = lg.him || 'her';
   P.legendEnd(saved, DAY, won); store.set(key(), saved);
+  const eye = won && !REVIEW && P.earnsEye(day, saved) && earnEye();
   const MT0 = MT ? MT.score.slice() : [0, 0], left = P.legendState(saved, DAY).left; MT = null; bowlLine(); $('chip').textContent = 'Legend night';
   setTimeout(() => { (won ? SND.win : SND.lose)(); card(won
-    ? { kicker: `${b.name} · beaten`, head: `You beat ${b.name}.`, made: true, text: lg.beat || '“You ought to look into a break cue, could really help that break of yours...”', reward: was ? '' : 'A new place in town', won: true,
+    ? { kicker: `${b.name} · beaten`, head: `You beat ${b.name}.`, made: true, text: (lg.beat || '“You ought to look into a break cue, could really help that break of yours...”') + (eye ? ' Beaten in your first match: you’ve earned a Red Eye.' : ''), reward: was ? '' : 'A new place in town', won: true,
       buttons: [{ label: 'Main Menu', href: TOWN }].concat(REVIEW ? [{ label: `Play ${him} again`, ghost: true, onclick: legendIntro }] : []) } // beaten is beaten: no rematch (Jay, 2026-11-28), except in review
     : { kicker: `${b.name} · ${b.game === 'straight' ? `straight pool, ${MT0[0]} to ${MT0[1]}` : b.game === 'one' ? `one pocket, games ${MT0[0]} to ${MT0[1]}` : b.game + '-ball'}`, head: `${b.name} wins.`, text: was ? `${lg.he || 'She'} stays beaten.` : left ? `${left} ${left === 1 ? 'try' : 'tries'} left today.` : 'That’s today’s tries. Come back tomorrow.',
       buttons: (left ? [{ label: was ? `Play ${him} again` : 'Try again', onclick: legendIntro }] : []).concat({ label: 'Pool Hall Challenges', ghost: !!left, href: HALL }) }); }, 350);
@@ -1587,7 +1637,7 @@ $('reset').onclick = () => { if (ROOM) { store.set(roomKey, {}); prize = Object.
 if (ROOM) { for (const id of ['layout', 'game']) { $(id).hidden = true; document.querySelector(`label[for=${id}]`).hidden = true; } $('reset').textContent = 'Reset the room and prizes'; }
 $('mute').onclick = () => { muted = !muted; $('mute').textContent = muted ? 'Sound off' : 'Sound on'; $('mute').setAttribute('aria-pressed', muted); };
 
-$('watch').onclick = watch;
+$('watch').onclick = watch; $('eyeBtn').onclick = useEye;
 $('setBall').onclick = () => { if (mode === 'pick') return takeOff(); placed = true; aimAtNext(); runLine(); };
 $('moveBall').onclick = () => { placed = false; runLine(); };
 $('callBtn').onclick = () => { if (mode === 'callpick') { mode = 'aim'; callPick = null; return; } if (mode !== 'aim') return; mode = 'callpick'; callPick = { b: null, k: null }; safeOn = false; };
