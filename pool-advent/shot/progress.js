@@ -187,7 +187,7 @@
     if (d >= 8 && d <= 12) return firsts(rec, shot).every(f => f === 'made') && !Object.values(rec.parts || {}).some(p => p.eye);
     if (d === 13) return !!(o && o.full && !o.eye);
     if (d === 14) return !!(rec.legend && rec.legend.wonDay && rec.legend.taken === 1);
-    return d >= 15 && d <= 18 && !!(o && o.extra && !o.eye);
+    return d >= 15 && d <= 20 && !!(o && o.extra && !o.eye); // 19 and 20 have bonus marks since the easing (2026-12-03)
   }
   const eyesLeft = e => Object.keys((e && e.got) || {}).length - ((e && e.used) || 0);
   const api = { earnsEye, eyesLeft, legendLock, YEAR, openCount, dayKey, session, SHOT_TRIES, norm, complete, dayState, recordShot, legendState, legendStart, legendEnd, firsts, checks, taken, summary, ENDING_AT, ending, tablesLeft, TRIES, ROOM_AFTER, roomsOpen };

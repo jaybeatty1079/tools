@@ -788,7 +788,7 @@ function filmSlot(src, next, fallback = next, canSkip = false) {
   v.play().catch(() => { v.controls = true; }); // a phone may want a tap first: its own play button shows
 }
 const WHY = { scratch: 'Scratch. The cue ball went in.', stayed: 'It stayed up.', wrong: 'Wrong pocket.', foul: 'You hit the wrong ball first.', nohit: 'The cue ball missed everything.', zone: 'Made it, but the cue ball missed the zone.', rails: 'It needed two rails.', nokick: 'The cue ball has to find a cushion first.', nobank: 'It has to go in off a cushion.', open: 'The cue ball can still see the ball.', sank: 'It went in. A safety leaves it on the table.', early8: 'The 8 went in early.',
-  shots: 'Four shots, and balls are still up.', time: 'Time.', touch: 'The cue ball touched another ball.', out: 'Not enough balls left for five banks.' };
+  shots: 'Four shots, and balls are still up.', time: 'Time.', touch: 'The cue ball touched another ball.', out: 'Not enough balls left for three banks.' };
 const runOf = o => rf ? '' : shot.game ? gameTail(o) : T.kind === 'single' ? '' : ` ${o.balls} ball${o.balls === 1 ? '' : 's'} down, ${o.points} point${o.points === 1 ? '' : 's'}.`;
 function card({ scene, kicker, head, text, rules, stack, reward, won, made, buttons }) {
   sync('');
@@ -846,37 +846,38 @@ function showLocked() {
 // ---------- the challenge tables, 15 to 20 (Jay, 2026-11-27). The rules are in engine.js; this is what the player reads, the two clocks, and the
 // pick-three step on the 8-ball table. Where Jay has not ruled, the choice is marked DEFAULT in shots.js and engine.js. ----------
 let clk = 0, picks = [];
-const secs = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`, inRow = o => o.every((n, i) => n === i + 1) || o.every((n, i) => n === 8 - i);
+const secs = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 const groupName = g => g[0] === 1 ? 'solids (1-7)' : 'stripes (9-15)', oppUp = () => (T.group[0] === 1 ? E.STRIPES : E.SOLIDS).filter(n => !st.balls.find(b => b.n === n).down);
 function gameLine() {
   const g = shot.game, hand = !E.inHand(T) || placed || T.over ? '' : E.inHand(T) === 'kitchen' ? 'Drag the cue ball behind the line, then tap Set. ' : 'Drag the cue ball where you want it, then tap Set. ';
   if (mode === 'pick') return `You’re ${groupName(T.group)}. Tap ${Math.min(shot.take, oppUp().length)} of the ${T.group[0] === 1 ? 'stripes' : 'solids'} to take off.`;
   if (g === 'hang') return hand + (T.shots ? `${T.balls} of 6 down · ${T.over ? `${T.shots} shot${T.shots === 1 ? '' : 's'}` : `shot ${T.shots + 1} of ${shot.maxShots}`}` : 'Three shots or fewer earns a Red Eye.');
-  if (g === 'clock') return hand + (T.shots ? `${T.balls} of 6 down` : 'Thirty seconds earns a Red Eye. The clock starts on the break.');
+  if (g === 'clock') return hand + (T.shots ? `${T.balls} of 6 down` : 'Forty-five seconds earns a Red Eye. The clock starts on the break.');
   if (g === 'spot') return T.balls ? `${T.balls} in a row${T.balls >= shot.need && !T.over ? ' · three is done, five earns a Red Eye' : ''}` : 'Five in a row earns a Red Eye.';
-  if (g === 'line') return hand + (T.shots ? `${T.balls} of 8 down${inRow(T.order) ? ' · in order' : ''}` : 'In order, from either end, earns a Red Eye.');
-  if (g === 'banks') return hand + (T.shots ? `Banks: ${T.balls} of ${shot.need} · ${E.left(T).length} ball${E.left(T).length === 1 ? '' : 's'} left` : 'The clock starts after the break.');
+  if (g === 'line') return hand + (T.shots ? `${T.balls} of 8 down${T.balls >= shot.need && !T.over ? ' · six is done, all eight earns a Red Eye' : ''}` : 'All eight earns a Red Eye.');
+  if (g === 'banks') return hand + (T.shots ? `Banks: ${T.balls}${T.balls >= shot.need ? ` · three is done, ${shot.top} earns a Red Eye` : ` of ${shot.need}`} · ${E.left(T).length} ball${E.left(T).length === 1 ? '' : 's'} left` : 'Five banks earns a Red Eye. The clock starts after the break.');
   const on = E.onBalls(T); // 8-ball, three off
-  return hand + (!T.shots ? 'One miss is allowed.' : T.made ? 'Run out' : T.over ? `${T.balls} of your group down` : `You’re ${groupName(T.group)} · ${on[0] === 8 ? 'now the 8, in the pocket you aim at' : `${T.balls} down`} · ${T.misses ? 'no miss left' : 'one miss allowed'}`);
+  const left = shot.misses - T.misses; // eased 2026-12-03: two misses allowed
+  return hand + (!T.shots ? 'Two misses are allowed. One or none earns a Red Eye.' : T.made ? 'Run out' : T.over ? `${T.balls} of your group down` : `You’re ${groupName(T.group)} · ${on[0] === 8 ? 'now the 8, in the pocket you aim at' : `${T.balls} down`} · ${left ? `${left === 1 ? 'one miss' : 'two misses'} left` : 'no miss left'}`);
 }
 function gameHead(o) {
   const g = shot.game;
   if (g === 'hang') return o.made ? `All six in ${o.shots} shots.` : WHY[o.why];
   if (g === 'clock') return o.made ? `Cleared in ${o.time.toFixed(1)} seconds.` : o.why === 'time' ? (o.balls >= 6 ? `Cleared in ${o.time.toFixed(1)} seconds. Too slow.` : 'Time.') : WHY[o.why];
   if (g === 'spot') return `${o.balls} in a row.`;
-  if (g === 'line') return o.made ? (o.extra ? 'All eight, in order.' : 'All eight.') : WHY[o.why];
-  if (g === 'banks') return o.made ? 'Five banks.' : WHY[o.why];
+  if (g === 'line') return o.made ? (o.extra ? 'All eight.' : `${o.balls} of 8.`) : WHY[o.why];
+  if (g === 'banks') return o.made ? `${o.balls} banks.` : WHY[o.why];
   return o.made ? 'Run out.' : WHY[o.why];
 }
 function gameTail(o) { // the sentence after the first-try line: where it stood, or what the extra mark is
   const g = shot.game;
   if (o.extra) return ' Bonus mark.';
   if (g === 'hang') return o.made ? ' Three shots or fewer earns a Red Eye.' : ` ${o.balls} of 6 down.`;
-  if (g === 'clock') return o.made ? ' Thirty seconds earns a Red Eye.' : ` ${o.balls} of 6 down.`;
+  if (g === 'clock') return o.made ? ' Forty-five seconds earns a Red Eye.' : ` ${o.balls} of 6 down.`;
   if (g === 'spot') return o.made ? ' Five in a row earns a Red Eye.' : ' Three in a row passes.';
-  if (g === 'line') return o.made ? ' In order, from either end, earns a Red Eye.' : ` ${o.balls} of 8 down.`;
-  if (g === 'banks') return o.made ? '' : ` ${o.balls} of ${shot.need} banks.`;
-  return o.made ? '' : ` ${o.balls} of your group down.`;
+  if (g === 'line') return o.made ? ' All eight earns a Red Eye.' : ` ${o.balls} of 8 down.`;
+  if (g === 'banks') return o.made ? ' Five banks earns a Red Eye.' : ` ${o.balls} of ${shot.need} banks.`;
+  return o.made ? ' A run-out with one miss or none earns a Red Eye.' : ` ${o.balls} of your group down.`;
 }
 // The clocks. Table 16 runs in real time from the break until the last ball drops (DEFAULT). Table 19 runs only while the player is aiming, after the break (DEFAULT, as in the side rooms).
 function showClock() {

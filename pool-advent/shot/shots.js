@@ -200,20 +200,24 @@
     15: { title: 'Hanging in the pocket', call: 'A ball hangs in every pocket. You have ball in hand. Make all six in four shots.', game: 'hang', inHand: true, cue: [25, 62], balls: HANG, maxShots: 4, extraShots: 3,
       hints: ['One shot can make two: clip a ball thin and let the cue ball run on to the next pocket.', 'Don’t follow a ball in. A scratch ends the try.'] },
     // Jay: "45 seconds wins the challenge, 30 seconds gets a reward." DEFAULT: any ball, any pocket; the clock starts on the break and runs in real time.
-    16: { title: 'Six ball shot clock', call: 'Break, then clear the table in 45 seconds. Any ball, any pocket.', game: 'clock', brk: 6, inHand: 'kitchen', cue: [25, 88], balls: [], clock: 45, extraClock: 30,
+    // Eased 2026-12-03 (Jay: "Yes, ease them"): 90 seconds passes, Jay's 45 is the extra mark.
+    16: { title: 'Six ball shot clock', call: 'Break, then clear the table in 90 seconds. Any ball, any pocket.', game: 'clock', brk: 6, inHand: 'kitchen', cue: [25, 88], balls: [], clock: 90, extraClock: 45,
       hints: ['A softer break stops sooner. The clock runs while the balls roll.', 'Shoot the easy ball first, and shoot it soft.'] },
     // Jay: "make 3 in a row to complete the challenge. Make 5 or more and another reward is in store." The cue ball is preset, then mirrored to the other side after each make.
     17: { title: 'Spot shot', call: 'The 1 is on the head spot. Make it three times in a row, without a scratch.', game: 'spot', cue: [33, 81], balls: [[1, 25, 75]], need: 3, top: 5, // the preset leaves about a degree of aim (challenge-test.js), the same room as the five-shot days
       hints: ['The side pocket. Aim a hair left of a full hit; from the other side, a hair right.', 'Center ball and an easy pull. Use the AIM bar.'] },
     // Jay: "make the in any pocket, but the cue ball cannot touch another ball. Make them in order, and you get another reward." DEFAULT: ball in hand in the kitchen to start.
-    18: { title: 'Line drill', call: 'Make all eight, any pocket. The cue ball may touch only the ball you are shooting.', game: 'line', inHand: 'kitchen', cue: [25, 88], balls: LINE,
+    // Eased 2026-12-03: six of the eight passes, all eight (Jay's pass) is the extra mark; in order is no longer asked.
+    18: { title: 'Line drill', call: 'Make six of the eight, any pocket. The cue ball may touch only the ball you are shooting.', game: 'line', inHand: 'kitchen', cue: [25, 88], balls: LINE, need: 6,
       hints: ['Soft shots. The cue ball has to stop before it reaches the line again.', 'Shoot from the side of the line, into the side pockets, and stay on that side.'] },
     // Jay: "You break 9 ball, then a shot clock of 5 mins start. You have 5 mins to make 5 bank shots, any ball counts." DEFAULT: the clock stops while balls roll.
-    19: { title: 'Banks on the clock', call: 'Break. Then five minutes to make five bank shots. Any ball counts.', game: 'banks', brk: 9, inHand: 'kitchen', cue: [25, 88], balls: [], need: 5, aimClock: 300,
-      hints: ['A bank: the ball comes off a cushion and into a pocket on another rail.', 'Don’t shoot balls straight in. There are only nine, and you need five banks.'] },
+    // Eased 2026-12-03: three banks pass, Jay's five is the extra mark.
+    19: { title: 'Banks on the clock', call: 'Break. Then five minutes to make three bank shots. Any ball counts.', game: 'banks', brk: 9, inHand: 'kitchen', cue: [25, 88], balls: [], need: 3, top: 5, aimClock: 300,
+      hints: ['A bank: the ball comes off a cushion and into a pocket on another rail.', 'Don’t shoot balls straight in. There are only nine, and five banks earns a Red Eye.'] },
     // Jay: "AFter you break, you pick 3 of your opponents balls to remove ... You then get ball in hand. If you miss, you don't lose, you get to take one more ball in hand."
-    20: { title: '8-ball, three off', call: 'Break. Take three of the other balls off, then run out with ball in hand.', game: 'eight3', brk: 8, inHand: 'kitchen', cue: [25, 88], balls: [], take: 3,
-      hints: ['Take off the balls that block your pockets.', 'One miss is allowed. Use the second ball in hand to get on the 8.'] }
+    // Eased 2026-12-03: two misses allowed, a run-out with one miss or none (Jay's mark) is the extra mark.
+    20: { title: '8-ball, three off', call: 'Break. Take three of the other balls off, then run out with ball in hand.', game: 'eight3', brk: 8, inHand: 'kitchen', cue: [25, 88], balls: [], take: 3, misses: 2,
+      hints: ['Take off the balls that block your pockets.', 'Two misses are allowed. Each one gives you ball in hand again.'] }
   };
   for (const d in CHALLENGES) SHOTS[d - 1] = Object.assign({ id: 'd' + d, door: +d }, CHALLENGES[d]);
   // Table 23, the 10-ball ghost (Jay, 2026-11-27): "You break, take ball in hand, and try to run out. Again, if you miss you don't lose, you get one more chance."

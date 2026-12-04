@@ -365,15 +365,15 @@
     }
     if (down.includes(8)) {
       const legal = !foul && T.on.length === 1 && T.on[0] === 8 && st.balls.find(b => b.n === 8).pocket === r.k;
-      if (legal) { T.balls = 8; return end(true, 'made'); }
+      if (legal) { T.balls = 8; T.extra = three && T.misses < S.misses; return end(true, 'made'); } // table 20: the run-out with Jay's one miss or none is the extra mark
       if (T.shots === 1 && S.brk && !foul) { T.balls = 8; return end(true, 'made'); } // the 8 on the break wins
       return end(false, foul || (T.on[0] === 8 ? 'wrong' : 'early8'));
     }
     if (three) { // Jay: "If you miss, you don't lose, you get to take one more ball in hand to try to complete the runout." DEFAULT: a scratch or a foul is that one miss; a second ends the try
       T.balls = T.group.filter(isDown).length;
       if (!foul && down.some(n => T.group.includes(n))) return T;
-      if (T.misses) return end(false, foul || 'stayed');
-      T.misses = 1; T.hand = true; return T;
+      if (T.misses >= S.misses) return end(false, foul || 'stayed'); // eased 2026-12-03: S.misses (two) balls in hand after a miss
+      T.misses++; T.hand = true; return T;
     }
     if (foul) return end(false, foul);
     if ((T.shots > 1 || !S.brk) && !T.group && down.length) T.group = SOLIDS.includes(down[0]) ? SOLIDS : STRIPES;
@@ -385,7 +385,6 @@
   // A bank: the ball dropped after touching a cushion that does not border its pocket, so a ball run down a rail or rattled in the jaws is not one.
   const BORDER = [5, 17, 10, 34, 12, 48]; // per pocket, the bits of the two cushions beside it (cushion order: top, bottom, left upper, left lower, right upper, right lower)
   const banked = b => b.down && b.pocket >= 0 && (b.cush & ~BORDER[b.pocket]) !== 0;
-  const inOrder = o => o.every((n, i) => n === i + 1) || o.every((n, i) => n === o.length - i); // along the line, from either end
   function endFree(T, down, end) {
     const st = T.st, S = T.setup, c = st.balls[0], scratch = c.down, missed = scratch ? 'scratch' : st.firstHit < 0 ? 'nohit' : 'stayed';
     if (S.game === 'hang') { // every ball down in maxShots shots passes, in extraShots the extra mark. DEFAULT (Claude): a scratch ends the try
@@ -403,17 +402,20 @@
       return T;
     }
     if (S.game === 'line') { // all the balls, any pocket; the cue ball may touch only one ball a shot. DEFAULT (films session): a miss, a scratch or a second ball ends the try
-      if (scratch) return end(false, 'scratch');
-      if (new Set(st.touch.map(t => t[0])).size > 1) return end(false, 'touch');
-      if (!down.length) return end(false, missed);
+      // Eased 2026-12-03 (Jay: "Yes, ease them"): need balls pass, all eight (Jay's pass) is the extra mark
+      if (scratch) return end(T.balls >= S.need, 'scratch');
+      if (new Set(st.touch.map(t => t[0])).size > 1) return end(T.balls >= S.need, 'touch');
+      if (!down.length) return end(T.balls >= S.need, missed);
       T.order.push(...down); T.balls += down.length;
-      if (!left(T).length) { T.extra = inOrder(T.order); return end(true, 'made'); }
+      if (!left(T).length) { T.extra = true; return end(true, 'made'); }
       return T;
     }
     if (S.game === 'banks') { // T.balls counts banks. DEFAULT: the break counts for nothing; a scratch gives ball in hand and the shot's banks don't count
       if (scratch) T.hand = true; else if (T.shots > 1) T.balls += st.balls.filter(b => b.n && down.includes(b.n) && banked(b)).length;
-      if (T.balls >= S.need) return end(true, 'made');
-      return left(T).length + T.balls < S.need ? end(false, 'out') : T; // not enough balls left on the table to get there
+      // Eased 2026-12-03: need banks pass, top (Jay's five) is the extra mark; the try runs on to top, the clock or the last ball
+      if (T.balls >= S.top) { T.extra = true; return end(true, 'made'); }
+      const can = left(T).length + T.balls; // the most banks still possible
+      return can < S.need ? end(false, 'out') : can < S.top && T.balls >= S.need ? end(true, 'made') : T;
     }
     // 'clock': clear the table; the page keeps the time (clocked, timeUp). DEFAULT: a miss costs only time, a scratch gives ball in hand
     if (scratch) T.hand = true;
@@ -421,7 +423,7 @@
     return left(T).length ? T : end(true, 'made');
   }
   // The timed tables. timeUp: the clock ran out before the table was done. clocked: the seconds on the clock when a real-time table (setup.clock) was cleared.
-  function timeUp(T) { if (!T.over) Object.assign(T, { over: true, made: false, why: 'time' }); return T; }
+  function timeUp(T) { if (!T.over) Object.assign(T, { over: true, made: T.setup.game === 'banks' && T.balls >= T.setup.need, why: 'time' }); return T; }
   function clocked(T, sec) {
     T.time = sec;
     if (T.made && sec > T.setup.clock) Object.assign(T, { made: false, why: 'time' });
