@@ -352,7 +352,7 @@ header.open .menu-tg .l3{transform:translateY(-5px) rotate(-45deg)}
       <p class="help">Start from one of six case hospitals, or search the CMS participant list. Picking any of the 721 hospitals prefills its 2024 Medicare volumes, Care Compare quality and post-discharge spending, county post-acute market and Medicare Advantage share, and FY2027 cost-report facts, then sets the sliders from them. Everything stays editable.</p>
       <div class="cases" id="cases"></div>
       <div class="row">
-        <div class="field pick"><label for="hosp">Hospital</label><input type="search" id="hosp" placeholder="Search 721 hospitals" autocomplete="off"><ul id="hospList" role="listbox"></ul></div>
+        <div class="field pick"><label for="hosp">Hospital</label><input type="search" id="hosp" placeholder="Search 721 hospitals" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="hospList" aria-expanded="false"><ul id="hospList" role="listbox" aria-label="Matching hospitals"></ul></div>
         <div class="field"><label for="region">Census division</label><select id="region"></select></div>
       </div>
       <div id="hospMeta" class="note" style="margin-top:8px"></div>

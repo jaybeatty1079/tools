@@ -352,7 +352,7 @@ header.open .menu-tg .l3{transform:translateY(-5px) rotate(-45deg)}
       <p class="help">Start from one of six case hospitals, or search the CMS participant list. Picking any of the 721 hospitals prefills its 2024 Medicare volumes, Care Compare quality and post-discharge spending, county post-acute market and Medicare Advantage share, and FY2027 cost-report facts, then sets the sliders from them. Everything stays editable.</p>
       <div class="cases" id="cases"></div>
       <div class="row">
-        <div class="field pick"><label for="hosp">Hospital</label><input type="search" id="hosp" placeholder="Search 721 hospitals" autocomplete="off"><ul id="hospList" role="listbox"></ul></div>
+        <div class="field pick"><label for="hosp">Hospital</label><input type="search" id="hosp" placeholder="Search 721 hospitals" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="hospList" aria-expanded="false"><ul id="hospList" role="listbox" aria-label="Matching hospitals"></ul></div>
         <div class="field"><label for="region">Census division</label><select id="region"></select></div>
       </div>
       <div id="hospMeta" class="note" style="margin-top:8px"></div>
@@ -956,7 +956,7 @@ regionSel.addEventListener('change',()=>{clearCase();S.region=+regionSel.value;S
 
 /* hospital picker */
 const hospIn=$('hosp'),hospList=$('hospList');let act=-1,matches=[];
-function renderList(){hospList.innerHTML='';matches.slice(0,40).forEach((p,i)=>{const li=document.createElement('li');li.setAttribute('role','option');li.innerHTML=`<span style="color:var(--fg);font-family:var(--body);font-size:.9rem;white-space:normal">${esc(p.name)}</span><span>${esc(p.state)} · ${esc(p.cbsa_name||'').split(',')[0]}</span>`;li.addEventListener('mousedown',e=>{e.preventDefault();pick(p);});if(i===act)li.className='act';hospList.appendChild(li);});hospList.classList.toggle('open',matches.length>0);}
+function renderList(){hospList.innerHTML='';matches.slice(0,40).forEach((p,i)=>{const li=document.createElement('li');li.setAttribute('role','option');li.id='hospOpt'+i;li.setAttribute('aria-selected',i===act);li.innerHTML=`<span style="color:var(--fg);font-family:var(--body);font-size:.9rem;white-space:normal">${esc(p.name)}</span><span>${esc(p.state)} · ${esc(p.cbsa_name||'').split(',')[0]}</span>`;li.addEventListener('mousedown',e=>{e.preventDefault();pick(p);});if(i===act)li.className='act';hospList.appendChild(li);});hospList.classList.toggle('open',matches.length>0);hospIn.setAttribute('aria-expanded',matches.length>0);if(act>=0&&matches.length)hospIn.setAttribute('aria-activedescendant','hospOpt'+act);else hospIn.removeAttribute('aria-activedescendant');}
 function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
 hospIn.addEventListener('input',()=>{const q=hospIn.value.trim().toLowerCase();act=-1;if(q.length<2){matches=[];renderList();return;}const toks=q.split(/\s+/);matches=PARTS.filter(p=>{const h=(p.name+' '+p.state+' '+(p.cbsa_name||'')+' '+p.ccn).toLowerCase();return toks.every(t=>h.includes(t));});renderList();});
 hospIn.addEventListener('keydown',e=>{if(!matches.length)return;if(e.key==='ArrowDown'){act=Math.min(act+1,Math.min(matches.length,40)-1);renderList();e.preventDefault();}else if(e.key==='ArrowUp'){act=Math.max(act-1,0);renderList();e.preventDefault();}else if(e.key==='Enter'){if(act>=0)pick(matches[act]);e.preventDefault();}else if(e.key==='Escape'){matches=[];renderList();}});

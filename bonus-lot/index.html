@@ -11,9 +11,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="gsap.min.js"></script>
-<script src="model.js"></script>
-<script src="sectors.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <style>
 :root{color-scheme:dark;--magenta-f:#b3358f;--green-f:#167a43;--ctl:#77718f;--bg:#07060c;--panel:#14121c;--panel2:#1b1826;--line:#272335;--ink:#ece9f4;--mute:#8f8aa3;--green:#22a85e;--green2:#4fd486;--cash:#5cf08a;--purple:#8366ea;--magenta:#d65db1;--obj:#ffd166}
@@ -87,7 +84,7 @@ h2.t,h2.k,h2.ln,h3.h{margin:0;font-weight:400}h2.ln{max-width:60ch}
 #whats{display:flex;flex-wrap:wrap;gap:6px 22px;margin:12px 0 0;font-size:0.875rem;color:#c9c4da}
 #whats b{color:#fff;font-weight:600}#whats i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:-1px}
 #phone{position:absolute;left:3%;top:calc(4% + clamp(26px,3.6vw,38px));width:clamp(190px,32%,330px);background:rgba(10,8,18,.9);border:1px solid #3a3550;border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;transform:translateX(-130%);pointer-events:none;z-index:3;visibility:hidden}
-#phoneX{pointer-events:auto;margin-top:6px;background:none;border:1px solid #3a3550;border-radius:8px;color:#c9bdfd;font:600 0.6875rem Inter;padding:3px 10px;cursor:pointer}#phoneX:hover,#phoneX:focus-visible{border-color:var(--magenta);color:#fff}
+#phoneX{min-height:24px;pointer-events:auto;margin-top:6px;background:none;border:1px solid #3a3550;border-radius:8px;color:#c9bdfd;font:600 0.6875rem Inter;padding:3px 10px;cursor:pointer}#phoneX:hover,#phoneX:focus-visible{border-color:var(--magenta);color:#fff}
 #phone .who{font-family:Anton;font-size:0.75rem;letter-spacing:.08em;color:var(--magenta);text-transform:uppercase}
 #phone .txt{font-size:clamp(0.6875rem,1.4vw,0.84375rem);line-height:1.35;color:#ece9f4;min-height:3em}
 #phone svg{width:42px;height:42px;flex:none}
@@ -134,7 +131,8 @@ input[type=range]{width:100%;accent-color:var(--magenta)}
 select,.store input{background:var(--panel2);color:var(--ink);border:1px solid var(--ctl);border-radius:8px;padding:5px 8px;font:0.75rem Inter;margin-top:6px}
 .store{display:grid;grid-template-columns:1.1fr .8fr .7fr auto;gap:5px;align-items:center;margin-top:6px}
 .store input{padding:5px 6px;width:100%;margin:0}.store select{margin:0}
-.store .x{background:none;border:0;color:var(--mute);cursor:pointer;font-size:0.875rem}
+.store .x{min-width:24px;min-height:24px;background:none;border:0;color:var(--mute);cursor:pointer;font-size:0.875rem}
+.store.head{margin-top:10px;font:600 0.6875rem Inter;color:var(--mute)}.store.head i{min-width:24px}
 .store .you{font:600 0.5625rem Inter;color:var(--obj);letter-spacing:.1em}
 .fine{color:#a9a3bd;font-size:0.8125rem;line-height:1.45;margin-top:8px;max-width:90ch}
 #legal{margin-top:14px;color:#a9a3bd;font-size:0.8125rem;max-width:72ch}#legal summary{cursor:pointer;color:#c9c4da}#legal p{max-width:90ch}
@@ -188,7 +186,7 @@ body{padding-bottom:calc(52px + env(safe-area-inset-bottom,0px))} /* shortcut: b
   <div id="phone"><svg viewBox="0 0 60 60" id="rockyFace" aria-hidden="true"></svg><div><div class="who" id="who"></div><div class="txt" id="phoneT" aria-hidden="true"></div><button type="button" id="phoneX">Got it</button></div></div>
   <div class="hud" id="story" aria-live="polite"><div id="storyK"></div><div id="storyT"></div><div id="storyS"></div><div id="qaNav"><button id="qaPrev">← Back</button><span class="n" id="qaN"></span><button id="qaNext" class="p">Next →</button><button id="qaAuto">Auto-play ▶</button><button id="qaLoad" style="display:none">Load this group</button><button id="qaClose">Close ✕</button></div></div>
   <div id="banner" aria-hidden="true"><div class="big" id="bannerBig">Mission <span>Passed</span></div><div class="mid" id="bannerMid"></div><div class="sm" id="bannerSm"></div></div>
-  <div id="svc" role="dialog" aria-label="Service department questions"><p class="tt">Pick a question. It plays on the cars above.</p><div class="svcGrid" id="svcList"></div></div>
+  <div id="svc" role="dialog" aria-labelledby="svcTt"><p class="tt" id="svcTt" tabindex="-1">Pick a question. It plays on the cars above.</p><div class="svcGrid" id="svcList"></div></div>
   <div id="start"><div id="open"><div id="openLines"></div><p id="startP"></p><p class="live" id="openLive"></p><div class="acts"><button class="btn" id="tourBtn">How it works · 40 seconds ▶</button><button class="btn g" id="startBtn" disabled style="opacity:.5">Loading the city…</button><button class="btn q sm" id="openSvc" type="button">Jump to a question ▾</button></div></div></div>
   <div id="panel">
     <div class="m on" id="m1"><h2 class="t"><span id="m1T"></span></h2><div class="why" id="m1W"></div>
@@ -264,6 +262,9 @@ body{padding-bottom:calc(52px + env(safe-area-inset-bottom,0px))} /* shortcut: b
 <p class="fine" style="margin-top:8px">Illustrative only. No specific tax outcome is guaranteed; results depend on a payroll analysis and on current federal and state law. Employer figures use the plan's published per-employee math (the monthly pre-tax contribution × 7.65% FICA, less the plan's administration fee) and leave out any workers' compensation, FUTA or SUTA effect. Revenue, margin and pay-plan figures are industry averages or your own entries, not a forecast for your store. Participation is voluntary; employees typically see higher take-home pay, though some do not. This is a fixed indemnity benefit, not health insurance; it sits alongside, not in place of, major medical. Wellness payments above an employee's unreimbursed medical expenses may be taxable to the employee. This is a marketing communication, not legal, tax, accounting or financial advice. Not affiliated with any video game or its publisher.</p></details>
 </main>
 
+<script src="gsap.min.js"></script>
+<script src="model.js"></script>
+<script src="sectors.js"></script>
 <script>
 /* ===== engine: sector wiring, model, missions, HUD, questions (plain script) ===== */
 const $=s=>document.querySelector(s);
@@ -288,11 +289,11 @@ for(const k of ['rpe','margin','unit']){const [v,lo,hi,st]=SEC.bench[k],el=$('#'
 const S=BM.defaults(SEC);window.S=S;
 let step=0; const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function renderStores(){
-  $('#stores').innerHTML=S.stores.map((st,i)=>`<div class="store" data-i="${i}">
-    <select data-k="brand" aria-label="${esc(W.label)}">${LABELS.map(([b])=>`<option ${b===st.brand?'selected':''}>${esc(b)}</option>`).join('')}</select>
-    <input type="number" data-k="emp" value="${st.emp}" min="1" max="${BM.MAX_EMP}" inputmode="numeric" aria-label="employees" title="employees">
-    <select data-k="state" aria-label="state">${STATES.map(x=>`<option ${x===st.state?'selected':''}>${x}</option>`).join('')}</select>
-    ${i?`<button class="x" data-del="${i}" title="remove" aria-label="remove">✕</button>`:`<span class="you">YOU</span>`}</div>`).join('');
+  $('#stores').innerHTML=`<div class="store head" aria-hidden="true"><span>${esc(W.label)}</span><span>Employees</span><span>State</span><i></i></div>`+S.stores.map((st,i)=>`<div class="store" data-i="${i}">
+    <select data-k="brand" aria-label="${esc('Store '+(i+1)+' '+W.label.toLowerCase())}">${LABELS.map(([b])=>`<option ${b===st.brand?'selected':''}>${esc(b)}</option>`).join('')}</select>
+    <input type="number" data-k="emp" value="${st.emp}" min="1" max="${BM.MAX_EMP}" inputmode="numeric" aria-label="Store ${i+1} employees" title="employees">
+    <select data-k="state" aria-label="Store ${i+1} state">${STATES.map(x=>`<option ${x===st.state?'selected':''}>${x}</option>`).join('')}</select>
+    ${i?`<button class="x" data-del="${i}" title="remove" aria-label="Remove store ${i+1}">✕</button>`:`<span class="you">YOU</span>`}</div>`).join('');
   $('#stores').querySelectorAll('select,input').forEach(el=>{el.onchange=e=>{const row=e.target.closest('.store'),i=+row.dataset.i,k=e.target.dataset.k;S.stores[i][k]=e.target.value;S.stores=BM.sanitize(S,SEC).stores;if(k==='emp')e.target.value=S.stores[i].emp;update()}});
   $('#stores').querySelectorAll('[data-del]').forEach(el=>el.onclick=()=>{S.stores.splice(+el.dataset.del,1);renderStores();update()});
   $('#addStore').style.display=S.stores.length>=BM.MAX_STORES?'none':'';
@@ -428,7 +429,7 @@ $('#oPrint').onclick=()=>window.print();
 function caption(h,s){$('#storyT').textContent=h;$('#storyS').textContent=s;gsap.fromTo('#story',{opacity:0,y:10},{opacity:1,y:0,duration:.4})}
 let busy=false,stopSt=null; // one scene at a time: the truck story or a question; choosing another stops it (stopSt ends the truck)
 function interrupt(){clearTimeout(autoT);qa=null;if(stopSt){stopSt();stopSt=null}storyCtl=null;if(window.city)window.city.stage(false,true);busy=false}
-function dimHud(on){$('#panel').style.visibility=on?'hidden':'visible';gsap.to(HUD,{opacity:on||step===0?0:1,duration:.4});if(on){gsap.to('#phone',{x:'-130%',duration:.3});if(getComputedStyle($('#start')).display!=='none')gsap.to('#start',{opacity:0,duration:.3,onComplete:()=>$('#start').style.display='none'})}
+function dimHud(on){$('#panel').style.visibility=on?'hidden':'visible';gsap.to(HUD,{opacity:on||step===0?0:1,duration:.4});if(on){gsap.to('#phone',{x:'-130%',duration:.3,onComplete:()=>{$('#phone').style.visibility='hidden'}});if(getComputedStyle($('#start')).display!=='none')gsap.to('#start',{opacity:0,duration:.3,onComplete:()=>$('#start').style.display='none'})}
   else{gsap.to('#story',{opacity:0,duration:.5});if(step===0){$('#start').style.display='';gsap.to('#start',{opacity:1,duration:.4})}}} // before the missions the HUD stays dark: nothing reads through the opening
 
 /* "How is it paid for?": the truck. `after` chains the guided path on without showing the opening in between. */
@@ -528,13 +529,14 @@ function loadCase(c){Object.assign(S,BM.sanitize({...S,stores:c.stores.map(s=>({
   const sb=$('#startBtn');if($('#start').style.display!=='none'){if(!sb.disabled)sb.click()}else{say(1,model());if(window.city)window.city.flyIn()}}
 $('#qaLoad').onclick=()=>{if(qa&&qa.q.load)loadCase(qa.q.load)};
 for(const c of SEC.cases||[])QUESTIONS.push({q:c.q,beats:c.beats,load:c,g:'proof'});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#svc').classList.contains('on')){leaveBay();return}if(!qa)return;if(e.key==='Escape')closeQ();if(e.key==='ArrowRight')$('#qaNext').click();if(e.key==='ArrowLeft')$('#qaPrev').click();if(e.key===' '){e.preventDefault();$('#qaAuto').click()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#svc').classList.contains('on')){leaveBay();return}if(!qa)return;if(e.key==='Escape')closeQ();if(e.target.closest&&e.target.closest('button,input,select,textarea,[contenteditable]'))return;if(e.key==='ArrowRight')$('#qaNext').click();if(e.key==='ArrowLeft')$('#qaPrev').click();if(e.key===' '){e.preventDefault();$('#qaAuto').click()}});
 
 /* ---------- the Service department: every question with its one-line answer, grouped, in the game and under it ---------- */
 const GROUPS={start:'Start here',proof:'Proof',hard:'The hard questions',store:t('My {site}')}; // dealt in this order so the two columns come out level
 const GROUP_OF={'What is this?':'start',"What's the catch?":'hard','Is it compliant? Who keeps it that way?':'hard',"Will it cut my workers' comp?":'hard'};
 const TRUCK={q:'How is it paid for?',g:'start',answer:'Payroll tax that leaves every pay period gets redirected: the owner keeps a share, the employees keep a share, the administrator takes the fee.',run:()=>runStory()};
-function bayBar(on){$('#svc').classList.toggle('on',on);document.body.classList.toggle('trayOn',on);if(window.city&&window.city.frame)window.city.frame(on)} // the question tray under the cars; the garage sign loses its 'click here' while it is up
+let svcFrom=null; // the control that opened the tray gets focus back on close, or the dock button if that control is gone
+function bayBar(on){const was=$('#svc').classList.contains('on');if(on&&!was){svcFrom=document.activeElement;}$('#svc').classList.toggle('on',on);if(on&&!was)$('#svcTt').focus({preventScroll:true});if(!on&&was){const to=svcFrom&&svcFrom.isConnected&&svcFrom.getClientRects().length?svcFrom:$('#svcBtn');if(to)to.focus({preventScroll:true});}document.body.classList.toggle('trayOn',on);if(window.city&&window.city.frame)window.city.frame(on)} // the question tray under the cars; the garage sign loses its 'click here' while it is up
 let garage=false; // set by the stage: the dock at the bottom is a way back to the city while we are in the garage, and the way in while we are not
 window.dockSync=on=>{garage=on;const b=$('#svcBtn');b.classList.toggle('back',on);b.setAttribute('aria-label',on?'Back to the city':'Service department: click here to ask any question')};
 function svcOpen(on,keep){bayBar(on);if(keep||!on)return;if(busy)interrupt();clearTimeout(autoT);qa=null;storyNav(false);$('#storyK').innerHTML='';gsap.to('#story',{opacity:0,duration:.2});dimHud(true);if(window.city)window.city.stage(true)} // opening the tray at any moment stops whatever is playing and drives into the garage

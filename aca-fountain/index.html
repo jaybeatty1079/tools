@@ -39,13 +39,13 @@
 
   button { font-family: inherit; cursor: pointer; transition: background .18s ease-out, border-color .18s ease-out, box-shadow .18s ease-out, color .18s ease-out, transform .1s ease-out; }
   button:active { transform: translateY(1px); }
-  button:focus-visible, input:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
+  button:focus-visible, input:focus-visible, .iso [data-part]:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
 
   .tabs { display: flex; margin: 0 0 10px; }
   .tabs button { flex: 1; min-height: 36px; font-weight: 600; font-size: 0.78125rem; letter-spacing: .04em; color: var(--text); background: transparent; border: 1px solid var(--ctl); margin-left: -1px; }
   .tabs button:first-child { margin-left: 0; border-radius: 6px 0 0 6px; }
   .tabs button:last-child { border-radius: 0 6px 6px 0; }
-  .tabs button[aria-selected="true"] { color: #1E1605; background: linear-gradient(var(--gold-hi), var(--gold)); border-color: var(--gold); }
+  .tabs button[aria-pressed="true"] { color: #1E1605; background: linear-gradient(var(--gold-hi), var(--gold)); border-color: var(--gold); }
 
   /* The ACA switch: a brass plate with a handwheel that turns a half turn to open the plan, and a sight glass that fills. */
   .switch { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 12px; width: 100%; padding: 9px 12px; margin: 0 0 10px; border-radius: 10px; border: 1px solid var(--ctl-gold); background: linear-gradient(#16213D, #0D162B); color: var(--text); text-align: left; box-shadow: inset 0 1px 0 #ffffff10, 0 6px 18px -10px #000; }
@@ -199,9 +199,9 @@
   <div class="top">
     <p class="kicker">Section 125 Wellness Illustration Tool</p>
     <h1>The Payroll Fountain</h1>
-    <div class="tabs" role="tablist" aria-label="Which payroll">
-      <button type="button" role="tab" id="tab-employee" aria-selected="true">One paycheck</button>
-      <button type="button" role="tab" id="tab-company" aria-selected="false">Whole company</button>
+    <div class="tabs" role="group" aria-label="Which payroll">
+      <button type="button" id="tab-employee" aria-pressed="true">One paycheck</button>
+      <button type="button" id="tab-company" aria-pressed="false">Whole company</button>
     </div>
     <button id="aca" class="switch" type="button" aria-pressed="false" aria-label="Section 125 wellness plan">
       <span class="sw-name">SECTION 125<small>WELLNESS PLAN</small><em class="sw-state"><b class="sw-off">PLAN OFF</b><b class="sw-on">PLAN ON</b></em></span>
@@ -245,7 +245,7 @@
     </details>
     <p class="fine" style="margin:10px 0 0"><a href="../">More tools by Jay Beatty</a></p>
   </div>
-  <div class="tour" id="tour" role="dialog" aria-label="A quick look at each part" aria-live="polite"></div>
+  <div class="tour" id="tour" role="dialog" aria-label="A quick look at each part" tabindex="-1"></div>
   <aside class="iso-panel" aria-label="The bench model">
     <div class="iso-card">
       <p class="kicker">The same month, on the bench</p>
@@ -318,9 +318,10 @@
     const count = '<div class="t-count"><span>' + (tour.i + 1) + ' of ' + tour.list.length + '</span>' + (tag ? '<span class="t-tag">' + tag + '</span>' : '') + '</div>';
     const row = tour.confirm
       ? '<p class="t-ask">Skip the tour and go straight to the valve?</p><button type="button" class="t-look" data-do="skipyes">Yes, skip</button><button type="button" class="t-ok" data-do="skipno">No</button>'
-      : (tour.zoomed ? '' : '<button type="button" class="t-look" data-do="look">Zoom in</button>') + '<button type="button" class="t-ok" data-do="ok" aria-label="Got it, next">✓ ' + (last ? 'Done' : 'Got it') + '</button><button type="button" class="t-skip" data-do="skip">Skip the tour</button>';
+      : (tour.zoomed ? '' : '<button type="button" class="t-look" data-do="look">Zoom in</button>') + '<button type="button" class="t-ok" data-do="ok">✓ ' + (last ? 'Done' : 'Got it') + '</button><button type="button" class="t-skip" data-do="skip">Skip the tour</button>';
     card.innerHTML = count + '<h3>' + title + '</h3>' + (tour.zoomed ? '<div class="t-amt">' + amount + '</div><p>' + body + '</p>' : '') + '<div class="t-row">' + row + '</div>';
     card.classList.add('show');
+    card.focus({ preventScroll: true });
     place();
   }
   // The card sits just below the board when the screen has room (a phone, with the board scrolled up), else over it,
@@ -410,7 +411,7 @@
   }
   function setScope(next, quiet) {
     scope = next;
-    for (const which of ['employee', 'company']) $('tab-' + which).setAttribute('aria-selected', String(which === scope));
+    for (const which of ['employee', 'company']) $('tab-' + which).setAttribute('aria-pressed', String(which === scope));
     $('ctitle').textContent = scope === 'company' ? 'Your company' : 'Now multiply by your company';
     F.setScenario(current(), scope);
     if (!quiet) url();
@@ -432,6 +433,7 @@
   function setAca(on) {
     $('aca').setAttribute('aria-pressed', String(on));
     document.body.dataset.aca = on ? 'on' : 'off';
+    document.querySelectorAll('.iso [role="button"][data-part]').forEach((g) => { g.tabIndex = getComputedStyle(g).pointerEvents === 'none' ? -1 : 0; }); // parts hidden with the plan off leave the tab order
     document.querySelector('.tiers-wrap').inert = !on;
     F.setAca(on);
   }
@@ -503,6 +505,7 @@
     const setBox = (b) => svg.setAttribute('viewBox', b.map((v) => v.toFixed(2)).join(' '));
     function fly(target) {
       from = svg.getAttribute('viewBox').split(' ').map(Number); to = target; t0 = performance.now(); cancelAnimationFrame(anim);
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return setBox(to);
       const step = (now) => { const u = Math.min(1, (now - t0) / 600), e = u * u * (3 - 2 * u); setBox(from.map((v, i) => v + (to[i] - v) * e)); if (u < 1) anim = requestAnimationFrame(step); };
       anim = requestAnimationFrame(step);
     }
@@ -519,6 +522,10 @@
       detail.innerHTML = '<h3>' + title + '</h3><p>' + body + '</p><button type="button" id="isoback">SHOW THE WHOLE BENCH</button>';
       $('isoback').addEventListener('click', () => show(null));
     }
+    const named = new Set(); // one tab stop per part: its first element
+    host.querySelectorAll('[data-part]').forEach((g) => { const id = g.dataset.part; if (named.has(id)) return; named.add(id); g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button'); g.setAttribute('aria-label', TEXT[id] ? TEXT[id]()[0] : id); });
+    document.querySelectorAll('.iso [role="button"][data-part]').forEach((g) => { g.tabIndex = getComputedStyle(g).pointerEvents === 'none' ? -1 : 0; }); // parts hidden with the plan off leave the tab order
+    host.addEventListener('keydown', (e) => { const g = e.target.closest('[data-part]'); if (g && g === e.target && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); g.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
     host.addEventListener('click', (e) => { const g = e.target.closest('[data-part]'); show(g && g.dataset.part !== focus ? g.dataset.part : null); });
     F.on(() => { if (focus) { const [title, body] = TEXT[focus] ? TEXT[focus]() : [focus, '']; detail.querySelector('h3').textContent = title; detail.querySelector('p').textContent = body; } });
   })();

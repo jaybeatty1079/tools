@@ -72,6 +72,8 @@ h2{font-family:var(--serif);font-weight:600;font-size:1.2rem;margin:0 0 8px}
 .cap{font-size:.8rem;color:var(--muted);margin:8px 0 0;max-width:80ch}
 .tip{position:fixed;z-index:20;pointer-events:none;max-width:320px;background:var(--ink);color:var(--paper);font-size:.8rem;line-height:1.4;padding:8px 10px;border-radius:3px;display:none}
 .tip b{display:block;font-weight:600}
+.stbl{margin:10px 0 0;font-size:.82rem}.stbl summary{cursor:pointer;color:var(--ink2);padding:4px 0}.stblw{overflow-x:auto}
+.stbl table{border-collapse:collapse;width:100%}.stbl th,.stbl td{text-align:left;vertical-align:top;padding:4px 8px;border-bottom:1px solid var(--rule)}.stbl th{color:var(--muted);font-weight:600;}.stbl td:nth-child(2){font-family:var(--mono)}
 .tip .n{color:var(--rule);font-family:var(--mono);font-size:.72rem}
 /* the rail */
 .rail{min-width:0;display:grid;gap:22px;align-content:start}
@@ -136,6 +138,7 @@ footer{margin-top:34px;font-size:.78rem;color:var(--muted);max-width:90ch;border
     </div>
     <div class="mapwrap"><svg id="map" viewBox="0 0 1100 740" role="img" aria-label="Map of the United States with one symbol per state sized by its count of registered 503B outsourcing facilities, with inset panels for China, Europe and Mexico naming the origins of supply"></svg></div>
     <p class="cap" id="mapcap" aria-live="polite"></p>
+    <details class="stbl"><summary>Facilities by state (table)</summary><div class="stblw"><table><thead><tr><th scope="col">State</th><th scope="col">Count</th><th scope="col">Facilities</th></tr></thead><tbody id="stbody"></tbody></table></div></details>
   </div>
   <aside class="rail">
     <section><h2>Compound status, two layers</h2><p class="sub">FDA's list status and the HHS draft tolerance are different things. Tolerated is never approved.<a class="fn" href="#sources" id="fnTol"></a></p>
@@ -243,6 +246,7 @@ function refresh(){
   symG.select('.syms').attr('y',d=>rOf(d.list.length)+10).text(d=>d.ab);
   const off=D.facilities.filter(f=>f.state&&!SYM.some(d=>d.ab===f.state)).map(f=>f.state).join(', '); const n=D.facilities.length, c=D.facilities.filter(keep).length, top=SYM.filter(d=>d.list.length).sort((a,b)=>b.list.length-a.list.length), none=SYM.filter(d=>!d.all.length&&d.ab!=='DC').map(d=>d.ab);
   const share=Math.round(100*(top.slice(0,2).reduce((s,d)=>s+d.list.length,0))/Math.max(1,c));
+  $('#stbody').innerHTML=SYM.filter(d=>d.list.length).sort((a,b)=>a.ab<b.ab?-1:1).map(d=>`<tr><th scope="row">${d.ab}</th><td>${d.list.length}</td><td>${d.list.map(x=>esc(x.name)+(x.city?' ('+esc(x.city)+')':'')).join('; ')}</td></tr>`).join('');
   $('#mapcap').innerHTML=`${n} facilities on FDA's registry${fl.length?`, ${c} match the filter`:''}, for a country of about 340 million people. ${top.slice(0,2).map(d=>`${d.ab} ${d.list.length}`).join(' and ')} hold ${share} percent; ${none.length} states have none (${none.join(', ')}).${fn(D.fdaListN)} ${off?`Off this map: ${off}. `:''}One facility has no city on the FDA page and is counted in no state; two city-state pairs on the FDA page look like typos and sit at state capitals, flagged in their notes.`;
 }
 document.querySelectorAll('#controls input').forEach(i=>i.addEventListener('change',refresh));refresh();

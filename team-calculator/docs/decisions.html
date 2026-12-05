@@ -51,7 +51,7 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:16px;heigh
 .links{display:flex;gap:18px;font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;overflow-x:auto;white-space:nowrap}
 .links a{color:var(--fg);font-weight:600}
 .links a:hover{color:var(--fg);text-decoration:none}
-@media(max-width:860px){.links{display:none}}
+@media(max-width:860px){html{scroll-padding-top:100px}nav{flex-wrap:wrap;height:auto;min-height:56px;padding-block:8px;row-gap:6px}.links{order:3;width:100%;flex-wrap:wrap;row-gap:6px;white-space:normal}}
 .btn{font-weight:700;display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:6px;font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--purple);color:var(--fg);background:transparent}
 .btn.primary{background:#6D50DD;border-color:#6D50DD;color:#fff}
 .btn:hover{text-decoration:none;filter:brightness(1.1)}

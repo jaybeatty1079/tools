@@ -232,7 +232,7 @@ a{color:var(--tol)}
 #readout.on .ruling,#readout.on .t,#readout.on .infos li,#readout.on .next{animation:readrise .5s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(.45s + var(--i,0)*.07s)}
 #readout.on .ruling{animation-delay:.4s}#readout.on .next{animation-delay:.9s}
 #readout.on .t .ico path,#readout.on .t .ico circle{stroke-dasharray:40;stroke-dashoffset:40;animation:draw .5s ease-out .7s forwards}
-@media (prefers-reduced-motion:reduce){#readout.on .stamp,#readout.on .ruling,#readout.on .t,#readout.on .infos li,#readout.on .next,#readout.on .t .ico path{animation:none!important;stroke-dashoffset:0!important}}
+@media (prefers-reduced-motion:reduce){#verdict.lit,#readout.on{animation:none!important}#readout.on .stamp,#readout.on .ruling,#readout.on .t,#readout.on .infos li,#readout.on .next,#readout.on .t .ico path{animation:none!important;stroke-dashoffset:0!important}}
 @media (max-width:700px){.sctop{grid-template-columns:minmax(0,1fr)}.stampw{order:-1;justify-items:start}.infos{grid-template-columns:1fr}.nx li{grid-template-columns:1fr;gap:6px}.nx .when{justify-self:start}.watch ul{grid-template-columns:1fr}}
 @media (max-width:480px){.ladder i{padding:6px 7px;font-size:10px}.t{grid-template-columns:40px minmax(0,1fr);gap:10px;padding:10px}.ico{width:38px;height:38px}.ico svg{width:24px;height:24px}.stamp b{font-size:2.1rem;white-space:normal;line-height:1.04}.stamp{max-width:calc(100% - 10px);margin-left:5px}.stamp svg{width:36px;height:36px}}
 .plate h2{font-family:var(--serif);font-weight:600;font-size:clamp(1.5rem,2.8vw,2.2rem);margin:0;line-height:1.1}
@@ -782,11 +782,11 @@ function placeCam(dt=0){ride.bang*=Math.exp(-dt*3.2);if(ride.on==='loop')return 
   if(roll*ride.side<0&&ride.sideT<ROLL_DWELL)roll=0; // never swing to the other side before 1.5 s on this one: level out first
   ride.roll+=(roll-ride.roll)*(1-Math.exp(-dt/ROLL_TAU)); // time-based, so 30 and 60 Hz screens roll alike
   ride.roll=Math.max(-ROLL_MAX,Math.min(ROLL_MAX,ride.roll));
-  const shake=(ride.v>12?(ride.v-12)*.004:0)+WX.wind*.006+ride.bang*.5,ks=dt?1-Math.exp(-dt/SHAKE_TAU):0,kg=ks?Math.sqrt((2-ks)/ks):0; // one-pole low-passed noise, rescaled to the old amplitude
+  const shake=reduce?0:(ride.v>12?(ride.v-12)*.004:0)+WX.wind*.006+ride.bang*.5,ks=dt?1-Math.exp(-dt/SHAKE_TAU):0,kg=ks?Math.sqrt((2-ks)/ks):0; // one-pole low-passed noise, rescaled to the old amplitude
   SH.x+=((Math.random()-.5)*kg-SH.x)*ks;SH.y+=((Math.random()-.5)*kg-SH.y)*ks;camera.position.set(p.x+SH.x*shake,p.y+1.9+SH.y*shake,p.z);camera.lookAt(q.x,q.y+1.55,q.z);camera.rotateZ(ride.roll);
   sun.target.position.copy(p);camera.fov=66+Math.min(10,ride.v*.35);camera.updateProjectionMatrix()}
 function placeLoopCam(dt){const u=Math.min(ride.t,1),p=LOOP.curve.getPointAt(u),fr=LOOP.frame(u);ride.roll*=Math.exp(-dt/ROLL_TAU); // whatever bank the swoop left eases out
-  const shake=(ride.v>12?(ride.v-12)*.004:0)+WX.wind*.006+ride.bang*.5,ks=dt?1-Math.exp(-dt/SHAKE_TAU):0,kg=ks?Math.sqrt((2-ks)/ks):0;SH.x+=((Math.random()-.5)*kg-SH.x)*ks;SH.y+=((Math.random()-.5)*kg-SH.y)*ks;
+  const shake=reduce?0:(ride.v>12?(ride.v-12)*.004:0)+WX.wind*.006+ride.bang*.5,ks=dt?1-Math.exp(-dt/SHAKE_TAU):0,kg=ks?Math.sqrt((2-ks)/ks):0;SH.x+=((Math.random()-.5)*kg-SH.x)*ks;SH.y+=((Math.random()-.5)*kg-SH.y)*ks;
   const f=fr.T.clone().multiplyScalar(12).addScaledVector(fr.N,-.35).normalize(),upv=fr.N.clone().addScaledVector(f,-fr.N.dot(f)).normalize(),rt=new THREE.Vector3().crossVectors(f,upv); // forward and the rider's up come from the carried frame, so over the top the world turns and the camera does not flip
   camera.position.copy(p).addScaledVector(fr.N,1.9+SH.y*shake).addScaledVector(rt,SH.x*shake);camera.quaternion.setFromRotationMatrix(_M4.makeBasis(rt,upv,f.clone().negate()));camera.rotateZ(ride.roll);
   sun.target.position.copy(p);camera.fov=66+Math.min(10,ride.v*.35);camera.updateProjectionMatrix()}
@@ -808,7 +808,7 @@ function focusStep(i,c,manual){const w=i>>2,k0=w*4,[s,n,t]=c.steps[i],ch=chips(i
   if(manual||had){const bt=nw.querySelector(`.tabs [data-i="${i}"]`);if(bt)bt.focus({preventScroll:true})}
   if(!reduce)nw.animate([{opacity:0,translate:'0 8px'},{opacity:1,translate:'0 0'}],{duration:350,easing:'ease-out'})}
 function light(i,c){showWindow(i,c);paintFrame(i,c,true);if(ride.manual===(i>>2))document.querySelectorAll('#now .tabs button').forEach(bt=>bt.disabled=+bt.dataset.i>shown);else focusStep(i,c,false)} // the window, the wall's frame and the panel all start in this one call
-function bang(a){ride.bang=a;const f=$('#flash');f.getAnimations().forEach(x=>x.cancel());f.animate([{opacity:.55*a},{opacity:0}],{duration:450,easing:'ease-out'})}
+function bang(a){ride.bang=a;if(reduce)return;const f=$('#flash');f.getAnimations().forEach(x=>x.cancel());f.animate([{opacity:.55*a},{opacity:0}],{duration:450,easing:'ease-out'})}
 function resetWall(W){W.broken=W.held=false;W.debris=null;W.bricks.visible=true;W.base.forEach((b,i)=>{_v.set(b.x,b.y,0);_s.set(b.w-.08,RH-.08,BD);_m.compose(_v,_q.identity(),_s);W.bricks.setMatrixAt(i,_m)});W.bricks.instanceMatrix.needsUpdate=true;W.closed.visible=false}
 function breakWall(W){W.broken=true;const d={t:0,p:[],v:[],r:[],a:[]};for(const b of W.base){d.p.push([b.x,b.y,0]);const dx=b.x,dy=b.y-2,r=Math.hypot(dx,dy)||1,out=5+Math.random()*8;d.v.push([dx/r*out+(Math.random()-.5)*3,dy/r*out*.8+2+Math.random()*4,-(10+Math.random()*10)]);d.r.push([0,0,0]);d.a.push([(Math.random()-.5)*9,(Math.random()-.5)*9,(Math.random()-.5)*9])}W.debris=d;bang(.9)}
 function holdWall(W){W.held=true;W.closed.visible=true;bang(.35)}
@@ -879,7 +879,7 @@ function loop(ts){const dt=Math.max(0,Math.min(.05,(ts-last)/1000));last=ts; /* 
   if(!paused){vclock+=dt*1000;const now=vclock;for(const t of [...timers])if(vclock>=t.at){timers.delete(t);t.fn()}
   if(ride.phase==='idle'){ride.t=.02+Math.sin(now/4000)*.004}else step(dt);placeCam(dt);debrisStep(dt);if(FEAT.tunnel.visible&&FEAT.base){const f=.78+.22*Math.sin(now/83)*Math.sin(now/31+1);FEAT.lamp.color.setRGB(FEAT.base[0]*f,FEAT.base[1]*f,FEAT.base[2]*f)}
   const rig=camera.userData.rig;if(rig)rig.userData.wheel.rotation.z+=ride.v*dt*2.4;
-  if(!reduce){leafStep(dt);weatherStep(dt,now)}ferris.rotation.z+=dt*.12;windmill.userData.wheel.rotation.z+=dt*(.6+WX.wind*.5);pennants.forEach((f,k)=>{f.rotation.y=Math.sin(now/260+k)*.5*(1+WX.wind*.4);f.scale.x=.8+.2*Math.sin(now/140+k)});for(const p of puffs){p.t+=dt*.5;if(p.t>3.5)p.t=0;p.m.position.set(p.x+p.t*1.4,22+p.t*4,-2);p.m.scale.setScalar(.6+p.t*.5);p.m.material.opacity=.7*(1-p.t/3.5)}
+  if(!reduce){leafStep(dt);weatherStep(dt,now)}if(!reduce){ferris.rotation.z+=dt*.12;windmill.userData.wheel.rotation.z+=dt*(.6+WX.wind*.5);pennants.forEach((f,k)=>{f.rotation.y=Math.sin(now/260+k)*.5*(1+WX.wind*.4);f.scale.x=.8+.2*Math.sin(now/140+k)})}for(const p of puffs){p.t+=dt*.5;if(p.t>3.5)p.t=0;p.m.position.set(p.x+p.t*1.4,22+p.t*4,-2);p.m.scale.setScalar(.6+p.t*.5);p.m.material.opacity=.7*(1-p.t/3.5)}
   if(ride.card&&ride.card.track==='none'&&ride.on==='siding'){const on=Math.floor(now/300)%2;frames.forEach((F,i)=>{if(i>SIDING_AT)F.m.color.setScalar(on?1:.35)})} // the walls ahead blink red: no way through
   for(const k of visibleSteps())MINI[k].tick(dt,now);for(const c of CARS){c.t=(c.t+c.dir*c.sp*dt+1)%1;const p=c.cv.getPointAt(c.t),q=c.cv.getPointAt((c.t+c.dir*.01+1)%1);c.m.position.set(p.x,terrainH(p.x,p.z)+1.1,p.z);c.m.lookAt(q.x,c.m.position.y,q.z)}
   }
