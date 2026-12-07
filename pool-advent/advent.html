@@ -123,7 +123,7 @@ dialog h2 { margin: 0 0 8px; } dialog ol { margin: 0 0 10px; padding-left: 1.3em
 </head>
 <body>
 <main>
-  <!-- 1. The opening: the trailer. First visit it plays through; later visits get Skip. -->
+  <!-- 1. The opening: the trailer, with Skip from the first visit (Jay 2026-12-06). -->
   <section id="s-open" hidden>
     <h1 tabindex="-1">A Cold <span>Christmas</span> Challenge</h1>
     <div class="film">
@@ -131,7 +131,7 @@ dialog h2 { margin: 0 0 8px; } dialog ol { margin: 0 0 10px; padding-left: 1.3em
       <button class="playbtn" id="tPlay" type="button" aria-label="Play the trailer">▶</button>
     </div>
     <p class="sub">Play the challenges. Unlock the mystery.</p>
-    <button class="btn ghost" id="tSkip" type="button" hidden>Skip ›</button>
+    <button class="btn ghost" id="tSkip" type="button">Skip ›</button>
   </section>
 
   <!-- 2. The barber shop: the only place to go. One side room appears for each legend beaten, in Jay's order: post office, grocery, bowling alley. -->
@@ -140,6 +140,8 @@ dialog h2 { margin: 0 0 8px; } dialog ol { margin: 0 0 10px; padding-left: 1.3em
     <p class="cal">Christmas Interactive Calendar</p><!-- Jay, 2026-11-29: on the main menu, above the Barber Shop -->
     <h2 tabindex="-1">Welcome Pool Player</h2>
     <p class="sub" id="shopLine">Point Pleasant. One light is on.</p>
+    <!-- 2026-12-06: the shop picture was the only way in and nothing said so; of 16 devices that opened the game, 5 took a shot. The words are Claude's. -->
+    <div class="row" style="margin:10px 0 14px"><button class="btn" id="playBtn" type="button">Play tonight’s table ›</button></div>
     <section class="lb app" id="appCard" hidden aria-label="Play it like an app">
       <p><b>Play it like an app</b><br>Put the game on your home screen and it’s one tap every night. Do it before you play your first table: your progress stays with the icon.</p>
       <div class="row"><button class="btn" id="appShow" type="button">Show me how</button><button class="btn ghost" id="appLater" type="button">Not now</button></div>
@@ -243,7 +245,7 @@ function show() {
   const name = SCREENS[location.hash.slice(1)] ? location.hash.slice(1) : 'open';
   for (const k in SCREENS) $('s-' + k).hidden = k !== name;
   document.title = SCREENS[name];
-  if (name !== 'open') $('trailer').pause(); else $('tSkip').hidden = !seen.trailer;
+  if (name !== 'open') $('trailer').pause(); else $('tSkip').hidden = false; // Jay 2026-12-06: Skip from the first visit (4:24 of required film was losing new players)
   if (name === 'shop') { drawShop(); howDraw(); }
   if (name === 'hall') drawHall();
   $('s-' + name).querySelector('h1, h2').focus({ preventScroll: true });
@@ -274,7 +276,7 @@ function playFilm(v, { skip, canSkip, done, missing }) {
 $('tPlay').onclick = () => {
   $('tPlay').hidden = true;
   const next = () => { mark('trailer'); $('tPlay').hidden = false; go('shop'); };
-  playFilm($('trailer'), { skip: $('tSkip'), canSkip: !!seen.trailer, done: next, missing: next });
+  playFilm($('trailer'), { skip: $('tSkip'), canSkip: true, done: next, missing: next });
 };
 $('tSkip').onclick = () => go('shop');
 
@@ -307,12 +309,18 @@ function roomIntro(room) {
 // With no film file it goes straight to the hall and stays unseen, so it still plays once the file exists.
 // Jay 2026-12-01: a legend's scene waits, like its table, until the week before is completed and the earlier legends are beaten (P.legendLock).
 const recsNow = () => Object.fromEntries(SHOTS.map(s => [s.door, rec(s.door)]));
-const NIGHTS = [7, 14, 21], nightDue = () => NIGHTS.find(d => OPEN >= d && !seen['legend' + d] && !P.legendLock(SHOTS, recsNow(), d));
+// Dec 10 and Dec 19 (Jay 2026-12-03): not legend nights. 10: the strangers at the rail notice Chris (films/redeye, media/strangers-10.mp4).
+// 19: the whole hall watches him walk in and break, "That kid's a monster..." (films/dec19, media/monster-19.mp4). No lock; seen keys legend10 / legend19.
+// Dec 22, 23, 24 (Jay 2026-12-05): the PB history in three parts, The Ground, The Game, The Feeding (films/pb-history, media/pb-history-N.mp4), "three films on
+// three days after Mr. Morales is beaten": each waits for its date AND for table 21 to be won. DEFAULT (Claude): beaten late, the parts due play back to back.
+const STORY = { 10: 'strangers-10', 19: 'monster-19', 22: 'pb-history-1', 23: 'pb-history-2', 24: 'pb-history-3' };
+const storyDue = d => d < 22 || !!(rec(21).legend || {}).wonDay;
+const NIGHTS = [7, 10, 14, 19, 21, 22, 23, 24], nightDue = () => NIGHTS.find(d => OPEN >= d && !seen['legend' + d] && (STORY[d] ? storyDue(d) : !P.legendLock(SHOTS, recsNow(), d)));
 function legendNight() {
   const box = $('film'), v = $('scene'), n = nightDue();
   const close = () => { box.hidden = true; v.onerror = null; v.removeAttribute('src'); v.load(); go('hall'); };
   if (!n) return close();
-  box.hidden = false; $('still').hidden = true; v.hidden = false; v.controls = false; v.src = `media/legend-night-${n}.mp4`;
+  box.hidden = false; $('still').hidden = true; v.hidden = false; v.controls = false; v.src = STORY[n] ? `media/${STORY[n]}.mp4` : `media/legend-night-${n}.mp4`;
   playFilm(v, { skip: $('sSkip'), canSkip: false, done: () => { mark('legend' + n); legendNight(); }, missing: close }); // Jay 2026-11-29: the first time, they have to watch it (no Skip); it is only marked seen when it ends
 }
 // Through the barber shop door. Scene one plays the first time; after that, straight to the hall (or Frank's legend-night scene, once, from table 7's day).
@@ -324,13 +332,14 @@ function enter() {
   const again = seen.scene1 === 'still', box = $('film'), v = $('scene');
   const close = () => { box.hidden = true; v.onerror = null; v.removeAttribute('src'); v.load(); hall(); };
   box.hidden = false; $('still').hidden = true; v.hidden = false; v.controls = false; v.src = 'media/scene-one.mp4';
-  playFilm(v, { skip: $('sSkip'), canSkip: false, done: () => { mark('scene1', 'film'); close(); },
+  playFilm(v, { skip: $('sSkip'), canSkip: true, done: () => { mark('scene1', 'film'); close(); }, // Skip allowed since 2026-12-06 (Jay); a skipped scene one counts as seen
     missing: () => { // no film file yet: the still once, then nothing until the film exists
       if (again) return close();
       mark('scene1', 'still'); showStill('“Good luck, pool player. Table 1 awaits.”', 'Vincent', 'To the tables ›', close);
     } });
 }
 $('shopBtn').onclick = enter;
+$('playBtn').onclick = () => enter();
 $('shop').onclick = e => { const a = e.target.closest('a'); if (a && a.dataset.room) return; e.preventDefault(); enter(); }; // a place on the hill is its own link; anywhere else is the barber shop door
 
 // ---------- the street, drawn in code: an empty town at night, one lit barber shop ----------
