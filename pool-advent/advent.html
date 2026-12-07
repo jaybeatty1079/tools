@@ -141,7 +141,7 @@ dialog h2 { margin: 0 0 8px; } dialog ol { margin: 0 0 10px; padding-left: 1.3em
     <h2 tabindex="-1">Welcome Pool Player</h2>
     <p class="sub" id="shopLine">Point Pleasant. One light is on.</p>
     <!-- 2026-12-06: the shop picture was the only way in and nothing said so; of 16 devices that opened the game, 5 took a shot. The words are Claude's. -->
-    <div class="row" style="margin:10px 0 14px"><button class="btn" id="playBtn" type="button">Play tonight’s table ›</button></div>
+    <div class="row" style="margin:10px 0 14px"><button class="btn" id="playBtn" type="button">Play ›</button> <button class="btn ghost" id="hallBtn" type="button">All tables</button></div>
     <section class="lb app" id="appCard" hidden aria-label="Play it like an app">
       <p><b>Play it like an app</b><br>Put the game on your home screen and it’s one tap every night. Do it before you play your first table: your progress stays with the icon.</p>
       <div class="row"><button class="btn" id="appShow" type="button">Show me how</button><button class="btn ghost" id="appLater" type="button">Not now</button></div>
@@ -316,9 +316,14 @@ const recsNow = () => Object.fromEntries(SHOTS.map(s => [s.door, rec(s.door)]));
 const STORY = { 10: 'strangers-10', 19: 'monster-19', 22: 'pb-history-1', 23: 'pb-history-2', 24: 'pb-history-3' };
 const storyDue = d => d < 22 || !!(rec(21).legend || {}).wonDay;
 const NIGHTS = [7, 10, 14, 19, 21, 22, 23, 24], nightDue = () => NIGHTS.find(d => OPEN >= d && !seen['legend' + d] && (STORY[d] ? storyDue(d) : !P.legendLock(SHOTS, recsNow(), d)));
+// Where the door leads: the hall, or (the Play button) straight to a table. Jay 2026-12-06: "EVERYONE should be starting at Dec 1st no matter when they play":
+// the EARLIEST open table that still has a shot untried and is not a locked legend, so a new player lands on table 1. All done: the hall.
+let straight = false;
+const tonight = () => { for (let d = 1; d <= Math.min(OPEN, 24); d++) { const s = SHOTS[d - 1]; if (!s.coming && !(s.legend && P.legendLock(SHOTS, recsNow(), d)) && P.checks(rec(d), s).some(x => !x)) return d; } return 0; };
+const arrive = () => { const d = straight && tonight(); straight = false; if (d) location.href = `shot/shot.html?door=${d}${pv}`; else go('hall'); };
 function legendNight() {
   const box = $('film'), v = $('scene'), n = nightDue();
-  const close = () => { box.hidden = true; v.onerror = null; v.removeAttribute('src'); v.load(); go('hall'); };
+  const close = () => { box.hidden = true; v.onerror = null; v.removeAttribute('src'); v.load(); arrive(); };
   if (!n) return close();
   box.hidden = false; $('still').hidden = true; v.hidden = false; v.controls = false; v.src = STORY[n] ? `media/${STORY[n]}.mp4` : `media/legend-night-${n}.mp4`;
   playFilm(v, { skip: $('sSkip'), canSkip: false, done: () => { mark('legend' + n); legendNight(); }, missing: close }); // Jay 2026-11-29: the first time, they have to watch it (no Skip); it is only marked seen when it ends
@@ -327,7 +332,7 @@ function legendNight() {
 function enter() {
   if (OPEN < 1) return toast('The door opens December 1.');
   for (const room in LEG) { const g = rec(LEG[room]).legend || {}; if (g.wonDay && g.wonDay !== DAY && !seen['room-' + room]) return roomIntro(room); }
-  const hall = () => nightDue() ? legendNight() : go('hall'); // OPEN: tables open by date (0 on the live site before Dec 1)
+  const hall = () => nightDue() ? legendNight() : arrive(); // OPEN: tables open by date (0 on the live site before Dec 1)
   if (seen.scene1 === 'film') return hall();
   const again = seen.scene1 === 'still', box = $('film'), v = $('scene');
   const close = () => { box.hidden = true; v.onerror = null; v.removeAttribute('src'); v.load(); hall(); };
@@ -338,9 +343,11 @@ function enter() {
       mark('scene1', 'still'); showStill('“Good luck, pool player. Table 1 awaits.”', 'Vincent', 'To the tables ›', close);
     } });
 }
-$('shopBtn').onclick = enter;
-$('playBtn').onclick = () => enter();
-$('shop').onclick = e => { const a = e.target.closest('a'); if (a && a.dataset.room) return; e.preventDefault(); enter(); }; // a place on the hill is its own link; anywhere else is the barber shop door
+$('shopBtn').onclick = () => { straight = false; enter(); };
+$('playBtn').onclick = () => { straight = true; enter(); };
+{ const d = tonight(); $('playBtn').textContent = d ? `Play table ${d} ›` : 'Play ›'; } // the button names the table it opens
+$('hallBtn').onclick = () => { straight = false; enter(); };
+$('shop').onclick = e => { const a = e.target.closest('a'); if (a && a.dataset.room) return; e.preventDefault(); straight = false; enter(); }; // a place on the hill is its own link; anywhere else is the barber shop door
 
 // ---------- the street, drawn in code: an empty town at night, one lit barber shop ----------
 function drawShop() {
