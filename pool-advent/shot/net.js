@@ -59,19 +59,39 @@
     },
     async saveName(n) { Net.setName(n); if (sb && await Net.user()) await sb.functions.invoke('submit', { body: { name: Net.name() } }); },
     // Sends one door's real result. Resolves to the server's answer, or null if not signed in or offline (it stays queued).
-    async submit(shot, real) {
-      if (!sb || !real?.strokes || real.synced || !(await Net.user())) return null;
-      const { data, error } = await sb.functions.invoke('submit', { body: { door: shot.door, strokes: real.strokes, name: Net.name() || undefined } });
+    // part: which shot of the table, counted from 0 (tables 1 to 12 have several; each shot's first real try is its own leaderboard row).
+    async submit(shot, real, part = 0) {
+      if (!sb || !real?.strokes || real.synced || part > 0 && !C.parts || !(await Net.user())) return null; // C.parts: the 2026-12-06 server change is live
+      const { data, error } = await sb.functions.invoke('submit', { body: { door: shot.door, part: part + 1, strokes: real.strokes, name: Net.name() || undefined } });
       if (error) return null;
-      const rec = read(key(shot.door));
-      if (rec.real) { rec.real.synced = true; rec.real.server = data; write(key(shot.door), rec); }
+      const rec = read(key(shot.door)), first = rec.parts?.[part]?.first;
+      if (first) { first.synced = true; first.server = data; }
+      if (part === 0 && rec.real) { rec.real.synced = true; rec.real.server = data; }
+      if (first || rec.real) write(key(shot.door), rec);
       return data;
     },
     async syncAll() {
       let n = 0;
-      for (let d = 1; d <= 24; d++) { const r = read(key(d)).real; if (r?.strokes && !r.synced && await Net.submit({ door: d }, r)) n++; }
+      for (let d = 1; d <= 24; d++) {
+        const rec = read(key(d)), firsts = rec.parts ? Object.keys(rec.parts).map(i => [+i, rec.parts[i].first]) : [[0, rec.real]];
+        for (const [i, r] of firsts) if ((i === 0 || C.parts) && r?.strokes && !r.synced && !r.eye && !(i === 0 && rec.real?.synced) && await Net.submit({ door: d }, r, i)) n++;
+      }
       return n;
     },
+    // The standings (backend/progress.sql): one line a table played, { door, done, tries }. Sent only when it changed since the last send.
+    async progress(rows) {
+      if (!sb || !rows.length || !(await Net.user())) return false;
+      const sig = JSON.stringify([Net.name(), rows]);
+      try { if (localStorage.getItem('racked-progress-sent') === sig) return false; } catch (e) {}
+      const { error } = await sb.rpc('save_progress', { p_name: Net.name() || null, p_tables: rows });
+      if (error) return false;
+      try { localStorage.setItem('racked-progress-sent', sig); } catch (e) {}
+      return true;
+    },
+    // Name-only sign-in (Supabase anonymous sign-in), for players inside Facebook where Google refuses and email is off. Needs C.anon and the
+    // "Allow anonymous sign-ins" switch in Supabase. The account lives in this browser only, like the game's own progress.
+    anon: on && !!C.anon,
+    async joinByName(n) { Net.setName(n); const { error } = await sb.auth.signInAnonymously(); if (error) return false; return true; },
     onChange(fn) { if (sb) sb.auth.onAuthStateChange((ev, session) => setTimeout(() => fn(session?.user || null), 0)); }
   };
   window.Net = Net;
