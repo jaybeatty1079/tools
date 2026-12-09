@@ -63,6 +63,10 @@ a { color: var(--gold); }
 .rooms .locked { border-style: dashed; border-color: var(--line); background: transparent; color: var(--muted); cursor: default; }
 .still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .lb b { color: var(--ink); }
+.badge { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 99px; background: var(--red); color: #fff; font-size: .75rem; }
+.story { display: grid; gap: 8px; margin: 0 0 12px; max-height: 60vh; overflow: auto; }
+.story button { font: inherit; text-align: left; min-height: 52px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line); background: #0b1324; color: var(--ink); cursor: pointer; display: flex; gap: 10px; align-items: center; }
+.story button b { flex: 1; font-weight: 700; } .story button small { color: var(--muted); font-size: .75rem; } .story .badge { margin: 0; }
 /* the street */
 .shop { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; border-radius: 16px; overflow: hidden; }
 .shop svg { display: block; width: 100%; height: auto; } .shop a { cursor: pointer; }
@@ -155,6 +159,7 @@ dialog h2 { margin: 0 0 8px; } dialog ol { margin: 0 0 10px; padding-left: 1.3em
     <!-- 2026-12-08 (Jay: "easy to navigate buttons... especially as the story progresses"): one big Play button, then the hall and the leaderboard, then every place in town as a button. -->
     <nav class="menu" aria-label="Main menu">
       <button class="btn big" id="playBtn" type="button">Play ›</button>
+      <button class="btn ghost" id="storyBtn" type="button">Watch the story <span class="badge" id="storyNew" hidden></span></button>
       <div class="pair"><button class="btn ghost" id="hallBtn" type="button">All tables</button><a class="btn ghost" href="leaderboard.html">Leaderboard</a></div>
     </nav>
     <section class="lb app" id="appCard" hidden aria-label="Play it like an app">
@@ -187,8 +192,12 @@ dialog h2 { margin: 0 0 8px; } dialog ol { margin: 0 0 10px; padding-left: 1.3em
       <button type="button" class="locked" id="nextRoom" aria-disabled="true" hidden></button>
     </div>
     <div class="shop" id="shop"></div>
-    <p class="links"><button class="howLink" type="button">How to play</button> <a href="#open">Trailer</a> <button id="appLink" type="button" hidden>Play it like an app</button> <a id="pageLink" hidden target="_blank" rel="noopener">Drills on Facebook</a> <a href="privacy.html">Privacy</a></p>
+    <p class="links"><button class="howLink" type="button">How to play</button> <button id="appLink" type="button" hidden>Play it like an app</button> <a id="pageLink" hidden target="_blank" rel="noopener">Drills on Facebook</a> <a href="privacy.html">Privacy</a></p>
   </section>
+
+  <!-- Watch the story (2026-12-08, Jay: a way to see the latest scenes, and the ones a player missed). Every scene unlocked so far, newest first. -->
+  <dialog id="storyDlg" closedby="any" aria-labelledby="storyDlgH"><h2 id="storyDlgH">The story so far</h2><div class="story" id="storyList"></div>
+    <button class="btn ghost" id="storyClose" type="button">Close</button></dialog>
 
   <dialog id="appDlg" closedby="any" aria-labelledby="appDlgH"><h2 id="appDlgH">Play it like an app</h2><ol id="appSteps"></ol>
     <p>From now on, play from the icon. A new table opens every night at midnight.</p><button class="btn" id="appClose" type="button">Got it</button></dialog>
@@ -265,7 +274,7 @@ function show() {
   for (const k in SCREENS) $('s-' + k).hidden = k !== name;
   document.title = SCREENS[name];
   if (name !== 'open') $('trailer').pause(); else $('tSkip').hidden = false; // Jay 2026-12-06: Skip from the first visit (4:24 of required film was losing new players)
-  if (name === 'shop') { drawShop(); howDraw(); }
+  if (name === 'shop') { drawShop(); howDraw(); storyDraw(); }
   if (name === 'hall') drawHall();
   if (name !== 'open' && $('film').hidden && introDue()) roomIntro(introDue());
   $('s-' + name).querySelector('h1, h2').focus({ preventScroll: true });
@@ -322,9 +331,9 @@ const FRANK_6 = ['“Great shooting yesterday. You beat one of our LEGENDS. Each
 // Post Office"). Plays once, with Skip. With no film file the street still changes that day. DEFAULT (films session): the same for the rooms after Ralph and Mr. Morales.
 function roomIntro(room) {
   const k = 'room-' + room, box = $('film'), v = $('scene');
-  const done = () => { mark(k); box.hidden = true; v.onerror = null; v.removeAttribute('src'); v.load(); drawShop(); go('shop'); };
+  const done = () => { mark(k); if ($('still').hidden) mark('w-' + k); /* the film itself played: Frank's card alone does not count */ box.hidden = true; v.onerror = null; v.removeAttribute('src'); v.load(); drawShop(); go('shop'); };
   box.hidden = false; $('still').hidden = true; v.hidden = false; v.controls = false; v.src = `media/${k}.mp4`;
-  playFilm(v, { skip: $('sSkip'), canSkip: true, done, missing: () => room === 'post' ? showStill(FRANK_6, 'Frank', 'See the Post Office ›', done, 'media/frank-congrats.jpg') : done() }); // the picture: Frank from his approved Dec 7 film (films/legend1 av-f6z) // DEFAULT (Claude): no film yet, so Frank's two lines stand in for the Post Office
+  playFilm(v, { skip: $('sSkip'), canSkip: false, done, missing: () => room === 'post' ? showStill(FRANK_6, 'Frank', 'See the Post Office ›', done, 'media/frank-congrats.jpg') : done() }); // the picture: Frank from his approved Dec 7 film (films/legend1 av-f6z) // DEFAULT (Claude): no film yet, so Frank's two lines stand in for the Post Office
 }
 // Frank's legend-night scenes, in date order: table 7 (Jean B, films/legend1) and table 14 (Ralph, films/legend2, Jay approved 2026-12-01).
 // Each plays once, the first time through the door after its table is open and unlocked (P.legendLock), no Skip; someone who unlocks two at once gets them back to back.
@@ -350,6 +359,44 @@ function legendNight() {
   box.hidden = false; $('still').hidden = true; v.hidden = false; v.controls = false; v.src = STORY[n] ? `media/${STORY[n]}.mp4` : `media/legend-night-${n}.mp4`;
   playFilm(v, { skip: $('sSkip'), canSkip: false, done: () => { mark('legend' + n); legendNight(); }, missing: close }); // Jay 2026-11-29: the first time, they have to watch it (no Skip); it is only marked seen when it ends
 }
+// ---------- Watch the story: every scene unlocked so far, in story order, shown newest first. New = unlocked and never watched on this device. ----------
+// seen: the key the scene sets when it plays in the story (watching it here sets it too, so it does not play again by itself). w-<id>: watched here.
+const prizes = () => store.get('racked-prizes');
+const night = d => OPEN >= d && !P.legendLock(SHOTS, recsNow(), d);
+const SCENES = [
+  { id: 'trailer', title: 'The trailer', file: 'trailer', open: () => true },
+  { id: 'scene1', title: 'Dec 1 · The barber shop', file: 'scene-one', open: () => OPEN >= 1 },
+  { id: 'legend7', title: 'Dec 7 · Legend night', file: 'legend-night-7', open: () => night(7) },
+  { id: 'legendFilm7', title: 'Dec 7 · Jean B breaks', file: 'legend-7', open: () => !!seen.legendFilm7 },
+  { id: 'room-post', title: 'Frank · The Post Office', file: 'room-post', open: () => { const g = rec(LEG.post).legend || {}; return !!g.wonDay && (g.wonDay !== DAY || !!seen['room-post']); } },
+  { id: 'legend10', title: 'Dec 10 · Strangers at the rail', file: 'strangers-10', open: () => OPEN >= 10 },
+  { id: 'pb', title: 'Dec 13 · P.B.', file: 'pb-scene', open: () => !!prizes().pb },
+  { id: 'legend14', title: 'Dec 14 · Legend night', file: 'legend-night-14', open: () => night(14) },
+  { id: 'legendFilm14', title: 'Dec 14 · Ralph', file: 'legend-14', open: () => !!seen.legendFilm14 },
+  { id: 'legend19', title: 'Dec 19 · That kid’s a monster', file: 'monster-19', open: () => OPEN >= 19 },
+  { id: 'legend21', title: 'Dec 21 · Legend night', file: 'legend-night-21', open: () => night(21) },
+  { id: 'legendFilm21', title: 'Dec 21 · Mr. Morales', file: 'legend-21', open: () => !!seen.legendFilm21 },
+  ...[22, 23, 24].map((d, i) => ({ id: 'legend' + d, title: `Dec ${d} · Part ${i + 1}`, file: 'pb-history-' + (i + 1), open: () => OPEN >= d && storyDue(d) }))
+];
+const watched = c => !!(seen['w-' + c.id] || seen[c.id] && c.id !== 'room-post'); // room-post: a player who saw Frank's card has not seen his film
+function storyDraw() { const n = SCENES.filter(c => c.open() && !watched(c)).length; $('storyNew').textContent = n ? `${n} new` : ''; $('storyNew').hidden = !n; }
+function storyOpen() {
+  $('storyList').replaceChildren(...SCENES.filter(c => c.open()).reverse().map(c => {
+    const b = document.createElement('button'); b.type = 'button';
+    b.innerHTML = `<b></b>${watched(c) ? '<small>Watch again</small>' : '<span class="badge">New</span>'}`; b.querySelector('b').textContent = c.title;
+    b.onclick = () => { $('storyDlg').close(); storyPlay(c); }; return b; }));
+  $('storyDlg').showModal();
+}
+function storyPlay(c) {
+  const box = $('film'), v = $('scene');
+  const close = () => { box.hidden = true; v.onerror = null; v.removeAttribute('src'); v.load(); storyDraw(); };
+  box.hidden = false; $('still').hidden = true; v.hidden = false; v.controls = false; v.src = `media/${c.file}.mp4`;
+  playFilm(v, { skip: $('sSkip'), canSkip: true, done: () => { mark('w-' + c.id); if (c.id !== 'trailer' && c.id !== 'scene1') mark(c.id); else if (c.id === 'scene1') mark('scene1', 'film'); close(); },
+    missing: () => { close(); toast('That scene isn’t ready yet.'); } });
+}
+$('storyBtn').onclick = storyOpen; $('storyClose').onclick = () => $('storyDlg').close();
+if (!('closedBy' in HTMLDialogElement.prototype)) $('storyDlg').addEventListener('click', e => { if (e.target === $('storyDlg')) $('storyDlg').close(); });
+
 // Through the barber shop door. Scene one plays the first time; after that, straight to the hall (or Frank's legend-night scene, once, from table 7's day).
 // The day after a legend is beaten (Jay's rule), the first time the player reaches the menu or the hall. It used to wait for the shop door, which
 // the hall and the Play button skip, so a player could beat Jean B and never see Frank (2026-12-08).
