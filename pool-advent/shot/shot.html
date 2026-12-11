@@ -193,7 +193,7 @@ dialog p { margin: 0 0 12px; color: var(--muted); font-size: .85rem; }
 <main class="app" id="app">
   <div class="play" id="play">
   <header>
-    <div class="top"><p class="eyebrow" id="eyebrow"><a href="../advent.html#hall">‹ Hall</a> · Table 1</p><span class="tok" id="tok" title="Red-tipped feathers">0</span><span class="prize" id="pChalk" hidden title="A premium piece of chalk">Chalk</span><span class="prize" id="pGlove" hidden title="A premium glove, won at three cushion in the back room at Riverside Market">Glove</span><span class="prize" id="pBreak" hidden title="The monster break cue, won at the bowling alley: your breaks hit harder">Monster break cue</span><span class="prize" id="pPB" hidden>PB</span><button class="watch eye" id="eyeBtn" type="button" hidden title="Red Eye: Chris takes this shot, and it goes in" aria-label="Use a Red Eye"><i></i><b>0</b></button><button class="watch" id="watch" type="button" hidden>▶ Watch it</button><button class="watch how" id="howBtn" type="button" aria-label="How to play" title="How to play">?</button><span class="chip" id="chip">Try 1 of 3</span></div>
+    <div class="top"><p class="eyebrow" id="eyebrow"><a href="../advent.html#hall">‹ Hall</a> · Table 1</p><span class="tok" id="tok" title="Red-tipped feathers">0</span><span class="prize" id="pChalk" hidden title="A premium piece of chalk">Chalk</span><span class="prize" id="pTip" hidden title="The PB cue tip, won at three cushion in the back room at Riverside Market: when you are blocked, the aim line shows the kick">PB tip</span><span class="prize" id="pBreak" hidden title="The monster break cue, won at the bowling alley: your breaks hit harder">Monster break cue</span><span class="prize" id="pPB" hidden>PB</span><button class="watch eye" id="eyeBtn" type="button" hidden title="Red Eyes: Chris takes this shot, and it goes in" aria-label="Use Red Eyes"><i></i><b>0</b></button><button class="watch" id="watch" type="button" hidden>▶ Watch it</button><button class="watch how" id="howBtn" type="button" aria-label="How to play" title="How to play">?</button><span class="chip" id="chip">Try 1 of 3</span></div>
     <h1 id="title"></h1>
     <button class="callshort" id="callShort" type="button" hidden></button>
     <p class="call" id="call"></p>
@@ -218,7 +218,7 @@ dialog p { margin: 0 0 12px; color: var(--muted); font-size: .85rem; }
   </div>
   </div>
   <p class="hint" id="hint">Slide the AIM bar under the table to aim: slowly for small turns, fast to swing the cue. You can also drag on the table, or tap a spot. Pull the bar on the right down and let go to shoot.</p>
-  <div class="eyescene" id="eyeScene" hidden><div class="frame"><img src="../media/red-eye.jpg" alt=""><i></i><i></i></div><b>RED EYE</b></div>
+  <div class="eyescene" id="eyeScene" hidden><div class="frame"><img src="../media/red-eye.jpg" alt=""><i></i><i></i></div><b>RED EYES</b></div>
   <div class="filmbox" id="pbFilm" hidden><video id="pbVideo" playsinline></video><button id="pbSkip" type="button" hidden>Skip ›</button></div>
   <div class="test" id="test" hidden>
     <b>Review build (hidden on the live page)</b>
@@ -278,10 +278,10 @@ let sess = P.session(store.get('racked-session'), Date.now()); store.set('racked
 // So the break cue cannot be owned before table 21 is won: not against Jean B, and on the ghost (table 13) only for someone who comes back to it later.
 const ROOMS = P.roomsOpen(Object.fromEntries(Object.values(P.ROOM_AFTER).map(d => [d, store.get('racked-shot-d' + d)])));
 // The prizes are Jay's (2026-11-27): "After completing the masse challenge, you get a premium piece of chalk... The Bowling alley challenge you get the monster break cue.
-// The 3 cushion challenge, you get a premium glove." and "No gold cue ring." DEFAULT: the glove does nothing at the table; only the break cue changes play.
+// The 3 cushion challenge, you get a premium glove." and "No gold cue ring." Jay, 2026-12-06: no glove (no filmed scene shows one) and no gold-ring cue. The prize is a cue tip; what it does is the kick line (blocked() below).
 // Jay, later on 2026-11-27: "Let's save the PB chalk for another prize. Masse button should be unlimited (probably rarely used)." So the post office's prize is the MASSE
 // button (see masseCan), kept in the room's own record. The chalk belongs to no room now: its chip (#pChalk), prize.chalk and chalkScene() stay, unhooked, for the prize Jay names later.
-const PRIZE_ROOM = { glove: 'grocery', breakCue: 'bowl' };
+const PRIZE_ROOM = { tip: 'grocery', breakCue: 'bowl' };
 const HALL = `../advent.html${params.has('preview') ? '?preview' : ''}#hall`, TOWN = HALL.replace('#hall', '#shop'); // on the buttons: HALL is "Pool Hall Challenges", TOWN is "Main Menu" (Jay, 2026-11-29: "back to town... I don't know what that means")
 const tokens = () => SHOTS.reduce((n, x) => n + P.firsts(store.get('racked-shot-' + x.id), x, DAY).filter(f => f === 'made').length, 0); // shots made on the first try
 
@@ -375,7 +375,8 @@ function resize() {
 }
 
 function toTable(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / s - M, y: (e.clientY - r.top) / s - M }; }
-function inch() { ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * s * M, dpr * s * M); }
+let rockM = [1, 0, 0, 1, 0, 0]; // the final table rocks: a turn and a shove about the canvas centre, set each frame by rockNow()
+function inch() { ctx.setTransform(...rockM); ctx.transform(dpr * s, 0, 0, dpr * s, dpr * s * M, dpr * s * M); }
 
 // ---------- the table, drawn once per size ----------
 function drawFelt() {
@@ -476,7 +477,7 @@ function stripe(b, x, y, r) {
 // The house cue.
 const CUE = { tip: '#3f6fb5', ferrule: '#f4efe2', shaft: '#e8cf9c', joint: '#222', fore: '#5a2412', point: '#e8cf9c', wrap: '#151515', butt: '#5a2412', cap: '#111' };
 let prize = Object.fromEntries(Object.entries(store.get('racked-prizes')).filter(([k, v]) => v && k !== 'chalk' && (!(k in PRIZE_ROOM) || ROOMS[PRIZE_ROOM[k]]))); // pb (the ghost's whole rack) belongs to no room; a chalk saved by an earlier build was the post office's and is not shown (drop k !== 'chalk' when the chalk is a prize again)
-function showPrizes() { $('pChalk').hidden = !prize.chalk; $('pGlove').hidden = !prize.glove; $('pBreak').hidden = !prize.breakCue; $('pPB').hidden = !prize.pb; }
+function showPrizes() { $('pChalk').hidden = !prize.chalk; $('pTip').hidden = !prize.tip; $('pBreak').hidden = !prize.breakCue; $('pPB').hidden = !prize.pb; }
 function drawCue(cx, cy, a, gap, alpha) {
   ctx.save(); ctx.translate(cx, cy); ctx.rotate(a); ctx.globalAlpha = alpha;
   if (elev) ctx.scale(Math.cos(elev * Math.PI / 180), 1); // a raised cue looks shorter from above
@@ -528,6 +529,18 @@ const bankCan = () => mode === 'aim' && !demo && !placing() && (MT ? !MT.turn &&
 const MASSE_WON = !!(store.get('racked-room-post').masse || {}).won;
 let masseOn = false;
 const masseCan = () => (MASSE_WON || REVIEW) && !ROOM && !!T && mode === 'aim' && !demo && !placing() && !(MT && MT.turn) && !(T.shots === 0 && T.setup.brk) && !(T.kind === 'eight' && E.onBalls(T).join() === '8');
+// The PB cue tip (Riverside Market's prize; Jay, 2026-12-06): "if Chris finds himself blocked, there is a guide line that allows him to accurate kick the next ball."
+// Blocked: no straight line from the cue ball reaches a ball on (full or thin) before another ball. Then the aim line becomes drawLong, the true path off the rails.
+function blocked(balls, on) {
+  const c = balls[0], live = balls.filter(b => b.n && !b.down), targets = live.filter(b => on.includes(b.n));
+  for (const t of targets) for (let k = -4; k <= 4; k++) { // nine aim lines across the target, edge to edge
+    const dist = Math.hypot(t.x - c.x, t.y - c.y), a = Math.atan2(t.y - c.y, t.x - c.x) + Math.asin(Math.max(-1, Math.min(1, k * .49 * R / dist))), dx = Math.cos(a), dy = Math.sin(a);
+    let first = null, best = Infinity;
+    for (const b of live) { const along = (b.x - c.x) * dx + (b.y - c.y) * dy, off = Math.abs((b.x - c.x) * dy - (b.y - c.y) * dx); if (along > 0 && off < 2 * R) { const at = along - Math.sqrt(4 * R * R - off * off); if (at < best) { best = at; first = b; } } }
+    if (first === t) return false;
+  }
+  return targets.length > 0;
+}
 let lg = { key: '' };
 function drawLong() {
   const p = power > .02 ? power : lastPower;
@@ -565,8 +578,9 @@ function calls() {
 }
 const placing = () => mode === 'aim' && !placed && !!E.inHand(T); // ball in hand, not set down yet: no cue, no aim line
 function draw(now) {
-  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(felt, 0, 0);
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); rockNow(now); ctx.setTransform(...rockM); ctx.drawImage(felt, 0, 0);
   inch();
+  if (fx) drawCloth(now);
   const pulse = reduced ? .5 : .5 + .5 * Math.sin(now / 320);
   if (mode !== 'done') for (const p of calls()) { const pk = TB.pockets[p]; ctx.strokeStyle = `rgba(242,193,78,${.45 + .45 * pulse})`; ctx.lineWidth = .35; ctx.beginPath(); ctx.arc(pk.hole[0], pk.hole[1], pk.hr + .45 + .25 * pulse, 0, Math.PI * 2); ctx.stroke(); }
   if (!ROOM && shot.zone) { // where the cue ball has to stop: a circle [x, y, r] or a rectangle [x0, y0, x1, y1], shaded and named
@@ -612,7 +626,7 @@ function draw(now) {
   const lv = mode === 'aim' ? hintLevel() : 0; // the hint ladder: the pocket that wants the cue ball from the second try, the saved line on the third
   if (lv && shot.danger != null) { const pk = TB.pockets[shot.danger]; ctx.strokeStyle = `rgba(255,96,96,${.5 + .45 * pulse})`; ctx.lineWidth = .45; ctx.beginPath(); ctx.arc(pk.hole[0], pk.hole[1], pk.hr + .5 + .25 * pulse, 0, Math.PI * 2); ctx.stroke(); }
   if (lv === 2 && !placing()) drawWant();
-  if (mode === 'aim' && !placing()) POST && T.setup.noGuide ? 0 : POST || masseOn && elev ? drawMasse() : bankOn ? drawLong() : ROOM ? drawPath() : !MT && (shot.kick || shot.bank || (shot.game === 'banks' && T.shots > 0)) ? drawLong() : drawGuide();
+  if (mode === 'aim' && !placing()) POST && T.setup.noGuide ? 0 : POST || masseOn && elev ? drawMasse() : bankOn ? drawLong() : ROOM ? drawPath() : prize.tip && blocked(st.balls, E.onBalls(T)) ? drawLong() : !MT && (shot.kick || shot.bank || (shot.game === 'banks' && T.shots > 0)) ? drawLong() : drawGuide();
   for (const f of falls) {
     const k = Math.min(1, (now - f.t0) / 260);
     drawBall(f.b, f.x + (f.hx - f.x) * k, f.y + (f.hy - f.y) * k, 1 - .45 * k, 1 - k);
@@ -625,6 +639,7 @@ function draw(now) {
   if (follow) { const k = (now - follow.t0) / 320; if (k >= 1) follow = null; else drawCue(follow.x, follow.y, follow.a, -.9 * Math.min(1, k * 3), 1 - k); }
   if (bugs.length) drawBugs(now);
   if (rf) drawRefresh();
+  if (fx) drawStorm(now);
 }
 
 // ---------- table flow: a table has one or more shots (the redesigned days have five). Three tries at each: the first is the one that
@@ -652,17 +667,20 @@ function load(id) {
   // Jay 2026-12-01: a legend table stays shut until the week before is completed and the earlier legends are beaten (P.legendLock); review skips it
   const lock = day.legend && !REVIEW && !P.complete(saved, day) ? P.legendLock(SHOTS, Object.fromEntries(SHOTS.map(x => [x.door, store.get('racked-shot-' + x.id)])), day.door) : '';
   if (lock) { $('chip').textContent = 'Legend night'; return card({ kicker: `Table ${day.door} · Legend night`, head: 'Locked', text: lock, buttons: [{ label: 'Pool Hall Challenges', href: HALL }] }); }
+  const left25 = day.final && !REVIEW && !P.complete(saved, day) ? P.tablesLeft(SHOTS, Object.fromEntries(SHOTS.map(x => [x.door, store.get('racked-shot-' + x.id)]))) : 0; // Jay: 25 opens only when 1 to 24 are completed
+  if (left25) { $('chip').textContent = 'Christmas Day'; return card({ kicker: `Table ${day.door} · Christmas Day`, head: day.title, text: `Finish every table to open this one. ${left25} table${left25 === 1 ? '' : 's'} left.`, buttons: [{ label: 'Pool Hall Challenges', href: HALL }] }); }
   if (day.coming) { const night = lg.night || 'Legend night', left = day.door === SHOTS.length && !REVIEW ? P.tablesLeft(SHOTS, Object.fromEntries(SHOTS.map(x => [x.door, store.get('racked-shot-' + x.id)]))) : 0; // table 25 opens only when the other 24 are completed (Jay); the wording is a DEFAULT
     $('chip').textContent = night; return card({ kicker: `Table ${day.door} · ${night}`, head: lg.name, text: left ? `Finish every table to open this one. ${left} table${left === 1 ? '' : 's'} left.` : `${lg.call} Coming.`.trim(), buttons: [{ label: 'Pool Hall Challenges', href: HALL }] }); }
   if (!REVIEW && P.complete(saved, day)) { if (pi) { pi = 0; setPart(); } return showDone(); }
   if (day.match) return legendIntro();
   if (at.locked && !REVIEW) return showLocked();
   if (rf) refreshIntro();
+  else if (day.final) finalIntro();
 }
 function setPart() { // puts shot `pi` of the day on the table (on table 22, shot `rf.i` of its list)
   shot = rf ? day.list[rf.i] : parts[pi];
   const g = +($('game')?.value || 0), lg = day.match || day.coming; // review only: try table 24 as 8, 9 or 10-ball
-  if (shot.brk && !shot.ghost && !shot.game && !LIVE && g && g !== shot.brk) shot = Object.assign({}, shot, { brk: g, call: GAME_CALL[g] });
+  if (shot.brk && !shot.ghost && !shot.game && !shot.final && !LIVE && g && g !== shot.brk) shot = Object.assign({}, shot, { brk: g, call: GAME_CALL[g] });
   tip = { x: 0, y: 0 }; setTip(0, 0);
   $('eyebrow').innerHTML = `<a href="${HALL}">‹ Hall</a> · ${whereShort()}`;
   $('title').textContent = lg ? lg.name : shot.title; $('title').hidden = !lg; $('call').textContent = lg ? lg.call : shot.call;
@@ -727,7 +745,7 @@ function finish() {
 }
 function afterRules() { // the shot's rules have run (E.endShot, or E.redEye): show where the try stands
   if (rf) return refreshNext(T.made);
-  if (shot.game === 'clock') T.over ? E.clocked(T, clk) : clk >= shot.clock && E.timeUp(T); // cleared: the clock decides the mark. Not cleared and out of time: over
+  if (shot.game === 'clock' || shot.final) T.over ? E.clocked(T, clk) : clk >= shot.clock && E.timeUp(T); // cleared: the clock decides the mark. Not cleared and out of time: over
   if (!T.over) { // a run: keep shooting
     if (E.inHand(T) && st.balls[0].down) { // the ghost: the break scratched, and the cue ball comes back up for ball in hand
       const c = st.balls[0]; let y = E.HEAD_Y; while (y > 4 && !E.canPlace(st, W / 2, y, false)) y -= 2.5;
@@ -735,6 +753,7 @@ function afterRules() { // the shot's rules have run (E.endShot, or E.redEye): s
     }
     mode = 'aim'; power = 0; setPower(0); placed = !E.inHand(T); aimAtNext(); runLine(); showHints(); watchBtn();
     if (shot.take && T.shots === 1) startPick();
+    if (shot.final && fx && Math.random() < .3 + .65 * heat()) return shakeStart(); // the eyes open after a shot: more often as the rack empties
     if (shot.pass && T.balls >= shot.pass && !passed) { // the ghost (Jay): four down beats it. The player may stop there or go on for the whole rack.
       passed = true; SND.win();
       card({ kicker: `Table ${day.door} · The ghost`, head: `${T.balls} down. The ghost is beaten.`, text: 'Finish the rack for a bonus scene!', made: true, // the message is Jay's, word for word
@@ -749,6 +768,7 @@ function endTurn() { // the try is over: count it and show how it went
   const o = { made: T.made, full: !!T.full, why: T.why, balls: T.balls, points: E.points(T), strokes: T.strokes, at: Date.now() };
   if (T.eye) o.eye = true; // a Red Eye was used on this try: no leaderboard, no score, no reward
   if (shot.game) { Object.assign(o, { extra: !!T.extra, shots: T.shots }, shot.game === 'clock' || shot.game === 'banks' ? { time: Math.round(clk * 10) / 10 } : {}); showClock(); }
+  if (shot.final) { o.time = Math.round(clk * 10) / 10; showClock(); }
   conclude(o);
 }
 function conclude(o) { // saves a finished try and shows how it went
@@ -757,12 +777,13 @@ function conclude(o) { // saves a finished try and shows how it went
   if (o.extra) saved.extra = true; // the extra mark was reached on some try; what it earns is Jay's to decide
   store.set(key(), saved);
   if (r.kind === 'first' && pi === 0) window.Net?.count('try', day.door);
-  // shortcut: only one-shot tables go to the server; its results table is keyed by (player, table) and needs a shot column before five-shot days can
-  if (r.kind === 'first' && parts.length === 1 && !day.game && !o.eye && window.Net) Net.submit(shot, saved.real).then(d => d && sync(d.saved ? 'On the leaderboard.' : 'Your first real attempt is already on the leaderboard. That one stands.'));
+  // Every shot's first real try goes to the server, one leaderboard row a shot (results is keyed by player, table and shot since 2026-12-06).
+  if (r.kind === 'first' && !day.game && !day.final && !day.list && !o.eye && window.Net) Net.submit({ door: day.door }, saved.parts[pi].first, pi).then(d => d && sync(d.saved ? 'On the leaderboard.' : 'Your first real attempt is already on the leaderboard. That one stands.'));
   // The whole rack against the ghost earns the PB mark and its scene, once.
   const pb = !!(shot.pass && o.full && !prize.pb);
   if (pb) { prize = Object.assign({}, prize, { pb: true }); store.set('racked-prizes', Object.assign(store.get('racked-prizes'), { pb: true })); showPrizes(); }
-  const eye = P.earnsEye(day, saved, o) && earnEye(), then = () => eye ? eyeCard(() => showResult(o, r)) : showResult(o, r);
+  const eye = P.earnsEye(day, saved, o) && earnEye(), shown = () => eye ? eyeCard(() => showResult(o, r)) : showResult(o, r);
+  const then = day.final && o.made ? () => endingFilm(shown) : shown; // the final table won: the ending plays first
   setTimeout(() => {
     if (pb) return pbScene(then);
     (o.made ? SND.win : SND.lose)();
@@ -788,7 +809,7 @@ function filmSlot(src, next, fallback = next, canSkip = false) {
   v.play().catch(() => { v.controls = true; }); // a phone may want a tap first: its own play button shows
 }
 const WHY = { scratch: 'Scratch. The cue ball went in.', stayed: 'It stayed up.', wrong: 'Wrong pocket.', foul: 'You hit the wrong ball first.', nohit: 'The cue ball missed everything.', zone: 'Made it, but the cue ball missed the zone.', rails: 'It needed two rails.', nokick: 'The cue ball has to find a cushion first.', nobank: 'It has to go in off a cushion.', open: 'The cue ball can still see the ball.', sank: 'It went in. A safety leaves it on the table.', early8: 'The 8 went in early.',
-  shots: 'Four shots, and balls are still up.', time: 'Time.', touch: 'The cue ball touched another ball.', out: 'Not enough balls left for three banks.' };
+  norail: 'A ball has to reach a cushion after you hit the 1.', shots: 'Four shots, and balls are still up.', time: 'Time.', touch: 'The cue ball touched another ball.', out: 'Not enough balls left for three banks.' };
 const runOf = o => rf ? '' : shot.game ? gameTail(o) : T.kind === 'single' ? '' : ` ${o.balls} ball${o.balls === 1 ? '' : 's'} down, ${o.points} point${o.points === 1 ? '' : 's'}.`;
 function card({ scene, kicker, head, text, rules, stack, reward, won, made, buttons }) {
   sync('');
@@ -808,7 +829,7 @@ function card({ scene, kicker, head, text, rules, stack, reward, won, made, butt
 }
 const played = () => `Played ${saved.plays} time${saved.plays === 1 ? '' : 's'}`;
 const madeLine = () => { const f = P.checks(saved, day), m = f.filter(x => x === 'made').length; return f.length > 1 ? `Made: ${m} of ${f.length}` : f[0] === 'made' ? 'Made' : f[0] ? 'Not made yet' : 'Not played'; };
-const headOf = o => rf ? (o.made ? `Ten made, in ${secs(o.time)}.` : `${o.balls} of ${day.need} made.${o.why === 'time' ? ' Time.' : ''}`) : shot.game ? gameHead(o) : !o.made ? WHY[o.why] : shot.safe != null ? 'Safe. Nothing to shoot at.' : shot.pass ? (o.full ? 'The whole rack.' : `${o.balls} down. The ghost is beaten.`) : T.kind !== 'single' ? 'Ran it.' : 'Made it.';
+const headOf = o => rf ? (o.made ? (day.retry ? `Around the World, in ${secs(o.time)}.` : `Ten made, in ${secs(o.time)}.`) : `${o.balls} of ${day.need} made.${o.why === 'time' ? ' Time.' : ''}`) : shot.game ? gameHead(o) : !o.made ? WHY[o.why] : shot.safe != null ? 'Safe. Nothing to shoot at.' : shot.pass ? (o.full ? 'The whole rack.' : `${o.balls} down. The ghost is beaten.`) : T.kind !== 'single' ? 'Ran it.' : 'Made it.';
 function showResult(o, r) { // r: what progress.js made of this try ({ kind, next, tryNo })
   const head = headOf(o), n = maxTries(), kicker = n > 1 ? `${where()} · Try ${r.tryNo} of ${n}` : where();
   const text = (o.made ? `Made on try ${r.tryNo}. It counts.` : r.next === 'retry' ? 'Missed.' : n > 1 ? 'Out of tries on this shot.' : 'Missed.') + runOf(o);
@@ -851,14 +872,14 @@ const groupName = g => g[0] === 1 ? 'solids (1-7)' : 'stripes (9-15)', oppUp = (
 function gameLine() {
   const g = shot.game, hand = !E.inHand(T) || placed || T.over ? '' : E.inHand(T) === 'kitchen' ? 'Drag the cue ball behind the line, then tap Set. ' : 'Drag the cue ball where you want it, then tap Set. ';
   if (mode === 'pick') return `You’re ${groupName(T.group)}. Tap ${Math.min(shot.take, oppUp().length)} of the ${T.group[0] === 1 ? 'stripes' : 'solids'} to take off.`;
-  if (g === 'hang') return hand + (T.shots ? `${T.balls} of 6 down · ${T.over ? `${T.shots} shot${T.shots === 1 ? '' : 's'}` : `shot ${T.shots + 1} of ${shot.maxShots}`}` : 'Three shots or fewer earns a Red Eye.');
-  if (g === 'clock') return hand + (T.shots ? `${T.balls} of 6 down` : 'Forty-five seconds earns a Red Eye. The clock starts on the break.');
-  if (g === 'spot') return T.balls ? `${T.balls} in a row${T.balls >= shot.need && !T.over ? ' · three is done, five earns a Red Eye' : ''}` : 'Five in a row earns a Red Eye.';
-  if (g === 'line') return hand + (T.shots ? `${T.balls} of 8 down${T.balls >= shot.need && !T.over ? ' · six is done, all eight earns a Red Eye' : ''}` : 'All eight earns a Red Eye.');
-  if (g === 'banks') return hand + (T.shots ? `Banks: ${T.balls}${T.balls >= shot.need ? ` · three is done, ${shot.top} earns a Red Eye` : ` of ${shot.need}`} · ${E.left(T).length} ball${E.left(T).length === 1 ? '' : 's'} left` : 'Five banks earns a Red Eye. The clock starts after the break.');
+  if (g === 'hang') return hand + (T.shots ? `${T.balls} of 6 down · ${T.over ? `${T.shots} shot${T.shots === 1 ? '' : 's'}` : `shot ${T.shots + 1} of ${shot.maxShots}`}` : 'Three shots or fewer earns Red Eyes.');
+  if (g === 'clock') return hand + (T.shots ? `${T.balls} of 6 down` : 'Forty-five seconds earns Red Eyes. The clock starts on the break.');
+  if (g === 'spot') return T.balls ? `${T.balls} in a row${T.balls >= shot.need && !T.over ? ' · three is done, five earns Red Eyes' : ''}` : 'Five in a row earns Red Eyes.';
+  if (g === 'line') return hand + (T.shots ? `${T.balls} of 8 down${T.balls >= shot.need && !T.over ? ' · six is done, all eight earns Red Eyes' : ''}` : 'All eight earns Red Eyes.');
+  if (g === 'banks') return hand + (T.shots ? `Banks: ${T.balls}${T.balls >= shot.need ? ` · three is done, ${shot.top} earns Red Eyes` : ` of ${shot.need}`} · ${E.left(T).length} ball${E.left(T).length === 1 ? '' : 's'} left` : 'Five banks earns Red Eyes. The clock starts after the break.');
   const on = E.onBalls(T); // 8-ball, three off
   const left = shot.misses - T.misses; // eased 2026-12-03: two misses allowed
-  return hand + (!T.shots ? 'Two misses are allowed. One or none earns a Red Eye.' : T.made ? 'Run out' : T.over ? `${T.balls} of your group down` : `You’re ${groupName(T.group)} · ${on[0] === 8 ? 'now the 8, in the pocket you aim at' : `${T.balls} down`} · ${left ? `${left === 1 ? 'one miss' : 'two misses'} left` : 'no miss left'}`);
+  return hand + (!T.shots ? 'Two misses are allowed. One or none earns Red Eyes.' : T.made ? 'Run out' : T.over ? `${T.balls} of your group down` : `You’re ${groupName(T.group)} · ${on[0] === 8 ? 'now the 8, in the pocket you aim at' : `${T.balls} down`} · ${left ? `${left === 1 ? 'one miss' : 'two misses'} left` : 'no miss left'}`);
 }
 function gameHead(o) {
   const g = shot.game;
@@ -872,24 +893,24 @@ function gameHead(o) {
 function gameTail(o) { // the sentence after the first-try line: where it stood, or what the extra mark is
   const g = shot.game;
   if (o.extra) return ' Bonus mark.';
-  if (g === 'hang') return o.made ? ' Three shots or fewer earns a Red Eye.' : ` ${o.balls} of 6 down.`;
-  if (g === 'clock') return o.made ? ' Forty-five seconds earns a Red Eye.' : ` ${o.balls} of 6 down.`;
-  if (g === 'spot') return o.made ? ' Five in a row earns a Red Eye.' : ' Three in a row passes.';
-  if (g === 'line') return o.made ? ' All eight earns a Red Eye.' : ` ${o.balls} of 8 down.`;
-  if (g === 'banks') return o.made ? ' Five banks earns a Red Eye.' : ` ${o.balls} of ${shot.need} banks.`;
-  return o.made ? ' A run-out with one miss or none earns a Red Eye.' : ` ${o.balls} of your group down.`;
+  if (g === 'hang') return o.made ? ' Three shots or fewer earns Red Eyes.' : ` ${o.balls} of 6 down.`;
+  if (g === 'clock') return o.made ? ' Forty-five seconds earns Red Eyes.' : ` ${o.balls} of 6 down.`;
+  if (g === 'spot') return o.made ? ' Five in a row earns Red Eyes.' : ' Three in a row passes.';
+  if (g === 'line') return o.made ? ' All eight earns Red Eyes.' : ` ${o.balls} of 8 down.`;
+  if (g === 'banks') return o.made ? ' Five banks earns Red Eyes.' : ` ${o.balls} of ${shot.need} banks.`;
+  return o.made ? ' A run-out with one miss or none earns Red Eyes.' : ` ${o.balls} of your group down.`;
 }
 // The clocks. Table 16 runs in real time from the break until the last ball drops (DEFAULT). Table 19 runs only while the player is aiming, after the break (DEFAULT, as in the side rooms).
 function showClock() {
   if (!timed() || !T.shots) return;
-  const c = $('chip'), t = shot.game === 'clock' ? secs(clk) : clockText(Math.max(0, shot.aimClock - clk));
+  const c = $('chip'), t = shot.game === 'clock' ? secs(clk) : clockText(Math.max(0, (shot.final ? shot.clock : shot.aimClock) - clk));
   if (c.textContent !== t) c.textContent = t;
-  c.classList.toggle('real', false); c.classList.toggle('low', shot.game === 'clock' ? clk > shot.extraClock : shot.aimClock - clk <= 30);
+  c.classList.toggle('real', false); c.classList.toggle('low', shot.game === 'clock' ? clk > shot.extraClock : (shot.final ? shot.clock : shot.aimClock) - clk <= 30);
 }
 function gameTick(dt) {
   if (!T || T.over || !T.shots || !timed()) return;
   const aiming = (mode === 'aim' || mode === 'pick') && $('result').hidden;
-  if (shot.game === 'clock') { if (E.left(T).length) clk += dt; if (clk >= shot.clock && aiming) { E.timeUp(T); endTurn(); } }
+  if (shot.game === 'clock' || shot.final) { if (E.left(T).length && mode !== 'shake') clk += dt; if (clk >= shot.clock && aiming) { E.timeUp(T); endTurn(); } } // DEFAULT (Claude): the clock stops while the eyes shake the table
   else if (aiming) { clk += dt; if (clk >= shot.aimClock) { E.timeUp(T); endTurn(); } }
   showClock();
 }
@@ -917,20 +938,23 @@ function takeOff() { E.take(T, picks); picks = []; mode = 'aim'; placed = false;
 let rf = null;
 const READY_S = 1.4, GO_S = .6; // READY and SET, then GO: about two seconds, none of it taken from the five
 const again = () => rf ? refreshIntro() : rack();
-const refreshLine = () => rf.phase === 'wait' ? 'Five seconds a shot. Five minutes in all.' : `${rf.last ? rf.last + ' ' : ''}Made ${rf.made} of ${day.need} · shot ${Math.min(rf.i + 1, day.list.length)} of ${day.list.length}`;
+const refreshLine = () => day.retry ? (rf.phase === 'wait' ? 'Six shots in order. Ten minutes in all.' : `${rf.last ? rf.last + ' ' : ''}Shot ${rf.i + 1} of ${day.list.length}: ${shot.title}`)
+  : rf.phase === 'wait' ? 'Five seconds a shot. Five minutes in all.' : `${rf.last ? rf.last + ' ' : ''}Made ${rf.made} of ${day.need} · shot ${Math.min(rf.i + 1, day.list.length)} of ${day.list.length}`;
 function refreshIntro() {
   rf = { i: 0, made: 0, left: day.clock, sc: day.shotClock, phase: 'wait', t: 0, last: '' }; setPart(); mode = 'done';
   card({ kicker: `Table ${day.door} · ${REVIEW ? 'Review' : `Try ${tryNo} of ${maxTries()}`}`, head: day.title, stack: true,
-    text: 'Twenty shots, one chance at each. Make ten. You get five seconds to shoot each one, and five minutes in all. The easy ones come first.',
+    text: day.retry ? 'Around the World: the spot shot, a long bank, a long combination, a two-rail kick, a safety and a thin cut, in that order. Ten minutes for all six. Miss one and it sets up again.'
+      : 'Twenty shots, one chance at each. Make ten. You get five seconds to shoot each one, and five minutes in all. The easy ones come first.',
     buttons: [{ label: 'Start', onclick: () => { audio(); $('result').hidden = true; refreshReady(); } }, { label: 'Pool Hall Challenges', ghost: true, href: HALL }] });
 }
-function refreshReady() { rf.phase = 'ready'; rf.t = 0; rf.sc = day.shotClock; mode = 'aim'; runLine(); }
+function refreshReady() { rf.phase = day.shotClock ? 'ready' : 'go'; rf.t = day.shotClock ? 0 : READY_S + GO_S; rf.sc = day.shotClock; mode = 'aim'; runLine(); } // table 24 has no shot clock: straight to GO
 function refreshNext(made, why) { // the shot is over, made or not: on to the next one, with no card in between
   if (made) rf.made++;
-  rf.last = made ? 'Made.' : why === 'clock' ? 'Too slow.' : T.why === 'scratch' ? 'Scratch.' : 'Missed.';
+  rf.last = made ? 'Made.' : why === 'clock' ? 'Too slow.' : day.retry ? `${WHY[T.why] || 'Missed.'} Again.` : T.why === 'scratch' ? 'Scratch.' : 'Missed.';
   (made ? SND.win : SND.lose)();
-  if (rf.made >= day.need || rf.i + 1 >= day.list.length || rf.left <= 0) return refreshEnd();
-  rf.i++; setPart(); refreshReady();
+  if (rf.made >= day.need || rf.left <= 0 || (!day.retry && rf.i + 1 >= day.list.length)) return refreshEnd();
+  if (made || !day.retry) rf.i++; // table 24 (Jay): "if you miss, once the balls come to a stop that shot resets automatically"
+  setPart(); refreshReady();
 }
 function refreshEnd() {
   rf.phase = 'over'; mode = 'done'; runLine(); watchBtn();
@@ -940,7 +964,7 @@ function refreshTick(dt) {
   if (rf.phase === 'wait' || rf.phase === 'over') return;
   rf.left -= dt;
   if (rf.phase === 'ready') { rf.t += dt; if (rf.t >= READY_S) rf.phase = 'go'; }
-  else if (rf.phase === 'go' && mode === 'aim') {
+  else if (rf.phase === 'go' && mode === 'aim' && day.shotClock) {
     if (rf.t < READY_S + GO_S) rf.t += dt; else rf.sc -= dt;
     if (rf.sc <= 0) { pdrag = null; setPower(0); return refreshNext(false, 'clock'); }
   }
@@ -949,7 +973,7 @@ function refreshTick(dt) {
   c.classList.remove('real'); c.classList.toggle('low', rf.left <= 30);
 }
 function drawRefresh() { // READY, SET, GO, then the shot clock, in big numbers across the middle of the table
-  if (demo || (rf.phase !== 'ready' && rf.phase !== 'go') || mode !== 'aim') return;
+  if (!day.shotClock || demo || (rf.phase !== 'ready' && rf.phase !== 'go') || mode !== 'aim') return;
   const word = rf.phase === 'ready' ? (rf.t < READY_S / 2 ? 'READY' : 'SET') : rf.t < READY_S + GO_S ? 'GO' : '', n = Math.max(1, Math.ceil(rf.sc));
   ctx.save(); ctx.translate(W / 2, L / 2); ctx.scale(1 / s, 1 / s); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.font = `900 ${word ? Math.round(13 * s) : Math.round(38 * s)}px system-ui, sans-serif`; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.3)';
@@ -961,11 +985,11 @@ function drawRefresh() { // READY, SET, GO, then the shot clock, in big numbers 
 // 20 "a small bug flies around and lands on the table... it doesn't interfere with a shot"; 21 '2 "bugs". Nothing "too distracting"'; 22 bugs on the table
 // (DEFAULT: three); 23 "A bug actually lands on your cue stick and prevents you from shooting. You have to pull the cue back again to shoot. and there are more bugs".
 // They are only drawn: no ball ever moves because of one. ?bugs=0 turns them off (the proofs and the measurements never see them: they are not in the engine).
-// Reduced motion: they sit still. Tables 24 and 25 (the eyes, the outline) are a later job: add their settings here. ----------
-const BUGS = { 20: { n: 1 }, 21: { n: 2 }, 22: { n: 3 }, 23: { n: 4, cue: .3 } }; // cue: the share of pulls a bug spoils (never two in a row). DEFAULT (Claude): three in ten
+// Reduced motion: they sit still. Tables 24 and 25 add the eyes, the storm and the shakes below (FINAL). ----------
+const BUGS = { 20: { n: 1 }, 21: { n: 2 }, 22: { n: 3 }, 23: { n: 4, cue: .3 }, 24: { n: 5, cue: .2 }, 25: { n: 6, cue: .2, more: 12 } }; // more: bugs added as the final rack empties // cue: the share of pulls a bug spoils (never two in a row). DEFAULT (Claude): three in ten
 const bugsOn = !ROOM && params.get('bugs') !== '0';
 let bugs = [], bugT = 0, cueBugAt = -1e9, cueBugLast = false;
-function setBugs() { const c = bugsOn && BUGS[day.door]; bugs = c ? [...Array(c.n)].map(() => ({ x: 3 + Math.random() * (W - 6), y: 3 + Math.random() * (L - 6), tx: 0, ty: 0, a: Math.random() * 6, sit: 1 + Math.random() * 5, ph: Math.random() * 6 })) : []; }
+function setBugs() { setChaos(); const c = bugsOn && BUGS[day.door]; bugs = c ? [...Array(c.n)].map(() => ({ x: 3 + Math.random() * (W - 6), y: 3 + Math.random() * (L - 6), tx: 0, ty: 0, a: Math.random() * 6, sit: 1 + Math.random() * 5, ph: Math.random() * 6 })) : []; }
 function drawBug(x, y, a, flying, now) { // a small dark moth: a body and two pale wings, no detail
   ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(1.7, 1.7);
   const flap = flying && !reduced ? .45 + .55 * Math.abs(Math.sin(now / 40)) : 1;
@@ -976,6 +1000,7 @@ function drawBug(x, y, a, flying, now) { // a small dark moth: a body and two pa
 }
 function drawBugs(now) {
   const dt = Math.min(.05, Math.max(0, (now - (bugT || now)) / 1000)); bugT = now;
+  const c = BUGS[day.door]; if (c && c.more && bugs.length < c.n + Math.round(c.more * heat())) bugs.push({ x: Math.random() < .5 ? -2 : W + 2, y: Math.random() * L, tx: 5 + Math.random() * (W - 10), ty: 5 + Math.random() * (L - 10), a: 0, sit: 0, ph: Math.random() * 6 }); // they fly in from the rails
   for (const b of bugs) {
     if (!reduced) {
       if (b.sit > 0) { b.sit -= dt; if (b.sit <= 0) for (let k = 0; k < 12; k++) { b.tx = 2 + Math.random() * (W - 4); b.ty = 2 + Math.random() * (L - 4); if (st.balls.every(q => q.down || Math.hypot(q.x - b.tx, q.y - b.ty) > 5)) break; } } // it lands clear of the balls
@@ -992,6 +1017,114 @@ function cueBug() { // table 23: a bug lands on the cue as it is released; the p
   cueBugLast = true; cueBugAt = performance.now(); setPower(0); $('run').hidden = false; $('run').textContent = 'A bug landed on your cue. Pull back again.';
   return true;
 }
+
+// ---------- the final days (Jay's final-days plan, vault note "Cold Christmas Challenge reveal plan", and Jay, 2026-12-03: "the chaos, the wind, even the table
+// rocking, shaking mixing up the balls randomly... once the balls settle, you continue to shoot and try to run out, but when the eyes open, things get wilder
+// and wilder... especially towards the end!"). 24: "red eyes open on the playing surface with bugs flying" (drawn only). 25: the monster's outline on the cloth,
+// wind, lightning, more bugs as the rack empties, and after a shot the eyes open and SHAKE the table: every ball, the cue ball too, gets a shove and rolls with
+// the real physics. Heat (balls down ÷ 9) drives all of it. Jay confirmed: the eyes and the shakes come only after a shot, never during one.
+// DEFAULTS (Claude): a shake never drops a ball (a shove that would, tried first on a copy, is made softer, up to eight times, else the balls only rattle);
+// the 3:30 clock stops while the table shakes; the wind and the lightning are only seen and heard. ?chaos=0 turns it all off. ----------
+const FINAL = { 24: { eyes: 1 }, 25: { eyes: 1, storm: 1, shake: 1 } };
+let fx = null;
+function setChaos() { const c = !ROOM && params.get('chaos') !== '0' && FINAL[day.door], now = performance.now(); rockM = [1, 0, 0, 1, 0, 0];
+  fx = c ? { c, eye: null, rock: null, flash: -1e9, gust: null, streaks: [], nextEye: now + 5000, nextFlash: now + 4000, nextGust: now + 2500 } : null; }
+const heat = () => T && shot.final ? Math.min(1, T.balls / 9) : .3;
+const rnd = (a, b) => a + Math.random() * (b - a);
+const eyeAt = (now, size, dur) => ({ x: rnd(10, W - 10), y: rnd(14, L - 14), t0: now, dur, size }); // somewhere on the cloth, clear of the cushions
+function chaosTick(now) {
+  const h = heat(), c = fx.c;
+  if (c.storm && now > fx.nextFlash) { fx.flash = now; thunder(h); fx.nextFlash = now + rnd(.6, 1.4) * (9000 - 6000 * h); }
+  if (c.storm && now > fx.nextGust) { const dur = 1600 + 1400 * h; fx.gust = { t0: now, dur, dir: Math.random() < .5 ? 1 : -1 }; wind(h, dur); fx.nextGust = now + rnd(.6, 1.4) * (8000 - 4500 * h);
+    fx.streaks = [...Array(Math.round(10 + 30 * h))].map(() => ({ x: rnd(-10, W + 10), y: rnd(0, L), len: rnd(4, 12), sp: rnd(40, 90) })); }
+  if (c.eyes && !fx.eye && mode === 'aim' && now > fx.nextEye && (!c.shake || h > .3)) { fx.eye = eyeAt(now, 1, 2600); growl(.2); fx.nextEye = now + rnd(.6, 1.4) * (12000 - 6000 * h); } // a look while aiming: nothing moves
+  if (fx.eye && now > fx.eye.t0 + fx.eye.dur) fx.eye = null;
+}
+function rockNow(now) { // this frame's turn and shove of the whole table, about the canvas centre
+  rockM = [1, 0, 0, 1, 0, 0];
+  if (!fx || reduced) return;
+  let a = 0, dx = 0, dy = 0; const h = heat(), r = fx.rock, g = fx.gust, cx = cv.width / 2, cy = cv.height / 2, u = dpr * s; // u: an inch in canvas pixels
+  if (r && now > r.t0 && now < r.t0 + r.dur) { const t = now - r.t0, e = (1 - t / r.dur) ** 2; a += r.amp * Math.PI / 180 * Math.sin(t / 38) * e; dx += r.amp * .5 * u * Math.sin(t / 27) * e; dy += r.amp * .35 * u * Math.cos(t / 31) * e; }
+  if (g && now < g.t0 + g.dur) a += g.dir * (.25 + .9 * h) * Math.PI / 180 * Math.sin(Math.PI * (now - g.t0) / g.dur) * (1 + .3 * Math.sin(now / 90));
+  if (!a && !dx && !dy) return;
+  const co = Math.cos(a), si = Math.sin(a);
+  rockM = [co, si, -si, co, cx - co * cx + si * cy + dx, cy - si * cx - co * cy + dy];
+}
+function drawCloth(now) { // under the balls: the monster's outline (25, brightest in the lightning) and the eyes
+  const flash = Math.max(0, 1 - (now - fx.flash) / 700);
+  if (fx.c.storm) { ctx.save(); ctx.globalAlpha = Math.min(.85, .07 + .12 * heat() + .7 * Math.min(1, flash)); monster(); ctx.restore(); }
+  if (fx.eye) clothEyes(fx.eye, now);
+}
+function monster() { // head, body and two great wings, in table inches
+  ctx.strokeStyle = '#100b0e'; ctx.fillStyle = 'rgba(16,11,14,.55)'; ctx.lineWidth = .7; ctx.lineJoin = 'round';
+  for (const k of [-1, 1]) { const X = x => 25 + k * x;
+    ctx.beginPath(); ctx.moveTo(X(2.5), 40); ctx.bezierCurveTo(X(10), 30, X(17), 20, X(22), 13); ctx.lineTo(X(23.5), 24);
+    ctx.quadraticCurveTo(X(19), 30, X(22.5), 38); ctx.quadraticCurveTo(X(17), 42, X(21), 51); ctx.quadraticCurveTo(X(15), 52, X(17), 63);
+    ctx.quadraticCurveTo(X(10), 60, X(2.5), 62); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+  ctx.beginPath(); ctx.ellipse(25, 52, 3.2, 14, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(25, 35, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ff2b2b'; for (const k of [-1, 1]) { ctx.beginPath(); ctx.ellipse(25 + k * 1.6, 34.5, 1, .5, k * .35, 0, Math.PI * 2); ctx.fill(); }
+}
+function clothEyes(e, now) { // two red eyes open in the cloth: they swell open, hold, and shut
+  const t = now - e.t0, k = Math.min(1, t / 350, (e.dur - t) / 350); if (k <= 0) return;
+  const sz = e.size, wob = reduced ? 0 : Math.sin(now / 160) * .25;
+  for (const side of [-1, 1]) {
+    const w = 2.6 * sz, hh = 1.25 * sz * k;
+    ctx.save(); ctx.translate(e.x + side * 3.2 * sz, e.y + wob); ctx.rotate(side * -.22);
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, w * 2.2); g.addColorStop(0, `rgba(255,40,30,${.45 * k})`); g.addColorStop(1, 'rgba(255,0,0,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, w * 2.2, 0, Math.PI * 2); ctx.fill(); // the glow on the cloth
+    ctx.beginPath(); ctx.moveTo(-w, 0); ctx.quadraticCurveTo(0, -2 * hh, w, 0); ctx.quadraticCurveTo(0, 2 * hh, -w, 0); ctx.closePath();
+    const iris = ctx.createRadialGradient(0, 0, 0, 0, 0, w); iris.addColorStop(0, '#ffd54a'); iris.addColorStop(.35, '#ff3a1a'); iris.addColorStop(1, '#5a0000');
+    ctx.fillStyle = iris; ctx.fill(); ctx.lineWidth = .3; ctx.strokeStyle = '#120000'; ctx.stroke();
+    ctx.fillStyle = '#0a0000'; ctx.beginPath(); ctx.ellipse(0, 0, .28 * sz, Math.max(.05, hh * .85), 0, 0, Math.PI * 2); ctx.fill(); // the slit
+    ctx.restore();
+  }
+}
+function drawStorm(now) { // over everything: the wind's streaks, then the lightning
+  inch(); const g = fx.gust;
+  if (g && now < g.t0 + g.dur && !reduced) {
+    const e = Math.sin(Math.PI * (now - g.t0) / g.dur), dt = Math.min(.05, (now - (g.last || now)) / 1000); g.last = now;
+    ctx.strokeStyle = `rgba(230,240,255,${.35 * e})`; ctx.lineWidth = .18; ctx.beginPath();
+    for (const q of fx.streaks) { q.x += g.dir * q.sp * dt; if (q.x > W + 12) q.x = -12; if (q.x < -12) q.x = W + 12; ctx.moveTo(q.x, q.y); ctx.lineTo(q.x - g.dir * q.len, q.y + .6); }
+    ctx.stroke();
+  }
+  const f = now - fx.flash; if (f < 0 || f > 700) return;
+  const a = f < 80 ? .75 : f < 140 ? .1 : f < 220 ? .55 : .55 * (1 - (f - 220) / 480); // a double strike, then the fade
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(235,240,255,${reduced ? a * .4 : a})`; ctx.fillRect(0, 0, cv.width, cv.height); ctx.restore();
+}
+function shakeStart() { // after a shot on 25: the eyes open, the table shakes, and the balls are shoved and roll where the physics takes them
+  const h = heat(), now = performance.now(), kick = 12 + 36 * h; let plan = null; // kick: inches a second
+  mode = 'shake'; acc = 0; setPower(0);
+  fx.eye = eyeAt(now, 1 + .6 * h, 1700 + 1400 * h); growl(h); if (h > .5 && Math.random() < h) { fx.flash = now + 200; thunder(h); }
+  for (let k = 0, f = 1; k < 8 && !plan; k++, f *= .7) {
+    const v = st.balls.map(b => { if (b.down) return [0, 0]; const a = Math.random() * Math.PI * 2, m = kick * f * rnd(.5, 1); return [Math.cos(a) * m, Math.sin(a) * m]; });
+    const c = JSON.parse(JSON.stringify(st)); c.t = 0; c.balls.forEach((b, i) => { b.vx = v[i][0]; b.vy = v[i][1]; });
+    E.simulate(c); if (c.balls.every((b, i) => b.down === st.balls[i].down)) plan = v;
+  }
+  fx.rock = { t0: now + 450, dur: 1100 + 1300 * h, amp: .8 + 2.6 * h, v: plan };
+  rumble(h, fx.rock.dur);
+  $('run').hidden = false; $('run').textContent = h > .7 ? 'The eyes are open. Hold on!' : 'The eyes open. The table shakes.';
+}
+function shakeStep(now, dt) {
+  const r = fx.rock;
+  if (now < r.t0) return;
+  if (r.v) { st.t = 0; st.balls.forEach((b, i) => { if (!b.down) Object.assign(b, { vx: r.v[i][0], vy: r.v[i][1] }); }); r.v = null; r.moved = true; } // the shove the copy rolled, so no ball drops
+  if (r.moved) { acc += dt; const ev = []; while (acc >= E.DT && E.running(st)) { E.step(st, E.DT, ev); acc -= E.DT; } for (const e of ev) if (e.t !== 'pocket') play(e.t, e.s); }
+  if (now > r.t0 + r.dur && !(r.moved && E.running(st))) { E.settle(st); acc = 0; mode = 'aim'; power = 0; setPower(0); placed = !E.inHand(T); aimAtNext(); runLine(); showHints(); watchBtn(); }
+}
+function finalIntro() { // Christmas Day: a card before the rack
+  card({ kicker: `Table ${day.door} · Christmas Day`, head: day.title, stack: true,
+    text: 'Break, then run out the 10-ball rack. Three and a half minutes on the clock from the break. Combos count, and a miss only costs time. The table won’t stay still.',
+    buttons: [{ label: 'Rack them', onclick: () => { audio(); $('result').hidden = true; mode = 'aim'; } }, { label: 'Pool Hall Challenges', ghost: true, href: HALL }] });
+}
+function endingFilm(next) { // the final table won: the ending the score earned (P.ending) plays from media/ending-<kind>.mp4; with no film there yet, straight on
+  const kind = P.ending(SHOTS, Object.fromEntries(SHOTS.map(x => [x.door, store.get('racked-shot-' + x.id)]))) || 'regular';
+  filmSlot(`../media/ending-${kind}.mp4`, next);
+}
+const growl = h => { tone({ freq: 52, decay: 1.2 + h, vol: .3 + .3 * h, nz: .5, filter: 'lowpass', f: 240, type: 'sawtooth' }); tone({ freq: 74, decay: 1, vol: .15 + .15 * h, type: 'square', at: .12 }); };
+const thunder = h => { tone({ nz: .9, decay: .3, vol: .25, filter: 'highpass', f: 1400 }); tone({ freq: 38, decay: 2.4, vol: .4 + .3 * h, nz: 1.2, filter: 'lowpass', f: 170, type: 'sine', at: rnd(.1, .5) }); };
+const wind = (h, ms) => tone({ nz: 1, decay: ms / 1000, vol: .12 + .18 * h, filter: 'bandpass', f: rnd(380, 700) });
+const rumble = (h, ms) => tone({ freq: 32, decay: (ms + 450) / 1000, vol: .3 + .35 * h, nz: .9, filter: 'lowpass', f: 130, type: 'sine' });
 
 // ---------- the hint ladder (Jay, 2026-11-26). Try 1: nothing. Try 2: words, a gold mark on the spin picker, and a red ring on the pocket
 // that wants the cue ball. Try 3: sharper words, a gold band on the power bar, and the saved line drawn long. The marks all come
@@ -1022,10 +1155,10 @@ function drawWant() { // third try: the saved stroke's line in gold, cue ball to
 }
 
 // ---------- Watch it: the saved winning stroke (or the whole saved run) played for the player. Never forced, never counted, costs no try. ----------
-const timed = () => shot.game === 'clock' || shot.game === 'banks';
+const timed = () => shot.game === 'clock' || shot.game === 'banks' || !!shot.final;
 // Jay, 2026-11-27: '"watch it" button should be available at all times'. It shows wherever there is a saved stroke (not in a match or a side room: nothing is saved there),
 // and it can be pressed any time the player is aiming. Pressed in the middle of a try, the balls go back where they were afterwards. It never costs a try.
-function watchBtn() { eyeBtn(); const b = $('watch'); b.hidden = !solve() || !!ROOM || !!day.match || !!day.coming; b.disabled = !(mode === 'aim' && !demo); }
+function watchBtn() { eyeBtn(); const b = $('watch'); b.hidden = !solve() || !!ROOM || !!day.match || !!day.coming || !!day.final; b.disabled = !(mode === 'aim' && !demo); }
 // ---------- Red Eye (Jay, 2026-12-03): a reward earned on tables 8 to 18 (P.earnsEye). Tap it and Chris's eyes flash red; the trouble shot
 // goes in and the cue ball is left straight behind the easiest next ball (E.redEye). Any table but 25, the legends, table 22 and the side rooms (DEFAULT).
 // racked-redeye: { got: { door: time }, used }. Review mode shows it with no count and spends nothing.
@@ -1037,13 +1170,13 @@ function earnEye() {
 }
 function eyeCard(next) {
   const n = P.eyesLeft(eyes());
-  SND.win(); card({ kicker: `Table ${day.door} · Reward`, head: 'You’ve earned a Red Eye!', made: true, reward: `Red Eye${n > 1 ? ` × ${n}` : ''}`, won: true,
-    text: 'When a shot is too much, tap the red eye at the top of the table. Chris takes that shot, and it goes in. Use it on any table but the last one.',
+  SND.win(); card({ kicker: `Table ${day.door} · Reward`, head: 'You’ve earned Red Eyes!', made: true, reward: `Red Eyes${n > 1 ? ` × ${n}` : ''}`, won: true,
+    text: 'When a shot is too much, tap the red eyes at the top of the table. Chris takes that shot, and it goes in. Use it on any table but the last one.',
     buttons: [{ label: 'Continue', onclick: next }] });
 }
 function eyeBtn() {
   const b = $('eyeBtn'), n = P.eyesLeft(eyes());
-  b.hidden = !(n > 0 || REVIEW) || !T || !!ROOM || !!MT || !!day.match || !!day.coming || !!rf || day.door === SHOTS.length;
+  b.hidden = !(n > 0 || REVIEW) || !T || !!ROOM || !!MT || !!day.match || !!day.coming || !!(rf && !day.retry) || day.door === SHOTS.length; // table 24 may use one, table 22 may not
   b.querySelector('b').textContent = REVIEW ? '∞' : n;
   b.disabled = !(mode === 'aim' && !demo && !T.over && !(T.shots === 0 && T.setup.brk) && !(shot.take && T.shots === 1 && !T.took));
 }
@@ -1114,7 +1247,7 @@ function legendEnd(won) {
   const eye = won && !REVIEW && P.earnsEye(day, saved) && earnEye();
   const MT0 = MT ? MT.score.slice() : [0, 0], left = P.legendState(saved, DAY).left; MT = null; bowlLine(); $('chip').textContent = 'Legend night';
   setTimeout(() => { (won ? SND.win : SND.lose)(); card(won
-    ? { kicker: `${b.name} · beaten`, head: `You beat ${b.name}.`, made: true, text: (lg.beat || '“You ought to look into a break cue, could really help that break of yours...”') + (eye ? ' Beaten in your first match: you’ve earned a Red Eye.' : ''), reward: was ? '' : 'A new place in town', won: true,
+    ? { kicker: `${b.name} · beaten`, head: `You beat ${b.name}.`, made: true, text: (lg.beat || '“You ought to look into a break cue, could really help that break of yours...”') + (eye ? ' Beaten in your first match: you’ve earned Red Eyes.' : ''), reward: was ? '' : 'A new place in town', won: true,
       buttons: [{ label: 'Main Menu', href: TOWN }].concat(REVIEW ? [{ label: `Play ${him} again`, ghost: true, onclick: legendIntro }] : []) } // beaten is beaten: no rematch (Jay, 2026-11-28), except in review
     : { kicker: `${b.name} · ${b.game === 'straight' ? `straight pool, ${MT0[0]} to ${MT0[1]}` : b.game === 'one' ? `one pocket, games ${MT0[0]} to ${MT0[1]}` : b.game + '-ball'}`, head: `${b.name} wins.`, text: was ? `${lg.he || 'She'} stays beaten.` : left ? `${left} ${left === 1 ? 'try' : 'tries'} left today.` : 'That’s today’s tries. Come back tomorrow.',
       buttons: (left ? [{ label: was ? `Play ${him} again` : 'Try again', onclick: legendIntro }] : []).concat({ label: 'Pool Hall Challenges', ghost: !!left, href: HALL }) }); }, 350);
@@ -1163,7 +1296,7 @@ function roomIntro() {
     kicker: 'Side room · Riverside Market', head: 'Nobody at the register',
     text: 'Chris stops for a snack. The lights are on and the shelves are full, but nobody is at the register. Then the door marked EMPLOYEES ONLY swings open by itself: a heated table, no pockets, three balls. A red note on the door.',
     rules: ['Caroms: the white touches both balls. 6 in 5 minutes.', 'Three cushion: three cushions before the second ball. 2 in 5 minutes.',
-      'The clock stops while the balls roll. Win three cushion: a premium glove.', 'Play either one as often as you like.'],
+      'The clock stops while the balls roll. Win three cushion: a new cue tip.', 'Play either one as often as you like.'],
     stack: true, buttons: [btn('carom'), btn('three'), { label: 'Main Menu', ghost: true, href: treeURL }] });
 }
 function startGame(id) {
@@ -1202,11 +1335,11 @@ function roomEnd(won) {
   saveGame(g.id, won ? { best: Math.max(s.best, g.pts), won: true } : { best: Math.max(s.best, g.pts) });
   let reward = '', text;
   if (won && g.forPrize) {
-    // Jay: the only prize here is "a premium glove", for the three cushion game. DEFAULT: caroms stays playable with no prize. The words on the card are Claude's.
-    if (g.three) { prize = Object.assign({}, prize, { glove: true }); store.set('racked-prizes', prize); showPrizes(); reward = 'Prize: a premium glove'; }
-    text = g.three ? 'On the rail lies something that was not there before: a premium glove, black, three fingers, stitched in red. It is yours now.'
-      : 'Six caroms. No prize for this game: the glove waits on three cushion.';
-  } else if (won) text = g.three ? 'For fun this time. The glove is already yours.' : 'For fun this time.';
+    // Jay: the only prize here is the cue tip (it was a glove until 12/06), for the three cushion game. DEFAULT: caroms stays playable with no prize. The words on the card are Claude's.
+    if (g.three) { prize = Object.assign({}, prize, { tip: true }); store.set('racked-prizes', prize); showPrizes(); reward = 'Prize: the PB cue tip · a kick line when you are blocked'; }
+    text = g.three ? 'On the rail lies something that was not there before: a small black tin, PB in gold on the lid. Inside, a new cue tip. It is yours now. When you find yourself blocked, a guide line shows the kick to the next ball.'
+      : 'Six caroms. No prize for this game: the cue tip waits on three cushion.';
+  } else if (won) text = g.three ? 'For fun this time. The cue tip is already yours.' : 'For fun this time.';
   else text = 'The clock hits zero. Try again any time.';
   game = null; mode = 'done'; roomLine();
   setTimeout(() => { (won ? SND.win : SND.lose)(); card({
@@ -1489,7 +1622,9 @@ function frame(now) {
     }
     if (!E.running(st)) finish();
   }
-  if (ROOM) roomTick(dt); else if (rf) refreshTick(wall); else if (shot.game && !demo) gameTick(wall);
+  if (mode === 'shake') shakeStep(now, dt);
+  if (fx) chaosTick(now);
+  if (ROOM) roomTick(dt); else if (rf) refreshTick(wall); else if ((shot.game || shot.final) && !demo) gameTick(wall);
   const lbl = mode === 'aim' && T && T.shots === 0 && T.setup.breakCue ? 'BREAK' : 'PULL'; if (pullLabel.textContent !== lbl) pullLabel.textContent = lbl;
   const pl = placing() || mode === 'pick'; if ($('setBall').hidden === pl) { $('setBall').hidden = !pl; fine.hidden = pl; }
   const mv = mode === 'aim' && placed && !!E.inHand(T) && !ROOM; if ($('moveBall').hidden === mv) $('moveBall').hidden = !mv;
@@ -1634,7 +1769,7 @@ $('test').hidden = LIVE;
 SHOTS.forEach(x => sel.add(new Option(`Table ${x.door}: ${(x.match || x.coming || x).name || x.title}`, x.id)));
 sel.onchange = () => load(sel.value);
 $('game').value = BREAK_GAME; $('game').onchange = () => { store.set('racked-shot-d24', {}); load('d24'); sel.value = 'd24'; };
-$('reset').onclick = () => { if (ROOM) { store.set(roomKey, {}); prize = Object.assign({}, prize, POST ? {} : BOWL ? { breakCue: false } : { glove: false }); store.set('racked-prizes', prize); game = null; return loadRoom(); } store.set(key(), {}); load(day.id); };
+$('reset').onclick = () => { if (ROOM) { store.set(roomKey, {}); prize = Object.assign({}, prize, POST ? {} : BOWL ? { breakCue: false } : { tip: false }); store.set('racked-prizes', prize); game = null; return loadRoom(); } store.set(key(), {}); load(day.id); };
 if (ROOM) { for (const id of ['layout', 'game']) { $(id).hidden = true; document.querySelector(`label[for=${id}]`).hidden = true; } $('reset').textContent = 'Reset the room and prizes'; }
 $('mute').onclick = () => { muted = !muted; $('mute').textContent = muted ? 'Sound off' : 'Sound on'; $('mute').setAttribute('aria-pressed', muted); };
 

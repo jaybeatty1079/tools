@@ -214,11 +214,13 @@
     const cue = st.balls[0], first = 'first' in setup ? setup.first : setup.target; // first: null lets any ball be hit first (splits)
     if (cue.down) return { made: false, why: 'scratch' };
     if (st.firstHit >= 0 && first != null && st.firstHit !== first) return { made: false, why: 'foul' };
-    if (setup.kick && st.touch.length && st.touch[0][1] < 1) return { made: false, why: 'nokick' }; // a kick: the cue ball has to find a cushion before the ball
+    if (setup.kick && st.touch.length && st.touch[0][1] < setup.kick) return { made: false, why: 'nokick' }; // a kick: the cue ball has to find setup.kick cushions (true = 1) before the ball
     if (setup.safe != null) { // a safety: a legal hit on ball `safe`, nothing of it left in the cue ball's sight
       const b = st.balls.find(x => x.n === setup.safe);
       if (st.firstHit < 0) return { made: false, why: 'nohit' };
       if (b.down) return { made: false, why: 'sank' };
+      // Table 24 (Jay, 2026-11-27, "You're correct on the safety"): a ball has to reach a cushion after the cue ball's first contact
+      if (setup.railAfter && !(st.cueRails > st.touch[0][1] || st.balls.some(x => x.n && x.rails))) return { made: false, why: 'norail' };
       return hidden(st, setup.safe) ? { made: true, why: 'made' } : { made: false, why: 'open' };
     }
     const calls = setup.target == null ? [] : [[setup.target, setup.pocket]].concat(setup.also || []);
@@ -346,6 +348,15 @@
       // setup.spare (the 10-ball ghost, Jay): "if you miss you don't lose, you get one more chance. You get another ball in hand to try to complete the run out."
       // DEFAULT (films session): a scratch or a foul is that one miss; a second ends the try. A money ball that drops on the foul comes back up.
       const spare = () => { if (!S.spare || T.misses) return false; if (down.includes(wb)) spot(st, wb); T.misses = 1; T.hand = true; return true; };
+      // Table 25, the final table (Jay, 2026-11-27): "You can miss on table 25... you just need to make all the balls by the time the clock runs out."
+      // Only the clock ends the try (the page keeps it: clocked, timeUp). "A 10 on the break spots, does not win"; combos count, so the 10 made legally after
+      // the break wins. DEFAULT (Claude): a foul gives ball in hand anywhere and play goes on; balls made on a foul stay down, the 10 comes back up.
+      if (S.final) {
+        if (down.includes(wb) && (foul || T.shots === 1)) { spot(st, wb); down.splice(down.indexOf(wb), 1); }
+        T.balls += down.length; if (foul) T.hand = true;
+        if (down.includes(wb) || !left(T).length) { T.balls += left(T).length; T.full = true; return end(true, 'made'); }
+        return T;
+      }
       if (foul && !ghostBreak) return spare() ? T : end(!!S.pass && T.balls >= S.pass, foul);
       // The ghost (Jay, 2026-11-26): "No 9 on the break for this challenge." It comes back up on the foot spot and counts for nothing;
       // after the break an early combination or a fluke still wins the rack.

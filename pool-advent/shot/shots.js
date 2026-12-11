@@ -68,7 +68,7 @@
       'Tap SAFETY to play safe: your turn ends whatever drops. It still has to be a legal hit (a ball, then a rail), or it costs a ball.',
       'A foul costs one ball: one of yours goes back on the spot, or you owe it. Three fouls in a row lose the game.'],
     beat: 'Mr. Morales nods, slowly, and starts taking his cue apart.' };
-  for (const d of [7, 14, 21, 24]) SHOTS[d - 1].noPractice = true;
+  for (const d of [7, 14, 21]) SHOTS[d - 1].noPractice = true;
   // The redesigned days (Jay, 2026-11-26): five different shots on one theme, three tries at each. So far: day 1.
   // Per shot: hints = [after one miss, after two]. win = the band of the power bar that makes it with the saved stroke's spin
   // (the third try draws it). trap = pulls where a center-ball hit pots the ball and scratches. danger = the pocket the cue ball
@@ -213,7 +213,7 @@
     // Jay: "You break 9 ball, then a shot clock of 5 mins start. You have 5 mins to make 5 bank shots, any ball counts." DEFAULT: the clock stops while balls roll.
     // Eased 2026-12-03: three banks pass, Jay's five is the extra mark.
     19: { title: 'Banks on the clock', call: 'Break. Then five minutes to make three bank shots. Any ball counts.', game: 'banks', brk: 9, inHand: 'kitchen', cue: [25, 88], balls: [], need: 3, top: 5, aimClock: 300,
-      hints: ['A bank: the ball comes off a cushion and into a pocket on another rail.', 'Don’t shoot balls straight in. There are only nine, and five banks earns a Red Eye.'] },
+      hints: ['A bank: the ball comes off a cushion and into a pocket on another rail.', 'Don’t shoot balls straight in. There are only nine, and five banks earns Red Eyes.'] },
     // Jay: "AFter you break, you pick 3 of your opponents balls to remove ... You then get ball in hand. If you miss, you don't lose, you get to take one more ball in hand."
     // Eased 2026-12-03: two misses allowed, a run-out with one miss or none (Jay's mark) is the extra mark.
     20: { title: '8-ball, three off', call: 'Break. Take three of the other balls off, then run out with ball in hand.', game: 'eight3', brk: 8, inHand: 'kitchen', cue: [25, 88], balls: [], take: 3, misses: 2,
@@ -236,11 +236,28 @@
   const REFRESH = WARM.concat(['8.3', '1.1', '8.2', '8.1', '8.4', '9.1', '12.1', '9.2', '12.3', '12.2', '8.5', '10.1'].map(k => SHOTS[k.split('.')[0] - 1].parts[k.split('.')[1] - 1]));
   SHOTS[21] = { id: 'd22', door: 22, title: 'The Refresh challenge', call: '', game: 'refresh', need: 10, clock: 300, shotClock: 5, guideFrom: 8,
     list: REFRESH.map((sh, i) => Object.assign({}, sh, { id: `d22.${i + 1}`, door: 22, part: i + 1, from: sh.part ? `${sh.door}.${sh.part}` : null })) };
-  const ALL = SHOTS.flatMap(s => s.parts || s.list || [s]); // every shot there is, one entry each (a one-shot table is its own shot; table 22's twenty are entries too)
-  // Table 25, Christmas Day (Jay, 2026-11-27): the final table, and winning it plays the ending. Its challenge is not given yet, and neither is table 24's
-  // (the Break and Run stays on 24 until Jay names one). So 25 is a placeholder with a bare table (the page racks it behind the Coming card): it is in SHOTS (the hall, the date unlock, "complete")
-  // but not in ALL above (the shots the engine tests prove). "The final table" is Jay's phrase; `night` is the label its card and tile show.
-  SHOTS.push({ id: 'd25', door: 25, title: 'The final table', call: '', cue: [25, 75], balls: [], coming: { name: 'The final table', call: '', night: 'Christmas Day' } });
+  // Table 24, Christmas Eve: Around the World (Jay, 2026-11-27): "You revisit various shots. A shot clock of 10 mins starts to countdown. You must make a spot
+  // shot (if you miss, once the balls come to a stop that shot resets automatically), once you make it you progress, you must make a bank shot (a long rail bank
+  // shot), you must make a difficult combo shot, you're hooked and you need to kick 2 or 3 rails to make a ball, you need to execute a safety shot, final shot is
+  // a cut shot a very challenging cut shot." Confirmed: the clock runs while balls roll; the safety needs a rail after contact. Built 2026-12-03 (Jay: "build them both").
+  // The bank, the combo and the safety are tables 10, 8 and 11's own shots; the spot shot is table 17's, the kick and the cut are new. DEFAULT (Claude): three tries a visit.
+  const AROUND = [
+    { title: 'The spot shot', call: 'The 1 is on the spot. Make it in the left side pocket.', cue: [33, 81], balls: [[1, 25, 75]], target: 1, pocket: 4, line: 'Aim a hair left of a full hit. Center ball, an easy pull.' },
+    Object.assign({}, SHOTS[9].parts[3], { title: 'The long bank' }),
+    Object.assign({}, SHOTS[7].parts[4], { title: 'The long combination' }),
+    { title: 'Hooked', call: 'The 7 hides the 1. Kick two rails and make the 1 in the top right corner.', cue: [12, 88], balls: [[1, 46, 5], [7, 15.5, 80]], target: 1, pocket: 1, kick: 2, line: 'Down off the bottom cushion, then the right one, and up to the 1. A firm pull.' },
+    Object.assign({}, SHOTS[10].parts[4], { title: 'The safety', call: SHOTS[10].parts[4].call + ' A ball has to reach a cushion after you hit the 1.', railAfter: true }),
+    { title: 'The thin cut', call: 'The 1 in the top left corner. A very thin cut.', cue: [38, 33], balls: [[1, 8, 30]], target: 1, pocket: 0, line: 'Hit just the left edge of the 1. A smooth stroke, not a hard one.' }
+  ];
+  SHOTS[23] = { id: 'd24', door: 24, title: 'Around the World', call: '', game: 'world', need: 6, clock: 600, retry: true,
+    list: AROUND.map((sh, i) => Object.assign({}, sh, { id: `d24.${i + 1}`, door: 24, part: i + 1, from: sh.part ? `${sh.door}.${sh.part}` : null })) };
+  const ALL = SHOTS.flatMap(s => s.parts || s.list || [s]); // every shot there is, one entry each (a one-shot table is its own shot; 22's twenty and 24's six are entries too)
+  // Table 25, Christmas Day: the final table (Jay, 2026-11-27): "You have 2 mins. You break and must run out a game of 10 ball. Combo's count. But you have to suffer
+  // through random table shaking, red eyes, the bugs... everything. As you get closer to winning, the chaos gets crazier... You get 3 tries. Again this table only
+  // opens up when you've completed the other tables." Jay, 2026-12-03: "let's go with 3mins and 30secs" (2 minutes measured near impossible). The rules are E.endShot's S.final branch; the chaos is the page's (shot.html, "the final table"). DEFAULT: 3 a day.
+  // Not in ALL: a run-out is proven by final-test.js, without the shakes (they move balls only between shots, on the page).
+  SHOTS.push({ id: 'd25', door: 25, title: 'The final table', call: 'Break, then run out the 10-ball rack in three and a half minutes. Combos count. A miss only costs time.',
+    brk: 10, final: true, inHand: 'kitchen', cue: [25, 88], balls: [], clock: 210, tries: 3, perDay: true });
   const solKey = s => s.part ? `${s.door}.${s.part}` : String(s.door); // the shot's name in solves.json
   const api = { SHOTS, BREAK_GAME, GAME_CALL, ALL, solKey };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else Object.assign(root, api);
