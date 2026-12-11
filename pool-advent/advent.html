@@ -170,7 +170,7 @@ dialog h2 { margin: 0 0 8px; } dialog ol { margin: 0 0 10px; padding-left: 1.3em
     <div id="howCard" hidden><p>New here? Watch how the game works.</p><button class="btn" id="howBtn" type="button">How to play</button></div>
     <section class="lb" id="lb" hidden aria-label="Leaderboard sign-in">
       <div id="lbOut">
-        <p><b>Get on the leaderboard.</b> Sign in once and every table you play counts.</p>
+        <p><b>Get on the leaderboard.</b> All it takes is your first name: no email, no password. Every table you play counts.</p>
         <form class="row" id="nameForm" hidden style="margin-bottom:8px"><label class="visually-hidden" for="jname">Your name</label><input id="jname" maxlength="24" placeholder="Your name" autocomplete="nickname" required><button class="ghost" type="submit">Join</button></form>
         <div class="row"><button class="fb" id="fbBtn" type="button" hidden><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4h-3V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>Continue with Facebook</button><button class="g" id="gBtn" type="button"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.7 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-5 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>Sign in with Google</button><div id="gsi" hidden></div></div>
         <form class="row" id="mailForm" hidden style="margin-top:8px"><label class="visually-hidden" for="mail">Email</label><input type="email" id="mail" placeholder="or your email" autocomplete="email" required><button class="ghost" type="submit">Email me a code</button></form>
@@ -201,6 +201,12 @@ dialog h2 { margin: 0 0 8px; } dialog ol { margin: 0 0 10px; padding-left: 1.3em
 
   <dialog id="appDlg" closedby="any" aria-labelledby="appDlgH"><h2 id="appDlgH">Play it like an app</h2><ol id="appSteps"></ol>
     <p>From now on, play from the icon. A new table opens every night at midnight.</p><button class="btn" id="appClose" type="button">Got it</button></dialog>
+
+  <!-- Jay, 2026-12-10: 10 phones had played a table but only 3 were on the board. Asked once, back at the hall after the first finished table, if not signed in. -->
+  <dialog id="nameDlg" closedby="any" aria-labelledby="nameDlgH"><h2 id="nameDlgH">Put your score on the board?</h2>
+    <p>You finished your first table. Add your first name and everyone playing sees you on the leaderboard.</p>
+    <form id="askForm"><label class="visually-hidden" for="askName">Your first name</label><input id="askName" maxlength="24" placeholder="Your first name" autocomplete="given-name" required style="width:100%;margin-bottom:12px;padding:10px 12px;font-size:16px;border-radius:10px">
+      <div class="row"><button class="btn" type="submit">Put me on the board</button><button class="btn ghost" id="askLater" type="button">Not now</button></div></form></dialog>
 
   <!-- 3. The hall of tables. -->
   <section id="s-hall" hidden>
@@ -373,6 +379,7 @@ const SCENES = [
   { id: 'pb', title: 'Dec 13 · P.B.', file: 'pb-scene', open: () => !!prizes().pb },
   { id: 'legend14', title: 'Dec 14 · Legend night', file: 'legend-night-14', open: () => night(14) },
   { id: 'legendFilm14', title: 'Dec 14 · Ralph', file: 'legend-14', open: () => !!seen.legendFilm14 },
+  { id: 'room-grocery', title: 'Frank · Riverside Market', file: 'room-grocery', open: () => { const g = rec(LEG.grocery).legend || {}; return !!g.wonDay && (g.wonDay !== DAY || !!seen['room-grocery']); } },   // 2026-12-10: built (films/room-grocery); Mr. Morales's day-after lives in pb-history-1
   { id: 'legend19', title: 'Dec 19 · That kid’s a monster', file: 'monster-19', open: () => OPEN >= 19 },
   { id: 'legend21', title: 'Dec 21 · Legend night', file: 'legend-night-21', open: () => night(21) },
   { id: 'legendFilm21', title: 'Dec 21 · Mr. Morales', file: 'legend-21', open: () => !!seen.legendFilm21 },
@@ -565,9 +572,26 @@ show();
     showUser(null); show();
   };
   $('outBtn').onclick = async () => { await Net.signOut(); showUser(null); };
+  // The name prompt (#nameDlg): name-only sign-in, once per phone, on the hall after a finished table, never over a film.
+  let signedIn = false;
+  function askName() {
+    if (!Net.anon || signedIn || seen.boardAsk || location.hash !== '#hall' || !$('film').hidden || $('nameDlg').open) return;
+    if (!SHOTS.some(s => s.door <= OPEN && !s.coming && P.complete(rec(s.door), s))) return;
+    $('nameDlg').showModal();
+  }
+  $('nameDlg').addEventListener('close', () => mark('boardAsk')); // any way out counts: the sign-in box on the main menu stays
+  $('askLater').onclick = () => $('nameDlg').close();
+  $('askForm').onsubmit = async e => {
+    e.preventDefault(); const v = $('askName').value.trim(); if (!v) return;
+    $('nameDlg').close();
+    toast(await Net.joinByName(v) ? 'You’re on the leaderboard.' : 'That didn’t go through. Try the sign-in on the main menu.');
+  };
+  if (!('closedBy' in HTMLDialogElement.prototype)) $('nameDlg').addEventListener('click', e => { if (e.target === $('nameDlg')) $('nameDlg').close(); });
+  addEventListener('hashchange', askName);
+  Net.onChange(u => { signedIn = !!u; });
   $('pname').onchange = () => { const v = $('pname').value.trim(); if (v) Net.saveName(v).then(sendProgress).then(() => toast('Name saved')); };
   Net.onChange(u => showUser(u));
-  showUser(await Net.user());
+  const u0 = await Net.user(); signedIn = !!u0; showUser(u0); askName();
 })();
 // "Play it like an app" (Jay wants players to put the game on their phone; the words are the short in-game version in social/add-to-home-screen.md).
 // The card shows once, before table 1 is played: on iPhone the home screen icon keeps its own saved progress, apart from Safari and Facebook. After that
