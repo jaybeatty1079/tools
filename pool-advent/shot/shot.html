@@ -292,7 +292,7 @@ let s = 5, dpr = 1, felt = null, stroke = null, follow = null, acc = 0, lastT = 
 let ac = null, muted = false, noise = null;
 function audio() {
   if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ac = null; } if (ac) loadSfx(); }
-  if (ac && ac.state === 'suspended') ac.resume();
+  if (ac && ac.state !== 'running') ac.resume().catch(() => {}); // 'suspended', or 'interrupted' on iOS after a lock or a call
   return ac;
 }
 // The clips are fetched and decoded once into the AudioContext, so they start at once and can overlap. A clip that fails to load
@@ -731,6 +731,7 @@ function hit() {
   if (!botStroke && T.took && T.shots === 1) r.x = T.took; // table 20: the server-style record of which three came off
   botStroke = null; bankOn = masseOn = false; // the BANK line and the raised cue are for one shot
   breakSnd = T.shots === 0 && !!T.setup.brk; // this stroke is a break: its first ball contact gets the break sound
+  if (MT) saveMatch(r); // before the balls move
   E.begin(T, r);
   const v = r.v;
   lastPower = power; play('cue', v * .6 + 40); stroke = null; mode = 'roll'; acc = 0; setPower(0, true);
@@ -1224,8 +1225,19 @@ function legendIntro() {
   const lg = shot.match, s = P.legendState(saved, DAY), him = lg.him || 'her';
   MT = null; bowlLine(); T = E.newTurn({ brk: typeof lg.game === 'string' ? 8 : lg.game, inHand: 'kitchen' }); st = T.st; // the legend's rack behind the card
   $('chip').textContent = 'Legend night'; $('title').textContent = lg.name; $('call').textContent = lg.call; $('line').textContent = shot.line;
+  const sv = s.beaten && !REVIEW ? null : store.get(MKEY()).MT ? store.get(MKEY()) : null; // a match the page lost (a refresh, a crash, the phone closing the tab)
   card({ kicker: `Table ${shot.door} · Legend night`, head: lg.name, text: `${lg.call} ${shot.line}`, rules: lg.rules, reward: s.beaten ? 'Beaten' : '', won: s.beaten, stack: true,
-    buttons: [{ label: s.beaten ? `Play ${him} again` : s.left ? `Play: try ${P.TRIES - s.left + 1} of ${P.TRIES} today` : 'Back tomorrow', disabled: !s.left, onclick: startLegend }, { label: 'Pool Hall Challenges', ghost: true, href: HALL }] });
+    buttons: (sv ? [{ label: `Resume your match: you ${score(sv.MT, 0)}, ${lg.name} ${score(sv.MT, 1)}`, onclick: () => resumeLegend(sv) }] : []).concat({ label: s.beaten ? `Play ${him} again` : s.left ? `Play: try ${P.TRIES - s.left + 1} of ${P.TRIES} today` : 'Back tomorrow', disabled: !s.left, onclick: startLegend }, { label: 'Pool Hall Challenges', ghost: true, href: HALL }) });
+}
+// Betty Jean, 2026-12-14: her page refreshed in the middle of Ralph and the match was gone. The match is saved on the phone at the start of every
+// visit and again as each stroke is played (so a refresh mid-roll finishes that same shot, no do-overs), and the intro card offers it back.
+const MKEY = () => `racked-match-${shot.door}`, score = (M, i) => M.game === 'one' ? `${M.score[i]} games` : M.score[i];
+function saveMatch(r) { if (MT && bot && bot.legend) store.set(MKEY(), { MT, r: r || null, msg: r ? '' : bowlMsg }); }
+function resumeLegend(sv) {
+  audio(); bot = Object.assign({ legend: true }, Match.LEGENDS[shot.match.bot]); MT = sv.MT;
+  $('result').hidden = true; $('line').textContent = ''; callPick = null; safeOn = false; bowlMsg = sv.msg || 'Back where you left off.';
+  if (!sv.r) return nextVisit();
+  T = MT.T; st = T.st; guide.key = ''; falls = []; placed = true; angle = Math.atan2(sv.r.dy, sv.r.dx); botStroke = sv.r; bowlLine(); hit(); // the shot that was rolling plays out
 }
 function startLegend() {
   audio(); P.legendStart(saved, DAY); store.set(key(), saved); // the try is spent when the match starts: walking out counts
@@ -1243,7 +1255,7 @@ function startLegend() {
 }
 function legendEnd(won) {
   const b = bot, was = P.legendState(saved, DAY).beaten, lg = shot.match, him = lg.him || 'her';
-  P.legendEnd(saved, DAY, won); store.set(key(), saved);
+  P.legendEnd(saved, DAY, won); store.set(key(), saved); store.set(MKEY(), {});
   const eye = won && !REVIEW && P.earnsEye(day, saved) && earnEye();
   const MT0 = MT ? MT.score.slice() : [0, 0], left = P.legendState(saved, DAY).left; MT = null; bowlLine(); $('chip').textContent = 'Legend night';
   setTimeout(() => { (won ? SND.win : SND.lose)(); card(won
@@ -1493,7 +1505,7 @@ function bowlLine() {
 }
 function nextVisit() {
   T = MT.T; st = T.st; guide.key = ''; stroke = follow = null; falls = []; power = 0; setPower(0); placed = !!MT.turn || !E.inHand(T);
-  aimAtNext(); bowlLine();
+  aimAtNext(); bowlLine(); saveMatch();
   if (!MT.turn) { mode = 'aim'; return; }
   mode = 'cpu'; // the bowler lines up, pulls back, shoots
   setTimeout(() => {
