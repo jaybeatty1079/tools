@@ -1120,7 +1120,7 @@ function finalIntro() { // Christmas Day: a card before the rack
 }
 function endingFilm(next) { // the final table won: the ending the score earned (P.ending) plays from media/ending-<kind>.mp4; with no film there yet, straight on
   const kind = P.ending(SHOTS, Object.fromEntries(SHOTS.map(x => [x.door, store.get('racked-shot-' + x.id)]))) || 'regular';
-  filmSlot(`../media/ending-${kind}.mp4`, next);
+  filmSlot(`../media/ending-${kind}.mp4`, () => { store.set('racked-seen', Object.assign(store.get('racked-seen'), { ending: true })); next(); }, next); // seen: Watch the story lists it as watched
 }
 const growl = h => { tone({ freq: 52, decay: 1.2 + h, vol: .3 + .3 * h, nz: .5, filter: 'lowpass', f: 240, type: 'sawtooth' }); tone({ freq: 74, decay: 1, vol: .15 + .15 * h, type: 'square', at: .12 }); };
 const thunder = h => { tone({ nz: .9, decay: .3, vol: .25, filter: 'highpass', f: 1400 }); tone({ freq: 38, decay: 2.4, vol: .4 + .3 * h, nz: 1.2, filter: 'lowpass', f: 170, type: 'sine', at: rnd(.1, .5) }); };

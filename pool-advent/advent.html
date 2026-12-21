@@ -396,7 +396,9 @@ const SCENES = [
   { id: 'legend19', title: 'Dec 19 · That kid’s a monster', file: 'monster-19', open: () => OPEN >= 19 },
   { id: 'legend21', title: 'Dec 21 · Legend night', file: 'legend-night-21', open: () => night(21) },
   { id: 'legendFilm21', title: 'Dec 21 · Mr. Morales', file: 'legend-21', open: () => !!seen.legendFilm21 },
-  ...[22, 23, 24].map((d, i) => ({ id: 'legend' + d, title: `Dec ${d} · Part ${i + 1}`, file: 'pb-history-' + (i + 1), open: () => OPEN >= d && storyDue(d) }))
+  ...[22, 23, 24].map((d, i) => ({ id: 'legend' + d, title: `Dec ${d} · Part ${i + 1}`, file: 'pb-history-' + (i + 1), open: () => OPEN >= d && storyDue(d) })),
+  // the ending the player earned, once table 25 is won: it plays once at the table, and a phone call or a locked screen there would otherwise lose it for good
+  { id: 'ending', title: 'Dec 25 · Your ending', get file() { return 'ending-' + P.ending(SHOTS, recsNow()); }, open: () => !!P.ending(SHOTS, recsNow()) }
 ];
 const watched = c => !!(seen['w-' + c.id] || seen[c.id] && c.id !== 'room-post'); // room-post: a player who saw Frank's card has not seen his film
 function storyDraw() { const n = SCENES.filter(c => c.open() && !watched(c)).length; $('storyNew').textContent = n ? `${n} new` : ''; $('storyNew').hidden = !n; }
