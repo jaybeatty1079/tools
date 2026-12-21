@@ -198,6 +198,7 @@ dialog h2 { margin: 0 0 8px; } dialog ol { margin: 0 0 10px; padding-left: 1.3em
   <!-- Watch the story (2026-12-08, Jay: a way to see the latest scenes, and the ones a player missed). Every scene unlocked so far, newest first. -->
   <dialog id="storyDlg" closedby="any" aria-labelledby="storyDlgH"><h2 id="storyDlgH">The story so far</h2><div class="story" id="storyList"></div>
     <button class="btn ghost" id="storyClose" type="button">Close</button></dialog>
+  <dialog id="partDlg" aria-labelledby="partH"><h2 id="partH"></h2><p>The story picks up where it left off. Catch up first?</p><div class="story" id="partList"></div></dialog>
 
   <dialog id="appDlg" closedby="any" aria-labelledby="appDlgH"><h2 id="appDlgH">Play it like an app</h2><ol id="appSteps"></ol>
     <p>From now on, play from the icon. A new table opens every night at midnight.</p><button class="btn" id="appClose" type="button">Got it</button></dialog>
@@ -358,12 +359,24 @@ const NIGHTS = [7, 10, 14, 19, 21, 22, 23, 24], nightDue = () => NIGHTS.find(d =
 let straight = false;
 const tonight = () => { for (let d = 1; d <= Math.min(OPEN, 24); d++) { const s = SHOTS[d - 1]; if (!s.coming && !(s.legend && P.legendLock(SHOTS, recsNow(), d)) && P.checks(rec(d), s).some(x => !x)) return d; } return 0; };
 const arrive = () => { const d = straight && tonight(); straight = false; if (d) location.href = `shot/shot.html?door=${d}${pv}`; else go('hall'); };
-function legendNight() {
+// Jay 2026-12-20: before Part 2 and Part 3 of the Dec 22-24 story, the player may watch the earlier parts again ("this is key and sets up the end of the game").
+// Not asked straight after the part before it has just played (a late player gets the parts back to back). Esc or a tap outside: no rewatch.
+let lastNight = 0;
+function partAsk(n) {
+  const d = $('partDlg'), i = n - 21, go = pre => { d.onclose = null; d.close(); legendNight(pre); };
+  const opts = [[`Watch Part ${i}`, []], ...(n === 24 ? [['Rewatch Part 2 first', [23]], ['Rewatch Parts 1 and 2 first', [22, 23]]] : [['Rewatch Part 1 first', [22]]])];
+  $('partH').textContent = `Part ${i} of 3`;
+  $('partList').replaceChildren(...opts.map(([t, pre]) => { const b = Object.assign(document.createElement('button'), { type: 'button' }); b.append(Object.assign(document.createElement('b'), { textContent: t })); b.onclick = () => go(pre); return b; }));
+  d.onclose = () => legendNight([]); d.showModal();
+}
+function legendNight(pre) { // pre: earlier parts picked to watch again first, e.g. [22, 23]
   const box = $('film'), v = $('scene'), n = nightDue();
   const close = () => { box.hidden = true; v.onerror = null; v.removeAttribute('src'); v.load(); arrive(); };
   if (!n) return close();
-  box.hidden = false; $('still').hidden = true; v.hidden = false; v.controls = false; v.src = STORY[n] ? `media/${STORY[n]}.mp4` : `media/legend-night-${n}.mp4`;
-  playFilm(v, { skip: $('sSkip'), canSkip: false, done: () => { mark('legend' + n); legendNight(); }, missing: close }); // Jay 2026-11-29: the first time, they have to watch it (no Skip); it is only marked seen when it ends
+  if (!pre && n > 22 && STORY[n] && lastNight !== n - 1) return partAsk(n);
+  const again = pre && pre.shift(), f = again || n; // a rewatched part can be skipped; the new part cannot
+  box.hidden = false; $('still').hidden = true; v.hidden = false; v.controls = false; v.src = STORY[f] ? `media/${STORY[f]}.mp4` : `media/legend-night-${f}.mp4`;
+  playFilm(v, { skip: $('sSkip'), canSkip: !!again, done: () => { if (again) return legendNight(pre); mark('legend' + n); lastNight = n; legendNight(); }, missing: again ? () => legendNight(pre) : close }); // Jay 2026-11-29: the first time, they have to watch it (no Skip); it is only marked seen when it ends
 }
 // ---------- Watch the story: every scene unlocked so far, in story order, shown newest first. New = unlocked and never watched on this device. ----------
 // seen: the key the scene sets when it plays in the story (watching it here sets it too, so it does not play again by itself). w-<id>: watched here.
