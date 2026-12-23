@@ -254,10 +254,10 @@
   const ALL = SHOTS.flatMap(s => s.parts || s.list || [s]); // every shot there is, one entry each (a one-shot table is its own shot; 22's twenty and 24's six are entries too)
   // Table 25, Christmas Day: the final table (Jay, 2026-11-27): "You have 2 mins. You break and must run out a game of 10 ball. Combo's count. But you have to suffer
   // through random table shaking, red eyes, the bugs... everything. As you get closer to winning, the chaos gets crazier... You get 3 tries. Again this table only
-  // opens up when you've completed the other tables." Jay, 2026-12-03: "let's go with 3mins and 30secs" (2 minutes measured near impossible). The rules are E.endShot's S.final branch; the chaos is the page's (shot.html, "the final table"). DEFAULT: 3 a day.
+  // opens up when you've completed the other tables." Jay, 2026-12-03: "let's go with 3mins and 30secs" (2 minutes measured near impossible). Jay, 2026-12-22: 5:00 (the Dec 17 check measured 3:30 as a wall in front of every ending). The rules are E.endShot's S.final branch; the chaos is the page's (shot.html, "the final table"). DEFAULT: 3 a day.
   // Not in ALL: a run-out is proven by final-test.js, without the shakes (they move balls only between shots, on the page).
-  SHOTS.push({ id: 'd25', door: 25, title: 'The final table', call: 'Break, then run out the 10-ball rack in three and a half minutes. Combos count. A miss only costs time.',
-    brk: 10, final: true, inHand: 'kitchen', cue: [25, 88], balls: [], clock: 210, tries: 3, perDay: true });
+  SHOTS.push({ id: 'd25', door: 25, title: 'The final table', call: 'Break, then run out the 10-ball rack in five minutes. Combos count. A miss only costs time.',
+    brk: 10, final: true, inHand: 'kitchen', cue: [25, 88], balls: [], clock: 300, tries: 3, perDay: true });
   const solKey = s => s.part ? `${s.door}.${s.part}` : String(s.door); // the shot's name in solves.json
   const api = { SHOTS, BREAK_GAME, GAME_CALL, ALL, solKey };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else Object.assign(root, api);
