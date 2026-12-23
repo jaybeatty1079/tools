@@ -207,8 +207,8 @@
     17: { title: 'Spot shot', call: 'The 1 is on the head spot. Make it three times in a row, without a scratch.', game: 'spot', cue: [33, 81], balls: [[1, 25, 75]], need: 3, top: 5, // the preset leaves about a degree of aim (challenge-test.js), the same room as the five-shot days
       hints: ['The side pocket. Aim a hair left of a full hit; from the other side, a hair right.', 'Center ball and an easy pull. Use the AIM bar.'] },
     // Jay: "make the in any pocket, but the cue ball cannot touch another ball. Make them in order, and you get another reward." DEFAULT: ball in hand in the kitchen to start.
-    // Eased 2026-12-03: six of the eight passes, all eight (Jay's pass) is the extra mark; in order is no longer asked.
-    18: { title: 'Line drill', call: 'Make six of the eight, any pocket. The cue ball may touch only the ball you are shooting.', game: 'line', inHand: 'kitchen', cue: [25, 88], balls: LINE, need: 6,
+    // Eased 2026-12-03: six of the eight passes, all eight (Jay's pass) is the extra mark; in order is no longer asked. Jay, 2026-12-22: "let's have 5 of 8 pass".
+    18: { title: 'Line drill', call: 'Make five of the eight, any pocket. The cue ball may touch only the ball you are shooting.', game: 'line', inHand: 'kitchen', cue: [25, 88], balls: LINE, need: 5,
       hints: ['Soft shots. The cue ball has to stop before it reaches the line again.', 'Shoot from the side of the line, into the side pockets, and stay on that side.'] },
     // Jay: "You break 9 ball, then a shot clock of 5 mins start. You have 5 mins to make 5 bank shots, any ball counts." DEFAULT: the clock stops while balls roll.
     // Eased 2026-12-03: three banks pass, Jay's five is the extra mark.
@@ -222,8 +222,9 @@
   for (const d in CHALLENGES) SHOTS[d - 1] = Object.assign({ id: 'd' + d, door: +d }, CHALLENGES[d]);
   // Table 23, the 10-ball ghost (Jay, 2026-11-27): "You break, take ball in hand, and try to run out. Again, if you miss you don't lose, you get one more chance."
   // and "Five in one day": five chances a calendar day (tries: 5, perDay). DEFAULT (films session): lowest ball first, the 10 on the break is spotted as the 9 is on table 13.
+  // Jay, 2026-12-22: "let's add 2 spare misses instead of one" (spare: how many misses give ball in hand again).
   SHOTS[22] = { id: 'd23', door: 23, title: 'The 10-ball ghost', call: 'Break, then take ball in hand and run out, lowest ball first. The 10 wins it.',
-    line: 'One miss is allowed: you get ball in hand once more.', brk: 10, ghost: true, spare: true, tries: 5, perDay: true, inHand: 'kitchen', cue: [25, 88], balls: [], bonus: 6 };
+    line: 'Two misses are allowed: each one gives you ball in hand again.', brk: 10, ghost: true, spare: 2, tries: 5, perDay: true, inHand: 'kitchen', cue: [25, 88], balls: [], bonus: 6 };
   // Table 22, the Refresh challenge (Jay, 2026-11-27): twenty preset shots, one chance at each, ten made passes, five seconds a shot, five minutes in all.
   // "Let's make sure there are plenty of easy shots to start with before things heat up!" The first eight are new warm-ups a casual player makes about nine
   // times in ten (any pull from 15% to 80% of the bar, eight degrees of aim or more). The other twelve are proven shots from days 1, 8, 9, 10 and 12, easiest
@@ -240,13 +241,14 @@
   // shot (if you miss, once the balls come to a stop that shot resets automatically), once you make it you progress, you must make a bank shot (a long rail bank
   // shot), you must make a difficult combo shot, you're hooked and you need to kick 2 or 3 rails to make a ball, you need to execute a safety shot, final shot is
   // a cut shot a very challenging cut shot." Confirmed: the clock runs while balls roll; the safety needs a rail after contact. Built 2026-12-03 (Jay: "build them both").
+  // Jay, 2026-12-22: the rail rule stays ("a safety to be performed legally a ball must touch a rail") and is highlighted: `rule` is the gold line under the instruction.
   // The bank, the combo and the safety are tables 10, 8 and 11's own shots; the spot shot is table 17's, the kick and the cut are new. DEFAULT (Claude): three tries a visit.
   const AROUND = [
     { title: 'The spot shot', call: 'The 1 is on the spot. Make it in the left side pocket.', cue: [33, 81], balls: [[1, 25, 75]], target: 1, pocket: 4, line: 'Aim a hair left of a full hit. Center ball, an easy pull.' },
     Object.assign({}, SHOTS[9].parts[3], { title: 'The long bank' }),
     Object.assign({}, SHOTS[7].parts[4], { title: 'The long combination' }),
     { title: 'Hooked', call: 'The 7 hides the 1. Kick two rails and make the 1 in the top right corner.', cue: [12, 88], balls: [[1, 46, 5], [7, 15.5, 80]], target: 1, pocket: 1, kick: 2, line: 'Down off the bottom cushion, then the right one, and up to the 1. A firm pull.' },
-    Object.assign({}, SHOTS[10].parts[4], { title: 'The safety', call: SHOTS[10].parts[4].call + ' A ball has to reach a cushion after you hit the 1.', railAfter: true }),
+    Object.assign({}, SHOTS[10].parts[4], { title: 'The safety', rule: 'A ball must touch a rail after you hit the 1.', railAfter: true }),
     { title: 'The thin cut', call: 'The 1 in the top left corner. A very thin cut.', cue: [38, 33], balls: [[1, 8, 30]], target: 1, pocket: 0, line: 'Hit just the left edge of the 1. A smooth stroke, not a hard one.' }
   ];
   SHOTS[23] = { id: 'd24', door: 24, title: 'Around the World', call: '', game: 'world', need: 6, clock: 600, retry: true,

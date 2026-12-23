@@ -346,8 +346,9 @@
       // setup.pass (the ghost: 4): that many balls down makes the try, even if a miss or a foul ends it afterwards. T.full marks the whole rack.
       const wb = winBall(T);
       // setup.spare (the 10-ball ghost, Jay): "if you miss you don't lose, you get one more chance. You get another ball in hand to try to complete the run out."
-      // DEFAULT (films session): a scratch or a foul is that one miss; a second ends the try. A money ball that drops on the foul comes back up.
-      const spare = () => { if (!S.spare || T.misses) return false; if (down.includes(wb)) spot(st, wb); T.misses = 1; T.hand = true; return true; };
+      // DEFAULT (films session): a scratch or a foul is a miss too. A money ball that drops on the foul comes back up.
+      // setup.spare is how many misses are forgiven (true: one; Jay, 2026-12-22: two on table 23); the next one ends the try.
+      const spare = () => { if (T.misses >= +(S.spare || 0)) return false; if (down.includes(wb)) spot(st, wb); T.misses++; T.hand = true; return true; };
       // Table 25, the final table (Jay, 2026-11-27): "You can miss on table 25... you just need to make all the balls by the time the clock runs out."
       // Only the clock ends the try (the page keeps it: clocked, timeUp). "A 10 on the break spots, does not win"; combos count, so the 10 made legally after
       // the break wins. DEFAULT (Claude): a foul gives ball in hand anywhere and play goes on; balls made on a foul stay down, the 10 comes back up.

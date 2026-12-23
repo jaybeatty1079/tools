@@ -157,6 +157,7 @@ dialog p { margin: 0 0 12px; color: var(--muted); font-size: .85rem; }
 .eyebrow { font-size: .82rem; letter-spacing: 0; text-transform: none; font-weight: 700; }
 .call { color: var(--ink); font-size: 1rem; line-height: 1.3; }
 .hintline { color: var(--gold); font-weight: 700; }
+#line.rule { color: var(--gold); } /* a rule, not a hint: gold on the page too */
 .run { font-size: .9rem; }
 /* BANK, MASSE and Move the cue ball can all show at once (a ghost table after the break): the line of text then takes a row of its own instead of being squeezed to one word a line. */
 .runrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
@@ -712,7 +713,7 @@ function runLine() { // the run's score line under the call
   el.hidden = false;
   if (T.over) { el.textContent = `${T.balls} down · ${T.made ? (T.setup.pass && !T.full ? 'The ghost is beaten' : 'Cleared') : 'Run over'}`; return; }
   const nine = shot.ghost && T.shots === 1 && st.potted.includes(shot.brk) ? `The ${shot.brk} doesn’t count on the break. It’s back on the spot. ` : ''; // Jay: "No 9 on the break for this challenge"; the 10 the same way on table 23 (DEFAULT)
-  const spare = shot.spare && T.shots ? (T.misses ? ' · no miss left' : ' · one miss allowed') : '';
+  const spare = shot.spare && T.shots ? [' · no miss left', ' · one miss left', ' · two misses allowed'][shot.spare - T.misses] || '' : '';
   el.textContent = (T.shots ? `${T.balls} down · ` : '') + nine + (!E.inHand(T) ? '' : placed ? (E.inHand(T) === 'kitchen' ? 'Now aim and break. ' : '') : E.inHand(T) === 'kitchen' ? 'Drag the cue ball behind the line, then tap Set.' : 'Drag the cue ball where you want it, then tap Set. ') + (shot.brk && !T.shots ? '' : next) + spare;
 }
 function shoot() {
@@ -876,7 +877,7 @@ function gameLine() {
   if (g === 'hang') return hand + (T.shots ? `${T.balls} of 6 down · ${T.over ? `${T.shots} shot${T.shots === 1 ? '' : 's'}` : `shot ${T.shots + 1} of ${shot.maxShots}`}` : 'Three shots or fewer earns Red Eyes.');
   if (g === 'clock') return hand + (T.shots ? `${T.balls} of 6 down` : 'Forty-five seconds earns Red Eyes. The clock starts on the break.');
   if (g === 'spot') return T.balls ? `${T.balls} in a row${T.balls >= shot.need && !T.over ? ' · three is done, five earns Red Eyes' : ''}` : 'Five in a row earns Red Eyes.';
-  if (g === 'line') return hand + (T.shots ? `${T.balls} of 8 down${T.balls >= shot.need && !T.over ? ' · six is done, all eight earns Red Eyes' : ''}` : 'All eight earns Red Eyes.');
+  if (g === 'line') return hand + (T.shots ? `${T.balls} of 8 down${T.balls >= shot.need && !T.over ? ' · five is done, all eight earns Red Eyes' : ''}` : 'All eight earns Red Eyes.');
   if (g === 'banks') return hand + (T.shots ? `Banks: ${T.balls}${T.balls >= shot.need ? ` · three is done, ${shot.top} earns Red Eyes` : ` of ${shot.need}`} · ${E.left(T).length} ball${E.left(T).length === 1 ? '' : 's'} left` : 'Five banks earns Red Eyes. The clock starts after the break.');
   const on = E.onBalls(T); // 8-ball, three off
   const left = shot.misses - T.misses; // eased 2026-12-03: two misses allowed
@@ -1140,7 +1141,7 @@ function showHints() {
   const lv = hintLevel(), s0 = !shot.game && solve() && solve()[0], el = $('line');
   const recipe = s0 ? `${tipWords(s0[2], s0[3])}, ${SPEED(s0[1])}.` : '';
   const words = !lv || rf ? '' : (shot.hints && shot.hints[lv - 1]) || (lv === 1 ? (shot.line || recipe) : (recipe || shot.line)); // a shot's own words where it has them, else the recipe read off its saved stroke
-  el.textContent = words ? `Hint: ${words}${lv === 1 && !/AIM bar/.test(words) ? ' Line it up with the AIM bar.' : ''}` : ''; el.hidden = !words; // the first hint steers to the AIM bar (Jay)
+  el.textContent = shot.rule || (words ? `Hint: ${words}${lv === 1 && !/AIM bar/.test(words) ? ' Line it up with the AIM bar.' : ''}` : ''); el.hidden = !el.textContent; el.classList.toggle('rule', !!shot.rule); // shot.rule: a rule the player must not miss (table 24's safety) holds the gold line // the first hint steers to the AIM bar (Jay)
   for (const x of [pad, $('mini')]) { x.classList.toggle('want', !!(lv && s0)); if (lv && s0) { x.style.setProperty('--hx', s0[2]); x.style.setProperty('--hy', s0[3]); } }
   const band = lv === 2 && s0 ? (shot.win || [s0[1] - .07, s0[1] + .07]).map(p => Math.max(0, Math.min(1, p)) * barCap()) : null;
   pw.classList.toggle('band', !!band); if (band) { pw.style.setProperty('--w0', band[0]); pw.style.setProperty('--w1', band[1]); }
