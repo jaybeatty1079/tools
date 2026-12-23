@@ -1116,7 +1116,7 @@ function shakeStep(now, dt) {
 }
 function finalIntro() { // Christmas Day: a card before the rack
   card({ kicker: `Table ${day.door} · Christmas Day`, head: day.title, stack: true,
-    text: 'Break, then run out the 10-ball rack. Three and a half minutes on the clock from the break. Combos count, and a miss only costs time. The table won’t stay still.',
+    text: 'Break, then run out the 10-ball rack. Five minutes on the clock from the break. Combos count, and a miss only costs time. The table won’t stay still.',
     buttons: [{ label: 'Rack them', onclick: () => { audio(); $('result').hidden = true; mode = 'aim'; } }, { label: 'Pool Hall Challenges', ghost: true, href: HALL }] });
 }
 function endingFilm(next) { // the final table won: the ending the score earned (P.ending) plays from media/ending-<kind>.mp4; with no film there yet, straight on
