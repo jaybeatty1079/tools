@@ -49,7 +49,7 @@ for i, c in cards.items():
 up = {}
 for c in cards.values():
     for n in c['score']['next']:
-        check(n['verified'].startswith('2026-11-1'), 'upcoming item without a verified day: ' + n['what'][:40]); check(len(n['links']) >= 1, 'upcoming item without a source: ' + n['what'][:40]); up[n['what']] = 1
+        check(n['verified'].startswith('2026-1'), 'upcoming item without a verified day: ' + n['what'][:40]); check(len(n['links']) >= 1, 'upcoming item without a source: ' + n['what'][:40]); up[n['what']] = 1
 check(len(up) == 8, 'expected the eight curated upcoming items on cards, found %d' % len(up))
 check(set(c for c in cards if cards[c]['score']['next']) >= {'bpc-157', 'ghk-cu', 'semaglutide', 'retatrutide', 'm-liraglutide', 'm-ll-37'}, 'upcoming items should reach the compounds they name')
 check(len(D['score']['watch']) == 3 and all(w['url'].startswith('https://clinicaltrials.gov/') for w in D['score']['watch']), 'the watch list is three registered trials, each linked')
@@ -59,9 +59,9 @@ blob = json.dumps(D['score'], ensure_ascii=False) + json.dumps([c['score'] for c
 check('—' not in blob and '–' not in blob, 'a dash in the scorecard words')
 
 counts = {v: sum(1 for c in cards.values() if c['score']['verdict'] == v) for v in ('pass', 'out', 'fail')}
-check(counts == {'pass': 19, 'out': 12, 'fail': 34}, 'rulings over the 65 cards changed: %s' % counts)
+check(counts == {'pass': 20, 'out': 12, 'fail': 33}, 'rulings over the 65 cards changed: %s' % counts)   # 19/12/34 until 2026-12-17, when FDA approved cagrilintide inside Glemway
 fw = sum(1 for c in cards.values() if c['score']['verdict'] == 'fail' and c['score']['tests'][1]['state'] == 'pass')   # quoted in the 2026-11-16 LinkedIn post: of the 34 FAILs, the ones with human trials
-check(fw == 27, 'FAILs that have human trials: %d (the LinkedIn post of 2026-11-16 says 27)' % fw)
+check(fw == 26, 'FAILs that have human trials: %d (27 in the LinkedIn post of 2026-11-16; 26 since cagrilintide left the FAILs on 2026-12-17)' % fw)
 if fails:
     print('\n'.join('FAIL ' + f for f in fails)); sys.exit(1)
 print('score: all checks passed; rulings %s over %d cards, %d upcoming items, %d on the watch' % (counts, len(cards), len(up), len(D['score']['watch'])))

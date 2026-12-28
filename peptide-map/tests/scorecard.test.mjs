@@ -27,7 +27,7 @@ try {
     assert.ok(m.stampRatio >= 4.5 && m.chipRatios.every(x => x >= 4.5), tag + ': contrast ' + [m.stampRatio, ...m.chipRatios].map(x => x.toFixed(1)));
     assert.ok(m.scrollW <= m.innerW + 1, tag + ': page scrolls sideways'); assert.equal(m.overflowing, 0, tag + ': something in the scorecard is wider than the screen'); assert.equal(m.badLinks, 0, tag + ': every link is https, opens in a new tab with noopener');
     assert.ok(m.record && m.how > 200, tag + ': the record and the rule are there');
-    if (id === 'bpc-157') assert.ok(m.next.includes('2026-11-13') && m.next.length === 3, tag + ': the upcoming items ' + m.next); else if (id === 'ipamorelin') assert.ok(m.nfrow, tag + ': nothing ahead says Not found');
+    if (id === 'bpc-157') assert.ok(m.next.includes('2026-12-23') && m.next.length === 3, tag + ': the upcoming items ' + m.next); else if (id === 'm-selank') assert.ok(m.nfrow, tag + ': nothing ahead says Not found');
     assert.deepEqual(errors.filter(e => !/404/.test(e)), []); await ctx.close(); console.log('ok  ', tag, word);
   }
   // the watch list sits under the menus on the counter

@@ -27,7 +27,7 @@ vip|Vasoactive intestinal peptide|a gut and immune peptide on the 503A Category 
 oxytocin|Oxytocin|a hormone approved as Pitocin for labor|Compounded for social and sexual claims; 503B Category 1 as a component of an approved drug.|Pitocin
 gonadorelin|Gonadorelin|a GnRH peptide, 503B Category 1 as a component of a formerly approved drug|Compounded alongside testosterone to maintain fertility.|
 hcg|Human chorionic gonadotropin|a hormone approved for fertility uses, a biologic since 2020|Compounded for weight loss claims, which FDA has warned against.|chorionic gonadotropin
-cagrilintide|Cagrilintide|an investigational amylin analogue in large trials|Sold on the grey market for weight loss; FDA says it cannot be used in compounding.|
+cagrilintide|Cagrilintide|an amylin analogue, approved in December 2026 only as part of Glemway|Sold on the grey market for weight loss. FDA approved it on 2026-12-17 only in combination with semaglutide (Glemway); earlier FDA letters said it cannot be used in compounding.|
 survodutide|Survodutide|an investigational glucagon/GLP-1 dual agonist|Sold on the grey market for weight loss; no approved product.|
 mazdutide|Mazdutide|an investigational GLP-1/glucagon dual agonist|Sold on the grey market for weight loss; no approved product.|
 liraglutide|Liraglutide|the GLP-1 in Victoza and Saxenda, with generics since 2024|FDA proposed in May 2026 not to add it to the 503B list.|Victoza;Saxenda

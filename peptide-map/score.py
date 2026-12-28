@@ -3,7 +3,7 @@
 Each card gets one verdict, PASS, FAIL or JURY STILL OUT, from two tests, and every row of the scorecard carries the links
 behind it or says "Not found". The rule is deliberately small and is printed on the page:
 
-  test 1, a lawful path today:  PASS only for an approved product; OPEN for every tolerance (a draft policy, Category 1, a 503B
+  test 1, a lawful path today:  PASS only for an approved product; OPEN for every tolerance (the HHS policy, Category 1, a 503B
                                 component, non-injectable only); FAIL where nothing permits it.
   test 2, human evidence:       PASS at grade A or B (the tool's own reading for the named compounds), OPEN at C, FAIL at D.
   ruling:                       both PASS -> PASS; either FAIL -> FAIL; anything between, which includes every tolerance -> JURY STILL OUT.
@@ -16,14 +16,14 @@ WORDS = {'pass': 'PASS', 'fail': 'FAIL', 'out': 'JURY STILL OUT'}
 PATH_STATE = {'brand': 'pass', 'tolerated': 'open', 'listed': 'open', 'component': 'open', 'mixed': 'open', 'closed': 'fail', 'none': 'fail'}
 PATH_SAY = {
     'brand': 'Yes, as the approved product, on a prescription. Compounded copies are a separate question.',
-    'tolerated': 'Only by tolerance: a draft HHS policy lets 503A pharmacies, physicians and federal facilities compound it under conditions. Tolerance is never approval.',
+    'tolerated': 'Only by tolerance: the final HHS policy of 2026-12-23 lets state-licensed 503A pharmacies compound it under conditions. Tolerance is never approval.',
     'listed': 'Only by tolerance: Category 1 on FDA\'s 503A list, which FDA does not intend to act against while it writes the rule. Never approval.',
     'component': 'Only in part: 503B Category 1 as a component of an approved drug. The 503A side rests on a legal reading, not an FDA listing.',
     'mixed': 'Only in part: non-injectable forms are Category 1; injectable has no lawful path.',
     'closed': 'No. No list category, tolerance or approved product permits it.',
     'none': 'No. There is no lawful route outside a clinical trial.',
 }
-PATH_SHORT = {'tolerated': 'lawful only by a draft tolerance', 'listed': 'lawful only by Category 1 tolerance', 'component': 'lawful only in part, as a 503B component', 'mixed': 'lawful only in part, for non-injectable forms'}
+PATH_SHORT = {'tolerated': 'lawful only by an HHS tolerance', 'listed': 'lawful only by Category 1 tolerance', 'component': 'lawful only in part, as a 503B component', 'mixed': 'lawful only in part, for non-injectable forms'}
 EV_STATE = {'solid': 'pass', 'thin': 'open', 'none': 'fail'}
 GRADE_EV = {'A': 'solid', 'B': 'solid', 'C': 'thin', 'D': 'none'}   # the named compounds are read straight from their grade; the rest keep the standing's own reading, which also drops a grade C with no trial and under ten human papers to none
 RULE = ('How the ruling is made, in two tests. A lawful path today that is an approval, meaning an approved product; every tolerance is only half a pass. '
@@ -73,7 +73,7 @@ def path_test(c, urls):
 def watch_row(c, urls, over, radar):
     t = c['track']
     if t == 'brand': say = 'Yes: FDA regulates it as an approved drug.'
-    elif t == 'tolerated': say = 'Yes: HHS says it will not act against 503A use while the draft stands. A draft policy; comments close 2026-11-13.'
+    elif t == 'tolerated': say = 'Yes: HHS says it does not intend to act against compounding by a state-licensed pharmacy under its final policy of 2026-12-23, until an FDA rule decides the substance.'
     elif t == 'listed': say = 'Yes: it is on FDA\'s 503A Category 1 list.'
     elif t == 'component': say = 'Yes: it is on FDA\'s 503B Category 1 list, as a component of an approved drug.'
     elif t == 'mixed': say = 'Yes, for non-injectable forms only: Category 1.'
