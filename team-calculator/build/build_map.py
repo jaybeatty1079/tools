@@ -63,7 +63,9 @@ def derive(h):
     if h.get("op"): counts["470-OP"] = h["op"]
     rd = cx.get("readm", 50) if cx.get("readm") is not None else 50
     ps = cx.get("psi90", 50) if cx.get("psi90") is not None else 50
-    cqs = jsround((E * rd + E * ps + El * 50) / (2 * E + El)) if E else jsround((rd + ps + 50) / 3)
+    # 2027 is PY2: PSI 90 counts in PY1 only. Falls with injury, postoperative respiratory failure and the surgical death rate replace it and have no public hospital scores,
+    # so each sits at 50, like the patient-reported measure (same formula as cqs2 in app.js). ps is kept for the row data only.
+    cqs = jsround((E * rd + 3 * E * 50 + El * 50) / (4 * E + El)) if E else jsround((rd + 200) / 5)
     rp = 1.0; beds = h.get("beds")
     if beds is not None and beds >= 851: rp += .02
     elif beds is not None and beds >= 501: rp += .01
@@ -108,8 +110,8 @@ def reconcile(h, dv, track):
     npra -= seq
     return dict(rows=rows, recon=recon, npra=npra, cap=cap, aggT=aggT, aggS=aggS, eps=eps, adj=adj)
 
-# ---- validation against the in-browser engine (TEAMCALC.run({track:3,py:2}) on 2026-11-09 with the CMS PY2 preliminary prices) ----
-EXPECT_T3 = {"010039": 2659268, "010052": 0, "010065": 28612, "010079": 322907, "010131": 1164004, "030006": 1036062, "030010": 30938, "030011": -432482, "030064": -394332, "030085": 231708, "030111": 0, "030114": -294532, "030148": 68345, "040014": 392742}
+# ---- validation against the in-browser engine (TEAMCALC.run({track:3,py:2}) on 2026-12-27 with the CMS PY2 preliminary prices and the PY2 quality measure set) ----
+EXPECT_T3 = {"010039": 2695812, "010052": 0, "010065": 28642, "010079": 320199, "010131": 1171481, "030006": 1069043, "030010": 31004, "030011": -439915, "030064": -391837, "030085": 225350, "030111": 0, "030114": -300575, "030148": 67773, "040014": 389431}
 
 rows = []; bad = []
 for p in PARTS:

@@ -66,9 +66,11 @@ function derivePublic(h){
   if(h.op)counts['470-OP']=h.op;
   const rd=cx.readm??50,ps=cx.psi90??50;
   const cqs=Math.round(E?(E*rd+E*ps+El*50)/(2*E+El):(rd+ps+50)/3);
+  /* PY2 to PY5: PSI 90 leaves the score and falls with injury, postoperative respiratory failure and the surgical death rate join it (CMS quality fact sheet, October 2026). None has public hospital scores, so each sits at 50, like the patient-reported measure. */
+  const cqs2=Math.round(E?(E*rd+3*E*50+El*50)/(4*E+El):(rd+200)/5);
   /* rough risk-multiplier proxy from public hospital factors: bed-size band, safety-net flag, county dual-eligible share vs national; CMS's coefficients are not public */
   let rp=1;if(h.beds>=851)rp+=.02;else if(h.beds>=501)rp+=.01;else if(h.beds!=null&&h.beds<=250)rp-=.01;if(h.sn)rp+=.01;if(h.dual!=null&&HN.dual!=null)rp+=(h.dual-HN.dual)*.25;rp=+clamp(rp,.94,1.06).toFixed(2);
-  return {counts,shift,pacShift,sig,sigSrc,lev,cqs,E,El,sn:!!h.sn,rural:!!h.rural,risk:rp,reg};
+  return {counts,shift,pacShift,sig,sigSrc,lev,cqs,cqs2,E,El,sn:!!h.sn,rural:!!h.rural,risk:rp,reg};
 }
 const fmtK=n=>n==null?'n/a':'$'+Math.round(n).toLocaleString('en-US');
 const vs=(a,b,unit='')=>a==null?'not reported':`${a}${unit}${b!=null?` <span class="dim">(${b}${unit})</span>`:''}`;
@@ -92,15 +94,15 @@ function factsHTML(h,dv){
   return `<div class="facts">${rows.map(r=>`<div class="fact"><span class="fl">${r[0]}</span><span class="fv">${r[1]}<small class="fs">${r[2]}</small></span></div>`).join('')}<div class="fact derived">${derived}</div></div>`;
 }
 function applyPublic(ccn){const h=HM.h[ccn];const dv=derivePublic(h);if(!dv)return null;
-  S.pub=ccn;S.sn=dv.sn;S.rural=dv.rural;S.cqs=dv.cqs;S.risk=dv.risk;S.levers.on=false;
+  S.pub=ccn;S.sn=dv.sn;S.rural=dv.rural;S.cqs=S.py>1?dv.cqs2:dv.cqs;S.risk=dv.risk;S.levers.on=false;
   if(HN.snfday&&HN.snfday[h.st])S.levers.unit.snfDay=HN.snfday[h.st];
   if(h.fin&&h.fin.rev){S.op.rev=h.fin.rev;S.op.src='cost report';S.op.fy=h.fin.fy;S.op.cm=h.fin.m;}else{S.op.rev=null;S.op.src='default';S.op.fy=null;S.op.cm=null;}S.op.margin=KH_MARGIN;syncOpInputs();
   CATS.forEach(c=>{const st=S.cats[c.key];let n=0;c.drgs.forEach(d=>{st.counts[d[0]]=dv.counts[d[0]]||0;n+=st.counts[d[0]];});st.on=n>0;st.lowvol=n>0&&n*3<=30;st.src='derived';
     const base=catCalc(c,Object.assign({},st,{spend:null}),S.region,S.risk);st.spend=Math.round(base.target*(1+dv.shift[c.key]/100));
     S.levers.cur[c.key]=Object.assign({},dv.lev[c.key]);S.levers.tgt[c.key]=Object.assign({},dv.lev[c.key]);});
   return dv;}
-function cqsNoteHTML(h,dv){if(!h||!dv)return '';const cx=h.cx||{};const w=2*dv.E+dv.El;const wr=w?Math.round(dv.E/w*100):38,wp=w?Math.round(dv.El/w*100):24;
-  return `<b style="color:var(--fg)">Proxy score ${dv.cqs}, built as CMS weights it:</b> hospital-wide readmission ${cx.readm!=null?`percentile ${cx.readm} <span class="dim">(${cx.readm_src==='hrrp6'?'proxy: this hospital\'s discharge-weighted excess-readmission ratio across the six HRRP conditions'+(h.q&&h.q.e6!=null?', '+h.q.e6.toFixed(3)+' over '+(h.q.e6k||0)+' conditions':'')+'; the hybrid hospital-wide measure has no public scores yet':'proxy: this hospital\'s hip/knee and CABG readmission ranks; the hybrid measure has no public scores yet'})</span>`:'50 <span class="dim">(no public readmission measure)</span>'} at ${wr}% weight · PSI-90 ${cx.psi90!=null?`percentile ${cx.psi90} <span class="dim">(real, Care Compare)</span>`:'50 <span class="dim">(not reported)</span>'} at ${wr}% weight · THA/TKA patient-reported outcome 50 <span class="dim">(assumed: not public; a hospital that reports it with the 50% response-rate floor will score above or below this)</span> at ${wp}% weight. Percentiles rank among the ${HN.elig_n?HN.elig_n.toLocaleString('en-US'):'3,000'} IPPS hospitals eligible for TEAM, excluding Maryland, as the CMS fact sheet specifies.`;}
+function cqsNoteHTML(h,dv){if(!h||!dv)return '';const cx=h.cx||{};const p2=S.py>1;const w=(p2?4:2)*dv.E+dv.El;const wr=w?Math.round(dv.E/w*100):(p2?22:38),wp=w?Math.round(dv.El/w*100):(p2?12:24);
+  return `<b style="color:var(--fg)">Proxy score ${p2?dv.cqs2:dv.cqs}, built as CMS weights it for ${p2?'PY2 to PY5':'PY1'}:</b> hospital-wide readmission ${cx.readm!=null?`percentile ${cx.readm} <span class="dim">(${cx.readm_src==='hrrp6'?'proxy: this hospital\'s discharge-weighted excess-readmission ratio across the six HRRP conditions'+(h.q&&h.q.e6!=null?', '+h.q.e6.toFixed(3)+' over '+(h.q.e6k||0)+' conditions':'')+'; the hybrid hospital-wide measure has no public scores yet':'proxy: this hospital\'s hip/knee and CABG readmission ranks; the hybrid measure has no public scores yet'})</span>`:'50 <span class="dim">(no public readmission measure)</span>'} at ${wr}% weight · ${p2?`falls with injury, postoperative respiratory failure and surgical death after complications 50 each <span class="dim">(assumed: these replace PSI 90 from PY2 and have no public hospital scores)</span> at ${wr}% weight each`:`PSI-90 ${cx.psi90!=null?`percentile ${cx.psi90} <span class="dim">(real, Care Compare)</span>`:'50 <span class="dim">(not reported)</span>'} at ${wr}% weight`} · THA/TKA patient-reported outcome 50 <span class="dim">(assumed: not public; a hospital that reports it with the 50% response-rate floor will score above or below this)</span> at ${wp}% weight. Percentiles rank among the ${HN.elig_n?HN.elig_n.toLocaleString('en-US'):'3,000'} IPPS hospitals eligible for TEAM, excluding Maryland, as the CMS fact sheet specifies.`;}
 /* ---------- service lines ---------- */
 S.view='all';S.spineOrtho=true;S.caseId=null;
 function LINES(){const l=[{key:'ortho',label:'Orthopedics',cats:['lejr','shfft'].concat(S.spineOrtho?['spine']:[])}];if(!S.spineOrtho)l.push({key:'spine',label:'Spine',cats:['spine']});l.push({key:'cardiac',label:'Cardiac',cats:['cabg']},{key:'abd',label:'Abdominal surgery',cats:['bowel']});return l;}
@@ -182,7 +184,11 @@ const bind=(id,out,key,f)=>{const i=$(id);i.addEventListener('input',()=>{S[key]
 bind('risk','riskOut','risk',v=>v.toFixed(2)+'×');
 bind('cqs','cqsOut','cqs',v=>String(Math.round(v)));
 bind('improve','improveOut','improve',v=>pct(v)+'/yr');
-$('py').addEventListener('change',()=>{S.py=+$('py').value;buildTracks();refreshCats();update();});
+$('py').addEventListener('change',()=>{const was=S.py;S.py=+$('py').value;
+  /* a prefilled quality score follows the year's measure set, unless the slider was moved */
+  const h=S.pub&&HM.h[S.pub],dv=h&&derivePublic(h);
+  if(dv){if(S.cqs===(was>1?dv.cqs2:dv.cqs)){S.cqs=S.py>1?dv.cqs2:dv.cqs;$('cqs').value=S.cqs;$('cqsOut').textContent=String(Math.round(S.cqs));}$('cqsNote').innerHTML=cqsNoteHTML(h,dv);}
+  buildTracks();refreshCats();update();});
 $('safetyNet').addEventListener('change',()=>{S.sn=$('safetyNet').checked;buildTracks();update();});
 $('ruralType').addEventListener('change',()=>{S.rural=$('ruralType').checked;buildTracks();update();});
 
@@ -315,7 +321,7 @@ function lineStats(l){const R=run({levers:false});let n=0,aggT=0,aggS=0,recon=0,
   CATS.forEach(c=>{if(!l.cats.includes(c.key))return;const st=S.cats[c.key];if(!st.on)return;const r=catCalc(c,st,S.region,S.risk);if(!r.n)return;rows.push(r);n+=r.n;aggT+=r.aggTarget;aggS+=r.aggSpend;recon+=r.recon;const sh=SETTING[c.key];pac+=r.aggSpend*sh[2]/(sh[0]+sh[1]+sh[2]);lev+=leverSavings(c.key).total*r.n;});
   const RL=run({levers:true,leverCats:l.cats});return {l,n,aggT,aggS,recon,pac,lev,rows,share:R.recon?recon/R.recon:0,hospRecon:R.recon,effect:RL.npra-run({levers:false}).npra,var:aggT?(aggS/aggT-1)*100:0,perEp:n?recon/n:0};}
 function renderLineBoard(){const b=$('lineBoard');if(S.view==='all'){b.style.display='none';$('figLines').style.display='';return;}$('figLines').style.display='none';const l=LINES().find(x=>x.key===S.view);const st=lineStats(l);b.style.display='';
-  const q=l.key==='ortho'?'Quality: the THA/TKA patient-reported outcome measure applies only to joint replacement, so this line carries a quality lever the others lack. Readmissions and PSI 90 apply to every line.':l.key==='cardiac'?'Quality: readmissions and PSI 90 only. CABG has the smallest post-acute share of the five categories, so the money here is in the anchor stay and readmissions.':l.key==='abd'?'Quality: readmissions and PSI 90. Infection is the lever: colectomy carries the highest surgical site infection rate in the model.':'Quality: readmissions and PSI 90. Inpatient rehab use is the lever for multi-level fusions.';
+  const q=l.key==='ortho'?'Quality: the THA/TKA patient-reported outcome measure applies only to joint replacement, so this line carries a quality lever the others lack. Readmissions and the safety measures (PSI 90 in PY1; falls with injury, postoperative respiratory failure and surgical death from PY2) apply to every line.':l.key==='cardiac'?'Quality: readmissions and the safety measures (PSI 90 in PY1; falls with injury, postoperative respiratory failure and surgical death from PY2) only. CABG has the smallest post-acute share of the five categories, so the money here is in the anchor stay and readmissions.':l.key==='abd'?'Quality: readmissions and the safety measures. Infection is the lever: colectomy carries the highest surgical site infection rate in the model.':'Quality: readmissions and the safety measures. Inpatient rehab use is the lever for multi-level fusions.';
   b.innerHTML=`<div class="board-head"><span>${l.label} · contribution to the hospital result</span><span class="live">${st.n?num(st.n)+' episodes':'no episodes'}</span></div>
   <div class="tiles five">
     <div class="tile"><div class="lab">Spend vs target</div><div class="val">${pct(st.var)}</div><div class="delta">${fmt(st.aggS)} on ${fmt(st.aggT)} target</div></div>
