@@ -475,7 +475,7 @@ table.matrix{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
   <!-- 13 paycheck -->
   <section class="page" data-ch="On a paycheck" data-title="On a paycheck">
     <p class="kicker">On a paycheck</p>
-    <h2 style="font-size:30px;margin-bottom:12px" data-b="paytitle">Single, $48,000 a year: +$55.12 per paycheck.</h2>
+    <h2 style="font-size:30px;margin-bottom:12px" data-b="paytitle">Single, $48,000 a year: +$54.88 per paycheck.</h2>
     <div class="chips" data-ex></div>
     <div class="stepcap" id="stepcap" style="min-height:0">Walk it top to bottom.</div>
     <div class="stub stubT mini gl-only"></div>
@@ -487,7 +487,7 @@ table.matrix{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
   <!-- 14 -->
   <section class="page" data-ch="On a paycheck" data-fig="pay">
     <div class="stub stubT fig2d" id="stub"></div>
-    <div class="change" id="change"><div class="v" data-b="change">+$55.12</div><div class="t"><b data-b="per">per paycheck</b><br><span data-b="also">about +$119 a month</span></div></div>
+    <div class="change" id="change"><div class="v" data-b="change">+$54.88</div><div class="t"><b data-b="per">per paycheck</b><br><span data-b="also">about +$119 a month</span></div></div>
     <div class="grow"></div>
     <p class="fine" data-b="est" style="margin-top:8px"></p>
     <p class="fine gl-only">Reward payments in excess of unreimbursed medical expenses may be taxable to the employee. Estimates use federal Publication 15-T standard withholding and a California Method B approximation; actual withholding depends on each employee's W-4 and DE 4 elections.</p>
@@ -600,17 +600,17 @@ const DETAILS = [
   ['Vision', t5('60%+ savings on eyeglasses and contact lenses', '60%+ savings on eyeglasses and contact lenses', null, null, null)],
   ['Wellness extras', t5('Wellness platform (employee only)', 'Wellness platform (employee only)', 'Wellness screening savings', 'Wellness screening savings', null)]];
 
-// Illustrative paychecks, copied line for line from the ACA program overview (Nov 2026). Never recomputed.
+// Illustrative paychecks, copied line for line from the ACA program overview (pages 9 and 13, rebuilt 2026-12-27 on 2027 tables). Never recomputed here.
 const ROWS = ['Gross pay', 'Major medical premium (pre-tax)', '401(k) deferral', 'Pre-tax premium', 'Taxable income', 'Federal withholding', 'Social Security (6.2%)',
-  'Medicare (1.45%)', 'California state withholding', 'California SDI (1.2%)', 'Post-tax income', 'Wellness Reward (post-tax)', 'Take-home pay'];
+  'Medicare (1.45%)', 'California state withholding', 'California SDI (1.4%)', 'Post-tax income', 'Wellness Reward (post-tax)', 'Take-home pay'];
 const ROWCLASS = ['strong', '', '', 'pre', 'strong', 'tax', 'tax', 'tax', 'tax', 'tax', 'strong', 'rew', 'net'];
 const PAY = [
-  {btn: '$48,000 at $1,600', who: 'Single, $48,000 a year', sub: '$1,600 LEVEL · PAID EVERY TWO WEEKS', est: 'Estimated biweekly withholding, California, 2025 tables.', change: '+$55.12', per: 'per paycheck', also: 'about +$119 a month',
-    today: ['$1,846.15', '($60.00)', '($55.38)', '$0.00', '$1,730.77', '($169.35)', '($110.74)', '($25.90)', '($34.35)', '($21.43)', '$1,369.00', '$0.00', '$1,369.00'],
-    plan: ['$1,846.15', '($60.00)', '($55.38)', '($738.46)', '$992.31', '($80.73)', '($64.96)', '($15.19)', '($6.28)', '($12.57)', '$812.58', '$611.54', '$1,424.12']},
-  {btn: '$25,200 at $1,200', who: 'Single, $25,200 a year', sub: '$1,200 LEVEL · PAID EVERY TWO WEEKS', est: 'Estimated biweekly withholding, California, 2025 tables.', change: '+$46.61', per: 'per paycheck', also: 'about +$101 a month',
-    today: ['$969.23', '$0.00', '$0.00', '$0.00', '$969.23', '($77.96)', '($60.09)', '($14.05)', '($5.78)', '($11.63)', '$799.72', '$0.00', '$799.72'],
-    plan: ['$969.23', '$0.00', '$0.00', '($553.85)', '$415.38', '($16.92)', '($25.75)', '($6.02)', '$0.00', '($4.98)', '$361.71', '$484.62', '$846.33']}];
+  {btn: '$48,000 at $1,600', who: 'Single, $48,000 a year', sub: '$1,600 LEVEL · PAID EVERY TWO WEEKS', est: 'Estimated biweekly withholding, California, 2027 tables.', change: '+$54.88', per: 'per paycheck', also: 'about +$119 a month',
+    today: ['$1,846.15', '($60.00)', '($55.38)', '$0.00', '$1,730.77', '($160.92)', '($110.74)', '($25.90)', '($31.68)', '($25.01)', '$1,376.52', '$0.00', '$1,376.52'],
+    plan: ['$1,846.15', '($60.00)', '($55.38)', '($738.46)', '$992.31', '($72.31)', '($64.96)', '($15.19)', '($5.32)', '($14.67)', '$819.86', '$611.54', '$1,431.40']},
+  {btn: '$25,200 at $1,200', who: 'Single, $25,200 a year', sub: '$1,200 LEVEL · PAID EVERY TWO WEEKS', est: 'Estimated biweekly withholding, California, 2027 tables.', change: '+$44.47', per: 'per paycheck', also: 'about +$96 a month',
+    today: ['$969.23', '$0.00', '$0.00', '$0.00', '$969.23', '($69.54)', '($60.09)', '($14.05)', '($4.81)', '($13.57)', '$807.17', '$0.00', '$807.17'],
+    plan: ['$969.23', '$0.00', '$0.00', '($553.85)', '$415.38', '($10.77)', '($25.75)', '($6.02)', '$0.00', '($5.82)', '$367.02', '$484.62', '$851.64']}];
 const num = v => (v.startsWith('(') ? -1 : 1) * parseFloat(v.replace(/[^0-9.]/g, ''));
 for (const e of PAY) for (const col of ['today', 'plan']) {   // a mistyped cell fails here: the source's own totals must add up
   const c = e[col].map(num), near = (a, b) => Math.abs(a - b) < 0.011;
