@@ -1,7 +1,7 @@
 /* Where a month of payroll goes, with the plan off and with the plan on. Shared by the page and the Node check.
    One employee (Jay, 2026-11-18: a smaller company's worker): single, W-4 and DE 4 with no adjustments (0/0), $40,000 a
-   year, weekly, California, $1,200 level, withholding worked out from the 2026 tables (IRS Pub 15-T standard schedule;
-   EDD Method B weekly; SDI 1.3%), weekly figures x 52 / 12. A $160 a month health premium and a 1% 401(k), both
+   year, weekly, California, $1,200 level, withholding worked out from the 2027 tables (IRS Pub 15-T standard schedule,
+   no standard step, as a W-4 with no adjustments from 2019 or earlier works; EDD Method B weekly; SDI 1.4%), weekly figures x 52 / 12. A $160 a month health premium and a 1% 401(k), both
    illustrative (Jay: a smaller premium and a low contribution). Pre-tax health is out of federal, FICA, CA and SDI wages; the 401(k) only
    out of federal and CA. A whole company: every employee paid like the sample, and
    the share who qualify enrolled. Illustrative: every employee's number is different.
@@ -18,9 +18,9 @@
   const WK = {
     // weekly gross $769.23; federal, Social Security, Medicare, California, SDI
     health: 36.92, k401: 7.69, // major medical premium ($160 a month) and 401(k) (1%), unchanged by the plan
-    taxToday: 64.88 + 45.4 + 10.62 + 13.58 + 9.52, taxPlan: 31.65 + 28.23 + 6.6 + 5.08 + 5.92, // withheld from the employee
+    taxToday: 63.57 + 45.4 + 10.62 + 13.0 + 10.25, taxPlan: 30.34 + 28.23 + 6.6 + 4.94 + 6.38, // withheld from the employee
     employerToday: 45.4 + 10.62, // the employer matches Social Security and Medicare
-    homeToday: 580.62, homePlan: 600.99, postTaxPlan: 370.22, // take-home today, take-home with the reward, and pay before the reward
+    homeToday: 581.78, homePlan: 601.98, postTaxPlan: 371.21, // take-home today, take-home with the reward, and pay before the reward
   };
   const employerSaved = r2(PLAN.level * PLAN.fica); // 91.80: employer payroll tax no longer paid
   // Where the payroll coins land. `wellness` is the Section 125 withholding; `bank` is take-home before any reward.
@@ -42,12 +42,14 @@
     const steps = [1, 1.2, 1.25, 1.5, 1.6, 2, 2.5, 3, 3.5, 4, 4.5, 5, 6, 7, 7.5, 8, 9].flatMap((m) => [m * p, m * p * 10]).sort((a, b) => a - b);
     return steps.find((m) => m >= v * 0.98 && fits(m, modes));
   }
-  /* Whole coins per destination, by largest remainder, so both modes drop exactly n coins. */
-  function allot(dollars, coin, n) {
-    const raw = KEYS.map((k) => dollars[k] / coin), out = raw.map(Math.floor);
+  /* Whole coins per destination, by largest remainder, so both modes drop exactly n coins. `pin` holds trays whose
+     dollars the plan does not change (health, 401(k)): they keep the plan-off count, so no coin appears to move. */
+  function allot(dollars, coin, n, pin = {}) {
+    const raw = KEYS.map((k) => dollars[k] / coin), out = raw.map((v, i) => (KEYS[i] in pin ? pin[KEYS[i]] : Math.floor(v)));
     let left = n - out.reduce((a, b) => a + b, 0);
-    const order = raw.map((v, i) => [v - Math.floor(v), i]).sort((a, b) => b[0] - a[0]);
+    const order = raw.map((v, i) => [v - Math.floor(v), i]).filter(([, i]) => !(KEYS[i] in pin)).sort((a, b) => b[0] - a[0]);
     for (let i = 0; left > 0; i++, left--) out[order[i % order.length][1]]++;
+    for (const [, i] of order.slice().reverse()) { if (left >= 0) break; if (out[i] > 0) { out[i]--; left++; } } // a pinned tray rounded up
     return Object.fromEntries(KEYS.map((k, i) => [k, out[i]]));
   }
   /* The numbers for one machine: `employees` people on payroll, `qualify` percent of them enrolled. */
@@ -57,7 +59,8 @@
     for (const k of KEYS) { off[k] = r2(ONE.off[k] * all); on[k] = r2(ONE.off[k] * all + (ONE.on[k] - ONE.off[k]) * enrolled); }
     const total = sum(off);
     coin = coin || coinFor(total, [off, on]);
-    const n = Math.round(total / coin), coins = { off: allot(off, coin, n), on: allot(on, coin, n) };
+    const n = Math.round(total / coin), coinsOff = allot(off, coin, n);
+    const coins = { off: coinsOff, on: allot(on, coin, n, Object.fromEntries(KEYS.filter((k) => off[k] === on[k]).map((k) => [k, coinsOff[k]]))) };
     const reward = enrolled * PLAN.reward, plan = enrolled * PLAN.planDollars;
     return {
       employees: all, enrolled, coin, n, total, dollars: { off, on }, coins,
@@ -77,7 +80,7 @@
     near(s.delta.taxes, s.delta.plan + s.delta.fee + s.delta.company + s.delta.bank, 0.2, 'tax not paid lands somewhere');
     near(s.delta.section125, s.delta.reward + s.delta.plan, 0, 'Section 125 is the reward plus Plan $');
     near(s.delta.company, 56.8, 0.001, 'company keeps per employee');
-    near(s.delta.bank, (600.99 - 580.62) * WEEKS, 0.05, 'take-home gain matches the sample');
+    near(s.delta.bank, (WK.homePlan - WK.homeToday) * WEEKS, 0.05, 'take-home gain matches the sample');
     near(sum(s.dollars.off), (769.23 + 45.4 + 10.62) * WEEKS, 0.1, 'payroll is the $40,000 wage plus the employer match');
     if (s.n > FULL * 1.03 || s.n < FULL * 0.6) throw new Error('one paycheck drop size out of range: ' + s.n);
     for (const [e, q] of [[1, 100], [1, 80], [7, 80], [50, 80], [50, 100], [333, 65], [5000, 100]]) { const c = scenario(e, q); for (const m of ['off', 'on']) for (const k in CAP) if (c.coins[m][k] > CAP[k] + 1) throw new Error(k + ' tray overflows at ' + e + ' employees, ' + q + '%: ' + c.coins[m][k]); }
@@ -86,6 +89,7 @@
     for (const [e, q] of [[1, 100], [7, 80], [50, 80], [333, 65], [5000, 100]]) {
       const c = scenario(e, q);
       for (const mode of ['off', 'on']) near(KEYS.reduce((a, k) => a + c.coins[mode][k], 0), c.n, 0, 'coins add up at ' + e);
+      for (const k of ['health', 'k401']) near(c.coins.on[k], c.coins.off[k], 0, k + ' tray holds the same coins both ways at ' + e);
       if (c.n > FULL * 1.03 || c.n < FULL * 0.6) throw new Error('drop size out of range at ' + e + ': ' + c.n);
       if (c.coins.on.bank + c.after.rewardCoins > 390) throw new Error('bank tray overflows at ' + e);
     }

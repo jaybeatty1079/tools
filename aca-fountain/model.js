@@ -1,6 +1,9 @@
 /* Where a month of payroll goes, with ACA off and with ACA on. Shared by the page and the Node check.
-   One employee: the ACA overview's sample paycheck (married joint filer, $65,000 a year, paid every two weeks, California,
-   shown there at the $1,600 tier), biweekly figures x 26 / 12. A whole company: every employee paid like the sample, and
+   One employee: the ACA overview's sample employee (married joint filer, $65,000 a year, paid every two weeks, California,
+   shown there at the $1,600 tier), biweekly figures x 26 / 12. The overview's own page uses 2025 tables; the withholding
+   here is worked out again from the 2027 tables (IRS Pub 15-T standard schedule with no adjustments; EDD Method B biweekly,
+   married with two allowances; SDI 1.4%). That method lands within 73 cents of the overview's 2025 federal figure and within
+   a cent of its California figure. A whole company: every employee paid like the sample, and
    the share who qualify enrolled. Illustrative: every employee's number is different.
 
    How the plan moves the money (ACA overview pages 5 to 7; the same sequence Jay set for the coin drop, 2026-11-15):
@@ -18,10 +21,10 @@
   // Five tiers: monthly pre-tax contribution -> the Wellness Reward (post-tax) and the withholding remitted to the program.
   const TIERS = { 1600: { reward: 1325, plan: 275 }, 1400: { reward: 1200, plan: 200 }, 1200: { reward: 1050, plan: 150 }, 1000: { reward: 925, plan: 75 }, 675: { reward: 625, plan: 50 } };
   const LEVELS = [1600, 1400, 1200, 1000, 675], DEFAULT = 1400;
-  // The sample paycheck, every two weeks: today, and with ACA at the $1,600 tier (overview page 9).
+  // The sample paycheck, every two weeks: today, and with ACA at the $1,600 tier (the overview's page 9 employee, 2027 tables).
   const BW = { gross: 2500, health: 120, k401: 75, contrib: 738.46,
-    taxToday: 180.06 + 147.56 + 34.51 + 19.63 + 28.56, taxPlan: 91.61 + 101.78 + 23.8 + 3.37 + 19.7, // the employee's federal, Social Security, Medicare, California and SDI
-    homeToday: 1894.68, postTaxPlan: 1326.28, homePlan: 1937.82 };
+    taxToday: 163.22 + 147.56 + 34.51 + 17.67 + 33.32, taxPlan: 78.58 + 101.78 + 23.8 + 1.43 + 22.98, // the employee's federal, Social Security, Medicare, California and SDI
+    homeToday: 1908.72, postTaxPlan: 1337.97, homePlan: 1949.51 };
   // The employee's own tax on each pre-tax dollar, from the $1,600 column. Exact there; the other tiers reuse it, so they are estimates.
   const RATE = (BW.taxToday - BW.taxPlan) / BW.contrib;
   const KEYS = ['taxes', 'health', 'fsa', 'k401', 'aca', 'fee', 'company', 'bank'];
@@ -47,7 +50,7 @@
   }
   const single = (level) => scenario(1, 100, level);
 
-  /* Self-check: the pay adds up both ways, the $1,600 figures match the overview's own paycheck, every tier's company figure
+  /* Self-check: the pay adds up both ways, the $1,600 figures match the sample paycheck, every tier's company figure
      matches the overview's table, and every dollar no longer paid in tax lands somewhere. */
   (function () {
     const near = (a, b, tol, what) => { if (Math.abs(a - b) > tol) throw new Error(what + ': ' + a + ' vs ' + b); };
