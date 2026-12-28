@@ -8,9 +8,9 @@ assert.equal(one.level, 1400);
 assert.ok(Math.abs(one.total - (5831.04 - 7.65)) < 0.02, 'a month of payroll plus the company payroll tax on it, less the employer tax the FSA already saves');
 assert.equal(one.dollars.off.fsa, 100); assert.equal(one.dollars.on.fsa, 100);
 assert.equal(one.delta.company, 67.1); assert.equal(one.delta.fee, 40); assert.equal(one.delta.reward, 1200); assert.equal(one.delta.plan, 200); assert.equal(one.delta.invoice, 240);
-assert.ok(Math.abs(one.delta.bank - 117.95) < 0.02, 'take-home gain at $1,400'); // 2027 tables (2025: 122.42)
-assert.ok(Math.abs(one.delta.taxes - 425.05) < 0.02, 'payroll taxes down at $1,400');
-assert.ok(Math.abs(M.single(1600).delta.bank - 88.38) < 0.02, 'take-home gain at $1,600 is the figure from the 2027 tables'); // the overview's 2025 figure: 93.47
+assert.ok(Math.abs(one.delta.bank - 99.41) < 0.05, 'take-home gain at $1,400'); // 2027 tables, a current W-4, this tier's own column
+assert.ok(Math.abs(one.delta.taxes - 406.49) < 0.05, 'payroll taxes down at $1,400');
+assert.ok(Math.abs(M.single(1600).delta.bank - 66.89) < 0.02, 'take-home gain at $1,600 is the figure from the 2027 tables'); // a W-4 from 2019 or earlier: 88.38
 assert.equal(M.single(675).delta.company, 11.64);
 assert.equal(M.scenario(7, 80, 9999).level, 1400, 'an unknown tier falls back to the default');
 

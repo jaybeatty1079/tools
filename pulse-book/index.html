@@ -391,7 +391,7 @@ table.lv{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric
       <li><span>Taxable pay is smaller, so less goes to <b class="cT">payroll taxes</b> on both sides.</span></li>
       <li><span>The monthly wellness activity trips the <b>Trigger</b>. The <b class="cP">$1,000 Wellness Reward</b> pays in post-tax, from Pulse, through payroll.</span></li>
       <li><span>The other <b class="cP">$200</b> is <b class="cP">Plan $</b>, toward the benefits and the claims.</span></li>
-      <li><span>The company stops paying <b class="cC">$91.80</b>, pays the <b class="cC">$35</b> fee from it and keeps <b class="cC">$56.80</b>. The employee takes home about <b class="cE">$88</b> more.</span></li>
+      <li><span>The company stops paying <b class="cC">$91.80</b>, pays the <b class="cC">$35</b> fee from it and keeps <b class="cC">$56.80</b>. The employee takes home about <b class="cE">$77</b> more.</span></li>
     </ol>
   </section>
 
@@ -440,7 +440,7 @@ table.lv{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric
   <!-- 13 paycheck -->
   <section class="page" data-ch="On a paycheck" data-title="On a paycheck">
     <p class="kicker">On a paycheck</p>
-    <h2 style="font-size:28px;margin-bottom:12px" data-b="paytitle">Married, joint filer, $65,000 a year: +$18.29 per weekly paycheck.</h2>
+    <h2 style="font-size:28px;margin-bottom:12px" data-b="paytitle">Married, joint filer, $65,000 a year: +$12.70 per weekly paycheck.</h2>
     <div class="chips" data-ex></div>
     <div class="stepcap" id="stepcap" style="min-height:0">Walk it top to bottom.</div>
     <div class="stub stubT mini gl-only"></div>
@@ -452,10 +452,10 @@ table.lv{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric
   <!-- 14 -->
   <section class="page" data-ch="On a paycheck" data-fig="pay">
     <div class="stub stubT fig2d" id="stub"></div>
-    <div class="change" id="change"><div class="v" data-b="change">+$18.29</div><div class="t"><b data-b="per">per weekly paycheck</b><br><span data-b="also">+$950.97 more per year</span></div></div>
+    <div class="change" id="change"><div class="v" data-b="change">+$12.70</div><div class="t"><b data-b="per">per weekly paycheck</b><br><span data-b="also">+$660.40 more per year</span></div></div>
     <div class="grow"></div>
     <p class="fine" data-b="est" style="margin-top:8px"></p>
-    <p class="fine gl-only">*Claim payments in excess of the employee's annual unreimbursed out-of-pocket medical expenses may be taxable. Consult your tax professional regarding your personal situation. Source: the Pulse 365 program deck, October 2026.</p>
+    <p class="fine gl-only">*Claim payments in excess of the employee's annual unreimbursed out-of-pocket medical expenses may be taxable. Consult your tax professional regarding your personal situation. Estimated from the 2027 federal and California withholding tables.</p>
   </section>
 
   <!-- 15 self-funded -->
@@ -546,9 +546,9 @@ table.lv{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric
 
 <script>
 /* Where a month of payroll goes, with the plan off and with the plan on. Shared by the page and the Node check.
-   One employee (Jay, 2026-11-18: a smaller company's worker): single, W-4 and DE 4 with no adjustments (0/0), $40,000 a
+   One employee (Jay, 2026-11-18: a smaller company's worker): single, a current W-4 and a DE 4 with no adjustments, $40,000 a
    year, weekly, California, $1,200 level, withholding worked out from the 2027 tables (IRS Pub 15-T standard schedule,
-   no standard step, as a W-4 with no adjustments from 2019 or earlier works; EDD Method B weekly; SDI 1.4%), weekly figures x 52 / 12. A $160 a month health premium and a 1% 401(k), both
+   a current W-4 (2020 or later) with no adjustments, so the $8,600 standard step applies; EDD Method B weekly; SDI 1.4%), weekly figures x 52 / 12. A $160 a month health premium and a 1% 401(k), both
    illustrative (Jay: a smaller premium and a low contribution). Pre-tax health is out of federal, FICA, CA and SDI wages; the 401(k) only
    out of federal and CA. A whole company: every employee paid like the sample, and
    the share who qualify enrolled. Illustrative: every employee's number is different.
@@ -565,9 +565,9 @@ table.lv{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric
   const WK = {
     // weekly gross $769.23; federal, Social Security, Medicare, California, SDI
     health: 36.92, k401: 7.69, // major medical premium ($160 a month) and 401(k) (1%), unchanged by the plan
-    taxToday: 63.57 + 45.4 + 10.62 + 13.0 + 10.25, taxPlan: 30.34 + 28.23 + 6.6 + 4.94 + 6.38, // withheld from the employee
+    taxToday: 43.72 + 45.4 + 10.62 + 13.0 + 10.25, taxPlan: 12.85 + 28.23 + 6.6 + 4.94 + 6.38, // withheld from the employee
     employerToday: 45.4 + 10.62, // the employer matches Social Security and Medicare
-    homeToday: 581.78, homePlan: 601.98, postTaxPlan: 371.21, // take-home today, take-home with the reward, and pay before the reward
+    homeToday: 601.63, homePlan: 619.47, postTaxPlan: 388.7, // take-home today, take-home with the reward, and pay before the reward
   };
   const employerSaved = r2(PLAN.level * PLAN.fica); // 91.80: employer payroll tax no longer paid
   // Where the payroll coins land. `wellness` is the Section 125 withholding; `bank` is take-home before any reward.
@@ -763,12 +763,12 @@ const ROWS = ['Gross pay', 'Major medical premium', '401(k)', 'Wellness pre-tax 
   'Medicare', 'CA state withholding', 'SDI', 'Post-tax income', 'Wellness reward*', 'Take-home net pay'];
 const ROWCLASS = ['strong', '', '', 'pre', 'strong', 'tax', 'tax', 'tax', 'tax', 'tax', 'strong', 'rew', 'net'];
 const PAY = [
-  {btn: '$65,000, weekly', who: 'Married, joint filer, $65,000 a year', sub: '$1,200 LEVEL · WEEKLY PAYROLL', est: 'California withholding. An illustration.', change: '+$18.29', per: 'per weekly paycheck', also: '+$950.97 more per year',
-    today: ['$1,249.88', '(173.41)', '(37.50)', '$0.00', '$1,038.97', '(115.50)', '(64.42)', '(15.07)', '(17.81)', '(12.47)', '$813.71', '$0.00', '$813.71'],
-    plan: ['$1,249.88', '(173.41)', '(37.50)', '(276.92)', '$762.04', '(82.27)', '(47.25)', '(11.05)', '(11.10)', '(9.14)', '$601.23', '$230.77', '$832.00']},
-  {btn: '$48,750, monthly', who: 'Single filer, $48,750 a year', sub: '$1,200 LEVEL · MONTHLY PAYROLL', est: 'California withholding. An illustration.', change: '+$95.49', per: 'per monthly paycheck', also: '+$1,145.82 more per year',
-    today: ['$4,062.50', '(751.45)', '(121.88)', '$0.00', '$3,189.18', '(354.37)', '(197.73)', '(46.24)', '(76.11)', '(38.27)', '$2,476.46', '$0.00', '$2,476.46'],
-    plan: ['$4,062.50', '(751.45)', '(121.88)', '(1,200.00)', '$1,989.18', '(210.37)', '(123.33)', '(28.84)', '(30.82)', '(23.87)', '$1,571.95', '$1,000.00', '$2,571.95']}];
+  {btn: '$65,000, weekly', who: 'Married, joint filer, $65,000 a year', sub: '$1,200 LEVEL · WEEKLY PAYROLL', est: 'California, 2027 withholding tables. An illustration.', change: '+$12.70', per: 'per weekly paycheck', also: '+$660.40 more per year',
+    today: ['$1,249.88', '(173.41)', '(37.50)', '$0.00', '$1,038.97', '(40.05)', '(66.74)', '(15.61)', '(6.34)', '(15.07)', '$895.16', '$0.00', '$895.16'],
+    plan: ['$1,249.88', '(173.41)', '(37.50)', '(276.92)', '$762.05', '(12.36)', '(49.57)', '(11.59)', '(0.25)', '(11.19)', '$677.09', '$230.77', '$907.86']},
+  {btn: '$48,750, monthly', who: 'Single filer, $48,750 a year', sub: '$1,200 LEVEL · MONTHLY PAYROLL', est: 'California, 2027 withholding tables. An illustration.', change: '+$79.32', per: 'per monthly paycheck', also: '+$951.84 more per year',
+    today: ['$4,062.50', '(751.45)', '(121.88)', '$0.00', '$3,189.17', '(195.37)', '(205.29)', '(48.01)', '(43.89)', '(46.35)', '$2,650.26', '$0.00', '$2,650.26'],
+    plan: ['$4,062.50', '(751.45)', '(121.88)', '(1,200.00)', '$1,989.17', '(60.58)', '(130.89)', '(30.61)', '(7.96)', '(29.55)', '$1,729.58', '$1,000.00', '$2,729.58']}];
 const num = v => (v.startsWith('(') ? -1 : 1) * parseFloat(v.replace(/[^0-9.]/g, ''));
 for (const e of PAY) for (const col of ['today', 'plan']) {   // a mistyped cell fails here: the source's own totals must add up
   const c = e[col].map(num), near = (a, b) => Math.abs(a - b) < 0.011;

@@ -1,7 +1,7 @@
 /* Where a month of payroll goes, with the plan off and with the plan on. Shared by the page and the Node check.
-   One employee (Jay, 2026-11-18: a smaller company's worker): single, W-4 and DE 4 with no adjustments (0/0), $40,000 a
+   One employee (Jay, 2026-11-18: a smaller company's worker): single, a current W-4 and a DE 4 with no adjustments, $40,000 a
    year, weekly, California, $1,200 level, withholding worked out from the 2027 tables (IRS Pub 15-T standard schedule,
-   no standard step, as a W-4 with no adjustments from 2019 or earlier works; EDD Method B weekly; SDI 1.4%), weekly figures x 52 / 12. A $160 a month health premium and a 1% 401(k), both
+   a current W-4 (2020 or later) with no adjustments, so the $8,600 standard step applies; EDD Method B weekly; SDI 1.4%), weekly figures x 52 / 12. A $160 a month health premium and a 1% 401(k), both
    illustrative (Jay: a smaller premium and a low contribution). Pre-tax health is out of federal, FICA, CA and SDI wages; the 401(k) only
    out of federal and CA. A whole company: every employee paid like the sample, and
    the share who qualify enrolled. Illustrative: every employee's number is different.
@@ -18,9 +18,9 @@
   const WK = {
     // weekly gross $769.23; federal, Social Security, Medicare, California, SDI
     health: 36.92, k401: 7.69, // major medical premium ($160 a month) and 401(k) (1%), unchanged by the plan
-    taxToday: 63.57 + 45.4 + 10.62 + 13.0 + 10.25, taxPlan: 30.34 + 28.23 + 6.6 + 4.94 + 6.38, // withheld from the employee
+    taxToday: 43.72 + 45.4 + 10.62 + 13.0 + 10.25, taxPlan: 12.85 + 28.23 + 6.6 + 4.94 + 6.38, // withheld from the employee
     employerToday: 45.4 + 10.62, // the employer matches Social Security and Medicare
-    homeToday: 581.78, homePlan: 601.98, postTaxPlan: 371.21, // take-home today, take-home with the reward, and pay before the reward
+    homeToday: 601.63, homePlan: 619.47, postTaxPlan: 388.7, // take-home today, take-home with the reward, and pay before the reward
   };
   const employerSaved = r2(PLAN.level * PLAN.fica); // 91.80: employer payroll tax no longer paid
   // Where the payroll coins land. `wellness` is the Section 125 withholding; `bank` is take-home before any reward.
