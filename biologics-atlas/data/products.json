@@ -2000,7 +2000,7 @@
         "year": 2024,
         "design": "RCT",
         "n": 268,
-        "finding": "Recruiting; primary completion estimated 2026-12; no results.",
+        "finding": "Active, not recruiting; primary completion estimated 2027-05; no results.",
         "sponsor_funded": true,
         "applications": [
           "rotator-cuff-augmentation"
@@ -2049,7 +2049,7 @@
         "NCT05997381",
         "NCT06948591"
       ],
-      "expected_milestone": "REinForce primary completion est. 2026-12 (ClinicalTrials.gov)."
+      "expected_milestone": "As of 2026-12-27: REinForce (NCT05997381) is active, not recruiting; primary completion estimated 2027-05 (ClinicalTrials.gov, record verified 2026-10)."
     },
     "bd": {
       "sales_channel": "direct",
@@ -2064,7 +2064,7 @@
       "https://clinicaltrials.gov/study/NCT05997381",
       "https://clinicaltrials.gov/study/NCT06948591"
     ],
-    "last_reviewed": "2026-10-23"
+    "last_reviewed": "2026-12-27"
   },
   {
     "id": "integrity-implant",
@@ -2265,7 +2265,7 @@
         "year": 2022,
         "design": "prospective-cohort",
         "n": 100,
-        "finding": "Active, not recruiting; primary completion estimated 2026-11.",
+        "finding": "Active, not recruiting; primary completion estimated 2026-12 (record updated 2026-12-11); no results posted.",
         "sponsor_funded": true,
         "applications": [
           "rotator-cuff-augmentation"
@@ -2277,7 +2277,7 @@
         "year": 2026,
         "design": "prospective-cohort",
         "n": 170,
-        "finding": "Listed as suspended; start estimated 2026-12.",
+        "finding": "Listed as suspended: the sponsor put the study on hold while the Tapestry RC line is revised. Start estimated 2026-12-28.",
         "sponsor_funded": true,
         "applications": [
           "rotator-cuff-augmentation"
@@ -2314,7 +2314,7 @@
         "NCT05735119",
         "NCT06287853"
       ],
-      "expected_milestone": "Subscapularis PMCF primary completion est. 2026-11."
+      "expected_milestone": "As of 2026-12-27: subscapularis PMCF (NCT05735119) lists primary completion as 2026-12 (estimated; record updated 2026-12-11), no results posted. The rotator cuff PMCF (NCT06287853) is suspended while the Tapestry RC line is revised."
     },
     "bd": {
       "sales_channel": "direct",
@@ -2328,7 +2328,7 @@
       "https://clinicaltrials.gov/study/NCT05735119",
       "https://clinicaltrials.gov/study/NCT06287853"
     ],
-    "last_reviewed": "2026-10-23"
+    "last_reviewed": "2026-12-27"
   },
   {
     "id": "xiros-poly-tape",
@@ -2634,10 +2634,11 @@
     "composition": "Nanosynthetic silicon-substituted calcium phosphate granules (5.8 wt%) suspended in a resorbable polymer gel (30 wt% granules / 70 wt% gel); putty.",
     "regulatory": {
       "path": "510k",
-      "reference": "K232315 (Sept 2023); K193075 (Osteo3 ZP Putty, Sirakoss Ltd, June 2020)",
+      "reference": "K263295 (2026-12-18; FDA 510(k) database: Catalyst Bone Void Filler, substantially equivalent); K232315 (Sept 2023); K193075 (Osteo3 ZP Putty, Sirakoss Ltd, June 2020)",
       "us_market_year": 2020,
       "on_label_indications": [
-        "Bone void filler for bone voids or defects of the skeletal system 'posterolateral spine, intervertebral disc space, extremities, and pelvis' not intrinsic to stability; must be used with morselized autograft 1:1 by volume in the posterolateral spine; in intervertebral body fusion with autograft 1:1 and a cage cleared for a bone void filler (K232315)"
+        "Bone void filler for bone voids or defects of the skeletal system 'posterolateral spine, intervertebral disc space, extremities, and pelvis' not intrinsic to stability; must be used with morselized autograft 1:1 by volume in the posterolateral spine; in intervertebral body fusion with autograft 1:1 and a cage cleared for a bone void filler (K232315)",
+        "K263295 (2026-12-18): per the company's 2026-12-22 release, use in spine interbody cages is now cleared both stand-alone and mixed 1:1 with autograft. FDA's own indication wording for K263295 has not been read; the K232315 wording above predates it."
       ]
     },
     "status": "emerging",
@@ -2674,12 +2675,14 @@
       "notes": "OssDsign is better known for cranial implants (Cranioplug, Cranial PSI per openFDA); Catalyst is its spine entry."
     },
     "unverified": true,
-    "last_reviewed": "2026-10-23",
+    "last_reviewed": "2026-12-27",
     "sources": [
       "https://www.accessdata.fda.gov/cdrh_docs/pdf23/K232315.pdf",
       "https://www.accessdata.fda.gov/cdrh_docs/pdf19/K193075.pdf",
       "https://clinicaltrials.gov/study/NCT05114135",
-      "https://clinicaltrials.gov/study/NCT05329129"
+      "https://clinicaltrials.gov/study/NCT05329129",
+      "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K263295",
+      "https://news.cision.com/ossdsign-ab/r/ossdsign-catalyst--receives-stand-alone-clearance-in-spinal-surgery,c4439720"
     ]
   },
   {
@@ -22291,14 +22294,14 @@
       "trials": [
         "NCT06662266"
       ],
-      "expected_milestone": "Foot/ankle series readout after November 2026 (ClinicalTrials.gov)."
+      "expected_milestone": "As of 2026-12-27: the registry's estimated primary completion (2026-11-01) has passed with no results posted. NCT06662266 is still listed as enrolling by invitation (record last updated 2025-11-17); study completion estimated 2027-11-01."
     },
     "bd": {
       "sales_channel": "unknown",
       "reimbursement": "No separate payment; bundled or packaged.",
       "notes": "Small-company entrant; relevance is as a signal that 'enhanced DBM' claims are being tested in the foot first because the fusion model is small and outpatient."
     },
-    "last_reviewed": "2026-10-21",
+    "last_reviewed": "2026-12-27",
     "sources": [
       "NCT06662266",
       "PMID:42774656",
@@ -22419,7 +22422,7 @@
         "year": 2026,
         "design": "RCT",
         "n": 99,
-        "finding": "Recruiting/enrolling at 19 sites since June 2022; primary completion Dec 2026; enrollment reported complete (trade press).",
+        "finding": "Dosing complete as of May 2026 (company, via RTTNews); topline expected Q2 2027. The registry record (verified 2025-08) still says recruiting with primary completion Dec 2026.",
         "sponsor_funded": true,
         "applications": [
           "ddd-intradiscal"
@@ -22431,18 +22434,19 @@
       "trials": [
         "NCT04042844"
       ],
-      "expected_milestone": "Unblinded topline analysis after primary completion (Dec 2026 per registry); company targets a Phase 3 IND submission in late 2026 after a February 2026 Type B meeting (company)."
+      "expected_milestone": "As of 2026-12-27: dosing is complete and topline safety and efficacy data are expected in Q2 2027 (company, via RTTNews 2026-05-26). The registry still lists primary completion as 2026-12 (record verified 2025-08). No Phase 3 IND submission has been announced; the company describes Phase 3 readiness work after its Type B meeting."
     },
     "bd": {
       "sales_channel": "unknown",
       "reimbursement": "None; investigational. Autologous manufacturing implies per-patient logistics cost.",
       "notes": "Microcap sponsor; financing risk is the main schedule variable."
     },
-    "last_reviewed": "2026-10-21",
+    "last_reviewed": "2026-12-27",
     "sources": [
       "https://orthospinenews.com/2026/05/07/biorestorative-therapies-reports-expanded-phase-2-blinded-dataset-for-brtx-100-showing-sustained-pain-and-functional-improvements-in-chronic-lumbar-disc-disease/",
       "https://clinicaltrials.gov/study/NCT04042844",
-      "https://www.sec.gov/Archives/edgar/data/1505497/000149315226006580/form424b4.htm"
+      "https://www.sec.gov/Archives/edgar/data/1505497/000149315226006580/form424b4.htm",
+      "RTTNews, 2026-05-26: BioRestorative completes Phase 2 dosing of BRTX-100 (read 2026-12-27)"
     ]
   },
   {
@@ -22934,14 +22938,14 @@
         "NCT06335394",
         "NCT05693558"
       ],
-      "expected_milestone": "Phase 3 primary completion October 2026, study completion July 2027 (ClinicalTrials.gov); BLA timing not public."
+      "expected_milestone": "As of 2026-12-27: Phase 3 (NCT07112443) is recruiting; primary and study completion both estimated 2032-06 (ClinicalTrials.gov, record verified 2026-03). Novadip says it aims to reach the market in 2028; BLA timing not public."
     },
     "bd": {
       "sales_channel": "unknown",
       "reimbursement": "Would be a biologic (BLA) with potential for separate payment; none today.",
       "notes": "Sister product NVD-X3 (allogeneic) has an IND for cervical fusion (2024). The priority review voucher is the financial story."
     },
-    "last_reviewed": "2026-10-21",
+    "last_reviewed": "2026-12-27",
     "sources": [
       "https://clinicaltrials.gov/study/NCT07112443",
       "https://clinicaltrials.gov/study/NCT06335394",
@@ -23953,11 +23957,12 @@
       }
     ],
     "pipeline": {
-      "stage": "phase-2",
+      "stage": "pivotal",
       "trials": [
-        "NCT04208646"
+        "NCT04208646",
+        "NCT06570291"
       ],
-      "expected_milestone": "No Phase III plan located."
+      "expected_milestone": "As of 2026-12-27: a Phase 3 (NCT06570291, n=520 estimated) is registered as recruiting, sponsor Wuxi Cellular Biopharmaceutical Group; primary completion estimated 2026-12; no results. The registry record was last updated 2025-07-16."
     },
     "bd": {
       "sales_channel": "unknown",
@@ -23969,7 +23974,7 @@
       "PMID:32677876",
       "https://clinicaltrials.gov/study/NCT06570291"
     ],
-    "last_reviewed": "2026-10-23",
+    "last_reviewed": "2026-12-27",
     "unverified": true
   },
   {
@@ -24279,7 +24284,7 @@
     "composition": "Non-woven scaffold of HYAFF-11 (esterified hyaluronic acid fibers), implanted over microfracture or soaked with autologous bone marrow aspirate concentrate (BMAC) in a one-step procedure.",
     "regulatory": {
       "path": "IDE-only",
-      "reference": "US: PMA under review - third and final PMA module filed 2025-10-31 (Anika release 2025-11-05); no approval or panel found. Ex-US: marketed in over 35 countries (company); CE marking not independently verified",
+      "reference": "US: not approvable. FDA formally notified Anika in October 2026 that the Hyalofast PMA is not approvable, primarily on the clinical data in the submission (Anika Q3 2026 release, 2026-11-06). The third and final PMA module had been filed 2025-10-31 (Anika release 2025-11-05). Anika says it is assessing regulatory pathways and discussing with FDA what further evidence a future approval would need. Ex-US: marketed in over 35 countries (company); CE marking not independently verified",
       "us_market_year": null,
       "on_label_indications": [
         "No US indication (investigational in the US). Ex-US labeling for knee cartilage lesions per company; not read."
@@ -24332,11 +24337,11 @@
       }
     ],
     "pipeline": {
-      "stage": "under-review",
+      "stage": "pivotal",
       "trials": [
         "NCT02659215"
       ],
-      "expected_milestone": "PMA complete 2025-10-31 (final module); FDA decision date not disclosed. Anika's investor release lists review timing as uncertain."
+      "expected_milestone": "As of 2026-12-27: no US approval. FDA found the PMA not approvable in October 2026; the pivotal FastTRACK trial had missed both co-primary endpoints. No new submission or timeline announced."
     },
     "bd": {
       "sales_channel": "direct",
@@ -24347,9 +24352,10 @@
       "https://ir.anika.com/2025-11-05-Anika-Therapeutics-Reports-Filing-of-Final-PMA-Module-for-Hyalofast-R-Cartilage-Repair-Scaffold-and-Data-from-U-S-Pivotal-FastTRACK-Phase-III-Study",
       "https://clinicaltrials.gov/study/NCT02659215",
       "https://www.sec.gov/Archives/edgar/data/898437/000117184325004809/exh_991.htm",
-      "PMID:34660120"
+      "PMID:34660120",
+      "Anika Therapeutics third quarter 2026 results release, 2026-11-06 (read 2026-12-27)"
     ],
-    "last_reviewed": "2026-10-23"
+    "last_reviewed": "2026-12-27"
   },
   {
     "id": "novocart-3d",
@@ -24421,7 +24427,7 @@
         "NCT01957722",
         "NCT03219307"
       ],
-      "expected_milestone": "US Phase 3 primary completion est. 2025-12 per registry; no BLA filing located."
+      "expected_milestone": "As of 2026-12-27: the registry's estimated primary completion dates have passed (NCT01957722: 2025-12; NCT03219307: 2026-01) with no results posted. Both records list the trials as active, not recruiting, and were last updated in March 2025. No BLA filing located."
     },
     "bd": {
       "sales_channel": "direct",
@@ -24433,7 +24439,7 @@
       "https://clinicaltrials.gov/study/NCT01656902",
       "PMID:40809995"
     ],
-    "last_reviewed": "2026-10-23"
+    "last_reviewed": "2026-12-27"
   },
   {
     "id": "neocart",
@@ -24493,7 +24499,7 @@
       "trials": [
         "NCT01066702"
       ],
-      "expected_milestone": "Ocugen planned a Phase 3 start by end of 2025; no new registration or 2026 update located (search summary)."
+      "expected_milestone": "As of 2026-12-27: no Phase 3 registration found on ClinicalTrials.gov (Ocugen had planned a start by end of 2025). Ocugen's Q3 2026 10-Q shows $61 thousand of NeoCart research spend in the quarter."
     },
     "bd": {
       "sales_channel": "unknown",
@@ -24506,7 +24512,7 @@
       "https://clinicaltrials.gov/study/NCT01066702",
       "PMID:22637204"
     ],
-    "last_reviewed": "2026-10-23"
+    "last_reviewed": "2026-12-27"
   },
   {
     "id": "cytex-renew-hip",
@@ -25346,7 +25352,7 @@
     "composition": "Allogeneic human chondrocytes mixed 3:1 with irradiated, TGF-beta1-transduced cells (GP2-293 derived), single intra-articular injection; a cell-mediated gene therapy",
     "regulatory": {
       "path": "IND-only",
-      "reference": "US IND; two Phase 3 trials (ACTiVION-I NCT03203330, n=535; ACTiVION-II NCT03291470). Not approved anywhere after the Korean revocation.",
+      "reference": "US IND; two Phase 3 trials (ACTiVION-I NCT03203330, n=535; ACTiVION-II NCT03291470), both of which missed their co-primary endpoints in 2026. Not approved anywhere after the Korean revocation.",
       "us_market_year": null,
       "on_label_indications": [
         "None in the US (investigational)"
@@ -25383,7 +25389,7 @@
         "year": 2026,
         "design": "RCT",
         "n": 535,
-        "finding": "Active, not recruiting; 44 sites; primary completion July 2024; topline expected Oct 2026.",
+        "finding": "Missed both co-primary endpoints at month 12 (VAS pain -2.4 mm vs placebo, p=0.427; WOMAC total -1.6 points, p=0.438). Treatment-related adverse events 33.8% vs 14.2% on placebo; one death in the TG-C arm (0.3%), none on placebo; whether the death was treatment-related was not checked. Provisional results from the company's Korean exchange filing of 2026-12-07.",
         "sponsor_funded": true,
         "applications": []
       },
@@ -25406,20 +25412,21 @@
         "NCT03203330",
         "NCT03291470"
       ],
-      "expected_milestone": "ACTiVION-II (NCT03291470) read out 2026-07-20 and missed both co-primary endpoints (VAS and WOMAC at month 12; placebo response high); ACTiVION-I (NCT03203330, n=535) topline was guided for October 2026 and had not been found as of 2026-10-22. A Phase 1 in discogenic back pain (NCT06144970) is registered as not yet recruiting."
+      "expected_milestone": "As of 2026-12-27: both Phase 3 trials missed. ACTiVION-II (NCT03291470) read out 2026-07-20 and missed both co-primary endpoints (VAS and WOMAC at month 12; placebo response high). ACTiVION-I (NCT03203330, n=535) also missed both, per Kolon TissueGene's Korean exchange filing of 2026-12-07 (provisional results): VAS pain difference -2.4 mm, p=0.427; WOMAC total difference -1.6 points, p=0.438. The company says it will use the combined results in talks with FDA. A Phase 1 in discogenic back pain (NCT06144970) was registered as not yet recruiting when read on 2026-10-22."
     },
     "bd": {
       "sales_channel": "unknown",
       "reimbursement": "None.",
       "notes": "Benchmark for the cost of a two-trial US Phase 3 program in a cell therapy; parent company exposure to Korean regulatory and legal history."
     },
-    "last_reviewed": "2026-10-21",
+    "last_reviewed": "2026-12-27",
     "sources": [
       "https://www.cgtlive.com/view/cell-therapy-tg-c-misses-primary-endpoints-phase-3-knee-osteoarthritis-trial",
       "https://clinicaltrials.gov/study/NCT03203330",
       "https://clinicaltrials.gov/study/NCT03291470",
       "https://quartr.com/events/kolon-tissuegene-inc-a950160-q1-2026_F1wee8D2",
-      "PMID:29641281"
+      "PMID:29641281",
+      "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261207900850"
     ]
   },
   {
@@ -25866,7 +25873,7 @@
     "composition": "Ultrapotent TRPV1 agonist injected into the knee to silence pain-sensing nerve endings, a non-steroid, non-HA analgesic.",
     "regulatory": {
       "path": "IND-only",
-      "reference": "phase 3 NCT05248386, NCT05449132, NCT05377489; Breakthrough Therapy designation reported by Gr\u00fcnenthal (search summary); no filing located",
+      "reference": "Phase 3 NCT05248386, NCT05449132, NCT05377489 (all completed); Breakthrough Therapy designation reported by Gr\u00fcnenthal (search summary); no filing located",
       "us_market_year": null,
       "on_label_indications": [
         "None yet"
@@ -25903,7 +25910,7 @@
         "year": 2022,
         "design": "RCT",
         "n": 469,
-        "finding": "Posted week-12 WOMAC pain LS-mean change -2.959 RTX vs -2.847 placebo; week 26 -2.564 vs -2.597; no p-values posted.",
+        "finding": "Published 2026-10-22 (PMID 42913877): no clinically meaningful or statistically significant benefit over placebo on the primary endpoint (WOMAC pain at week 12; 400 ng, n=234 vs placebo n=235). Registry-posted week-12 LS-mean change -2.959 RTX vs -2.847 placebo; week 26 -2.564 vs -2.597.",
         "sponsor_funded": true,
         "applications": [
           "knee-oa-intraarticular"
@@ -25915,11 +25922,12 @@
       "reimbursement": "Not approved.",
       "notes": "Gr\u00fcnenthal is private; a filing decision was expected in 2025 per its 2023 annual results, outcome not located."
     },
-    "last_reviewed": "2026-10-23",
+    "last_reviewed": "2026-12-27",
     "sources": [
       "https://clinicaltrials.gov/study/NCT05248386",
       "https://clinicaltrials.gov/study/NCT05449132",
-      "https://clinicaltrials.gov/study/NCT05377489"
+      "https://clinicaltrials.gov/study/NCT05377489",
+      "PMID:42913877"
     ],
     "pipeline": {
       "stage": "pivotal",
@@ -25928,7 +25936,7 @@
         "NCT05449132",
         "NCT05377489"
       ],
-      "expected_milestone": "Submission decision expected 2025 per sponsor; status not located"
+      "expected_milestone": "As of 2026-12-27: the published Phase 3 result for NCT05248386 (Osteoarthritis and Cartilage, online 2026-10-22, PMID 42913877) found no clinically meaningful or statistically significant benefit over placebo. No regulatory submission or company decision found."
     },
     "unverified": true
   },
@@ -26634,7 +26642,7 @@
     "composition": "Cerament biphasic ceramic premixed with vancomycin; CE-marked in Europe.",
     "regulatory": {
       "path": "De-Novo",
-      "reference": "No US authorization as of 2026-10-22. The submission was moved from 510(k) to the De Novo process on 2025-12-02 (company release); BONESUPPORT's Q3 2026 interim report (2026-10-22) says it submitted the supplemental data package FDA requested under De Novo and the dialogue is 'constructive'. FDA granted Breakthrough Device designation (bone infection). CMS's FY2027 final rule creates a code for vancomycin-eluting bone void fillers effective 2026-10-01 and would assign CERAMENT V to it only if FDA grants De Novo classification. BONESUPPORT's US portfolio page lists only CERAMENT G and CERAMENT Bone Void Filler.",
+      "reference": "No US authorization as of 2026-12-27. On 2026-12-21 BONESUPPORT said FDA had notified it that the De Novo submission cannot be positively concluded without supplemental data beyond the set submitted in September 2026; the company estimates it will submit that data in the first half of 2028 (company release). The submission was moved from 510(k) to the De Novo process in December 2025. FDA granted Breakthrough Device designation in October 2023 (bone infection). CMS's FY2027 final rule creates a code for vancomycin-eluting bone void fillers effective 2026-10-01 and would assign CERAMENT V to it only if FDA grants De Novo classification. BONESUPPORT's US portfolio page listed only CERAMENT G and CERAMENT Bone Void Filler when read on 2026-10-22.",
       "us_market_year": null,
       "on_label_indications": [
         "Proposed: adjunct to systemic antibiotics and debridement in the treatment of bone infection in extremity defects (vancomycin for gram-positive/MRSA coverage); not yet authorized in the US"
@@ -26679,7 +26687,7 @@
       "reimbursement": "Not applicable in the US.",
       "notes": "Relevant only as pipeline for the US; its vancomycin loading targets MRSA where gentamicin resistance limits Cerament G."
     },
-    "last_reviewed": "2026-10-21",
+    "last_reviewed": "2026-12-27",
     "sources": [
       "https://www.bonesupport.com/en-us/",
       "NCT03970941",
@@ -26690,11 +26698,12 @@
       "https://mfn.se/all/a/bonesupport-holding/cerament-r-v-application-in-the-u-s-transferred-to-the-de-novo-process",
       "https://mfn.se/a/bonesupport-holding/the-market-submission-for-cerament-r-v-in-the-us-will-be-a-510-k",
       "https://www.tipranks.com/news/company-announcements/bonesupport-submits-full-data-package-for-cerament-v-de-novo-to-fda",
-      "https://www.inderes.fi/en/releases/cms-finalizes-higher-payment-for-ceramentr-g-in-the-us"
+      "https://www.inderes.fi/en/releases/cms-finalizes-higher-payment-for-ceramentr-g-in-the-us",
+      "https://mfn.se/a/bonesupport-holding/cerament-r-v-de-novo-submission-update-1"
     ],
     "pipeline": {
       "stage": "under-review",
-      "expected_milestone": "FDA De Novo decision pending (no date given; supplemental data package submitted per the 2026-10-22 Q3 report).",
+      "expected_milestone": "As of 2026-12-27: supplemental data submission estimated for the first half of 2028 (company, 2026-12-21). That is the company's timing for sending data to FDA, not a decision date.",
       "trials": [
         "NCT06628115",
         "NCT03389646"

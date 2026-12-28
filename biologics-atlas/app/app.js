@@ -257,7 +257,7 @@ dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
   const companies = new Set(PRODS.map(p => companyKey(p.company)).filter(Boolean)).size;
   document.getElementById('hero-chips').innerHTML = [[PRODS.length, 'products'], [APPS.length, 'applications'], [ev, 'citations'], [ORDER.length - 1, 'regions']].map(([n, l]) => `<span class="chip"><b>${n}</b> ${l}</span>`).join('');
   document.getElementById('hero-tiles').innerHTML = [[PRODS.length, 'Products', 'tiered by application'], [pairs, 'Product uses', 'each graded I to V'], [g1, 'Level I pairings', `${Math.round(100 * g1 / pairs)}% of uses have RCT evidence`], [companies, 'Companies', 'named as current owner']].map(([v, l, d]) => `<div class="tile"><div class="lab">${l}</div><div class="val">${v}</div><div class="delta">${esc(d)}</div></div>`).join('');
-  document.getElementById('reviewed-date').textContent = META.reviewed || '';
+  document.getElementById('reviewed-date').textContent = (META.reviewed || '') + (META.updated ? ` · ${META.updated_n} entries updated ${META.updated}` : '');
 })();
 (function glance() {
   const el = document.getElementById('glance-chart');

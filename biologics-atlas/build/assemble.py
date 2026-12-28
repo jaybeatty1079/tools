@@ -38,9 +38,12 @@ if m:
             cells = [c.strip() for c in line.strip("|").split("|")]
             if len(cells) >= 2: timeline.append({"date": cells[0], "action": cells[1], "source": cells[2] if len(cells) > 2 else ""})
 
-reviewed = max([p.get("last_reviewed", "") for p in prods] + [a.get("last_reviewed", "") for a in apps] + ["2026-10-21"])
+FULL_SWEEP = "2026-10-23"  # last pass over every entry; a partial update moves only its own entries' last_reviewed
+latest = max([p.get("last_reviewed", "") for p in prods] + [a.get("last_reviewed", "") for a in apps] + [FULL_SWEEP])
 meta = {
-    "reviewed": reviewed,
+    "reviewed": FULL_SWEEP,
+    "updated": latest if latest > FULL_SWEEP else "",
+    "updated_n": sum(1 for p in prods if p.get("last_reviewed", "") > FULL_SWEEP),
     "reg_summary": summary,
     "timeline": timeline,
     "changelog": [
@@ -48,6 +51,7 @@ meta = {
         "2026-10-22: gap passes. SI-joint fusion products added, ownership and distribution fields confirmed from openFDA, SEC filings and company pages, blocked pages read directly. Corrections: map3 withdrawn 2018, Norian still sold, Optium DBM is LifeNet's, PearlMatrix PMA P240001, Infuse TLIF supplement S096, level-based fusion DRGs date from FY2025.",
         "2026-10-22: skull and craniomaxillofacial region added; market layer (company size, share where public, deal record).",
         f"2026-10-23: repository sweep. Eight category passes (DBM and allograft, cellular allografts, synthetics, growth factors and cell therapies, PRP, BMAC and adipose systems, amniotic and placental, cartilage and soft tissue, viscosupplements) added products with labeled indications, pathway, applications and graded evidence; non-bone applications (knee OA injection, cartilage defects, tendinopathy, tendon and ligament augmentation) added so those products have a home. {len(prods)} products, {len(apps)} applications in this version.",
+        "2026-12-27: partial update. Thirteen entries rechecked against primary sources (company releases, FDA's 510(k) database, ClinicalTrials.gov, PubMed, a Korean exchange filing): Hyalofast (PMA not approvable), CERAMENT V (De Novo needs more data), TG-C (second Phase 3 missed), OssDsign Catalyst (new clearance), and nine entries whose expected dates had passed. The other entries were last reviewed on 2026-10-23 or earlier.",
     ],
 }
 market_path = os.path.join(ROOT, "data/market.json")
