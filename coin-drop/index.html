@@ -227,6 +227,7 @@
   const money = (v) => '$' + Math.round(v).toLocaleString('en-US');
   const cents = (v) => '$' + v.toFixed(2);
   let scope = new URLSearchParams(location.search).get('scope') === 'company' ? 'company' : 'employee';
+  { const e = Math.round(+new URLSearchParams(location.search).get('emp')); if (e >= 1 && e <= 5000) $('emp').value = e; } // headcount sent by employer-credits
   const inputs = () => ({ employees: Math.max(1, Math.min(5000, Math.round(+$('emp').value || 1))), qualify: +$('q').value });
   const isOn = () => $('wellness').getAttribute('aria-pressed') === 'true';
   const click = () => SND.play('button', { wellness: isOn() });

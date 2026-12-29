@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What changed for employers</title>
+<meta name="description" content="Six questions, then one page: which federal benefit and payroll rules changed for a business like yours, which credits are worth a look, and what must be acted on. Every row has its number, its source and the date it was checked.">
+<link rel="icon" href="../favicon.svg?v=2" type="image/svg+xml"><link rel="icon" href="../favicon.ico?v=2" sizes="32x32"><link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<style>
+:root{
+  --bg:#000; --surface1:#110e1a; --surface2:#1a1528; --line:#29233d; --line-strong:#3a3358;
+  --fg:#efedf5; --muted:#a39cba;
+  --accent:#8366ea; --accent-strong:#6d50dd; --accent-soft:#b7a6ff; --accent-subtle:#231b52;
+  --proof:#22a85e; --proof-soft:#6fe3a3; --warning:#d9962b; --warning-bg:#3a2908;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:light){:root{
+  --bg:#f8f6fc; --surface1:#fff; --surface2:#efebf7; --line:#ddd6ea; --line-strong:#8f87a6;
+  --fg:#1b1528; --muted:#5a5370;
+  --accent:#6d50dd; --accent-soft:#4b3bb0; --accent-subtle:#f1edfd;
+  --proof:#1f9a55; --proof-soft:#15713f; --warning:#8a5a0a; --warning-bg:#fdf5e6;
+  color-scheme:light;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Archivo",system-ui,sans-serif;font-size:1.0625rem;line-height:1.6;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;accent-color:var(--accent-strong)}
+a{color:var(--accent-soft)}
+:focus-visible{outline:2px solid var(--accent-soft);outline-offset:2px}
+h1,h2,h3{margin:0;font-stretch:78%;letter-spacing:-.018em;text-wrap:balance}
+h1{font-size:clamp(2.2rem,5.6vw,3.8rem);font-weight:680;line-height:1}
+h2{font-size:clamp(1.6rem,3.2vw,2.2rem);font-weight:640;line-height:1.05}
+h3{font-size:1.25rem;font-weight:620;font-stretch:85%;line-height:1.2}
+p{margin:0}
+.wrap{max-width:820px;margin-inline:auto;padding-inline:clamp(16px,4vw,40px)}
+header{border-bottom:1px solid var(--line)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:65px;flex-wrap:wrap;padding-block:10px}
+.brand{font-weight:720;font-stretch:125%;color:var(--fg);text-decoration:none}
+.pill{display:inline-flex;align-items:center;min-height:40px;padding:9px 14px;border:1px solid var(--line);border-radius:999px;color:var(--fg);text-decoration:none;font-size:.92rem;font-weight:550}
+.hero{padding-block:clamp(36px,6vw,72px) clamp(28px,4vw,48px)}
+.lede{margin-top:18px;font-size:clamp(1.1rem,1.8vw,1.3rem);line-height:1.45;max-width:62ch}
+.sub{margin-top:10px;color:var(--muted);max-width:66ch}
+.notice{display:inline-block;margin-top:20px;padding:8px 14px;border:1px solid var(--warning);border-radius:6px;background:var(--warning-bg);color:var(--fg);font-size:.95rem;font-weight:550}
+section{padding-block:clamp(32px,5vw,56px);border-top:1px solid var(--line)}
+[hidden]{display:none!important}
+
+/* intake */
+fieldset{border:0;margin:0 0 28px;padding:0;min-width:0}
+legend,.q{display:block;padding:0;margin-bottom:8px;font-weight:620;font-size:1.05rem}
+.opt{display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 0}
+.opt input{width:22px;height:22px;flex:none;margin:0}
+input[type=number]{width:11rem;min-height:48px;padding:10px 14px;background:var(--surface1);color:var(--fg);border:1px solid var(--line-strong);border-radius:6px;font:inherit;font-size:max(1rem,1em)}
+input[type=number]:user-invalid{border-color:var(--warning);outline:2px solid var(--warning)}
+.help{margin-top:6px;font-size:.9rem;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:12px 22px;border-radius:6px;background:var(--accent-strong);border:1px solid var(--accent-strong);color:#fff;font:inherit;font-weight:600;font-size:1rem;text-decoration:none;cursor:pointer}
+@media(hover:hover){.btn:hover{filter:brightness(1.12)}}
+
+/* result rows */
+.count{color:var(--muted);font-size:.95rem;margin-top:6px}
+.card{margin-top:20px;padding:20px;border:1px solid var(--line);border-left:6px solid var(--line-strong);border-radius:10px;background:var(--surface1)}
+.card.look{border-left-color:var(--proof)} .card.changed{border-left-color:var(--accent)} .card.must{border-left-color:var(--warning)}
+.card header{border:0;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
+.cite{color:var(--muted);font-size:.9rem}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.85rem;font-weight:600;border:1px solid var(--proof-soft);color:var(--proof-soft)}
+.tag.may{border-color:var(--warning);color:var(--warning)}
+.card p{margin-top:10px}
+.years{display:grid;gap:12px;margin-top:14px}
+@media(min-width:640px){.years{grid-template-columns:1fr 1fr}}
+.years div{padding:12px;border-radius:8px;background:var(--surface2)}
+.lab{display:block;font-size:.8rem;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.meta{font-size:.9rem;color:var(--muted)}
+.stale{color:var(--warning);font-weight:600}
+blockquote{margin:20px 0 0;padding:14px 18px;border-left:3px solid var(--accent);background:var(--surface1);border-radius:0 8px 8px 0;font-size:.97rem}
+table{width:100%;border-collapse:collapse;margin-top:16px;font-size:.97rem}
+th,td{text-align:left;padding:10px 8px;border-top:1px solid var(--line);vertical-align:top}
+th{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+
+/* one dollar, three ways */
+.ways{display:grid;gap:22px;margin-top:24px}
+.way b{display:block;font-size:1.05rem}
+.bar{height:26px;margin-top:6px;border-radius:5px;min-width:6px}
+.way.ded .bar{background:var(--warning)} .way.cre .bar{background:var(--proof)} .way.exc .bar{background:var(--accent)}
+.way.ded b{color:var(--warning)} .way.cre b{color:var(--proof-soft)} .way.exc b{color:var(--accent-soft)}
+.way p{margin-top:6px;font-size:.95rem;color:var(--muted)}
+
+.plan{border:1px solid var(--line-strong);border-radius:12px;padding:22px;background:var(--surface2)}
+.ask{display:grid;gap:16px;justify-items:start}
+footer{border-top:1px solid var(--line);padding-block:28px 48px;color:var(--muted);font-size:.9rem}
+
+/* A CPA may print this: black on white, no intake, no buttons. */
+@media print{
+  :root{--bg:#fff;--surface1:#fff;--surface2:#fff;--fg:#000;--muted:#333;--line:#999;--line-strong:#000;--accent:#000;--accent-soft:#000;--proof:#000;--proof-soft:#000;--warning:#000;--warning-bg:#fff}
+  body>header,#intake,.btn{display:none}
+  .card,.way{break-inside:avoid}
+  a{text-decoration:none}
+  a[href^="http"]::after{content:" (" attr(href) ")";font-size:.8rem;word-break:break-all}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap"><nav>
+  <a class="brand" href="https://www.jaybeatty.com">Jay Beatty</a>
+  <a class="pill" href="../">All tools</a>
+</nav></div></header>
+
+<main>
+<div class="wrap hero">
+  <h1>What changed for employers, and what is worth a look</h1>
+  <p class="lede">Six questions about the business. Then one page: the federal benefit and payroll rules that changed for a business like yours, the credits worth a serious look, and what must be acted on.</p>
+  <p class="sub">Every row shows its number with the year, a link to the IRS or the law, and the date it was checked. Nothing you enter is stored or sent. Your answers live in the page address, so the link you share carries them.</p>
+  <p class="notice">Information for a conversation with your CPA, not advice. Federal only.</p>
+</div>
+
+<section id="intake" aria-labelledby="hIntake"><div class="wrap">
+  <h2 id="hIntake">Six questions</h2>
+  <form method="get" action="./" id="form" style="margin-top:24px">
+    <input type="hidden" name="k" id="k" disabled>
+
+    <div style="margin-bottom:28px">
+      <label class="q" for="w">1. How many W-2 employees?</label>
+      <input type="number" id="w" name="w" min="1" max="1000000" step="1" inputmode="numeric" required aria-describedby="wHelp">
+      <p class="help" id="wHelp">A whole number. Count employees on payroll, not contractors.</p>
+    </div>
+
+    <fieldset><legend>2. Do any employees receive tips?</legend>
+      <div class="opt"><input type="radio" name="tips" id="t0" value="no" checked><label for="t0">No</label></div>
+      <div class="opt"><input type="radio" name="tips" id="t1" value="food"><label for="t1">Yes, food or beverage</label></div>
+      <div class="opt"><input type="radio" name="tips" id="t2" value="beauty"><label for="t2">Yes, barber, hair, nail, esthetics or spa</label></div>
+      <div class="opt"><input type="radio" name="tips" id="t3" value="other"><label for="t3">Yes, other</label></div>
+    </fieldset>
+
+    <fieldset><legend>3. Do you pay overtime?</legend>
+      <div class="opt"><input type="radio" name="ot" id="o1" value="yes"><label for="o1">Yes</label></div>
+      <div class="opt"><input type="radio" name="ot" id="o0" value="no" checked><label for="o0">No</label></div>
+    </fieldset>
+
+    <fieldset><legend>4. Do you pay independent contractors?</legend>
+      <div class="opt"><input type="radio" name="c" id="c1" value="yes"><label for="c1">Yes</label></div>
+      <div class="opt"><input type="radio" name="c" id="c0" value="no" checked><label for="c0">No</label></div>
+    </fieldset>
+
+    <fieldset><legend>5. What retirement plan do you have today?</legend>
+      <div class="opt"><input type="radio" name="ret" id="r0" value="none" checked><label for="r0">None</label></div>
+      <div class="opt"><input type="radio" name="ret" id="r1" value="noauto"><label for="r1">401(k), 403(b) or governmental 457, without automatic enrollment</label></div>
+      <div class="opt"><input type="radio" name="ret" id="r2" value="auto"><label for="r2">401(k), 403(b) or governmental 457, with automatic enrollment</label></div>
+      <div class="opt"><input type="radio" name="ret" id="r3" value="sep"><label for="r3">SEP or SIMPLE IRA</label></div>
+      <div class="opt"><input type="radio" name="ret" id="r4" value="notsure"><label for="r4">Not sure</label></div>
+    </fieldset>
+
+    <fieldset><legend>6. Which of these do you offer? Tick all that apply, or none.</legend>
+      <div class="opt"><input type="checkbox" name="b" id="b1" value="hsa"><label for="b1">HSA or an HSA-eligible health plan</label></div>
+      <div class="opt"><input type="checkbox" name="b" id="b2" value="fsa"><label for="b2">Health FSA</label></div>
+      <div class="opt"><input type="checkbox" name="b" id="b3" value="dcfsa"><label for="b3">Dependent care FSA</label></div>
+      <div class="opt"><input type="checkbox" name="b" id="b4" value="edu"><label for="b4">Tuition or student loan help</label></div>
+      <div class="opt"><input type="checkbox" name="b" id="b5" value="commuter"><label for="b5">Commuter or parking benefit</label></div>
+    </fieldset>
+
+    <button class="btn" type="submit">Show my page</button>
+  </form>
+</div></section>
+
+<div id="results" hidden>
+  <section aria-labelledby="hChanged"><div class="wrap">
+    <h2 id="hChanged" tabindex="-1">1. What changed in what you already run</h2>
+    <p class="count" id="nChanged"></p>
+    <div id="changed"></div>
+  </div></section>
+
+  <section aria-labelledby="hLook"><div class="wrap">
+    <h2 id="hLook">2. Worth a look</h2>
+    <p class="count" id="nLook"></p>
+    <div id="look"></div>
+    <blockquote><b>How "Worth a look" is ordered.</b> 1. Fit: what you qualify for on your answers comes first, then what you may qualify for. What does not fit is not shown. 2. Size: larger credits first. 3. Effort: when size is equal, the easier one first. Nobody pays to be on this list. The other two sections are not ranked; they appear whenever they apply. The Section 125 plan offered by the person who built this page is not on this list. It is shown separately, below, and labeled.</blockquote>
+    <p class="sub" style="margin-top:16px">The credits in this section reduce income tax. If the organization is tax-exempt or a government body, ask your CPA whether any of them applies.</p>
+    <p class="sub" id="wotc"></p>
+  </div></section>
+
+  <section aria-labelledby="hMust"><div class="wrap">
+    <h2 id="hMust">3. Must act on</h2>
+    <p class="count" id="nMust"></p>
+    <div id="must"></div>
+    <h3 style="margin-top:36px">Numbers for the year</h3>
+    <table><thead><tr><th scope="col">Number</th><th scope="col">2026</th><th scope="col">2027</th></tr></thead><tbody id="strip"></tbody></table>
+    <p class="meta" id="stripMeta" style="margin-top:10px"></p>
+  </div></section>
+
+  <section aria-labelledby="hWays"><div class="wrap">
+    <h2 id="hWays">One dollar, three ways</h2>
+    <p class="sub">The rows above save tax in three different ways. Here is the same $1,000 under each, with the tax it saves at example rates.</p>
+    <div class="ways">
+      <div class="way ded"><b>Deduction: about $210 saved</b><div class="bar" style="width:21%"></div>
+        <p>It lowers taxable income, so it is worth $1,000 times the tax rate. Most ordinary business costs work this way, wages and benefit costs included.</p></div>
+      <div class="way cre"><b>Credit: $1,000 saved</b><div class="bar" style="width:100%"></div>
+        <p>It comes straight off the tax bill. On this page: the child care, paid leave, retirement startup, automatic enrollment and tip credits.</p></div>
+      <div class="way exc"><b>Pre-tax exclusion: about $373 saved, shared by employee and employer</b><div class="bar" style="width:37.3%"></div>
+        <p>It is never counted as wages, so the employee pays no income tax on it and usually neither side pays payroll tax. On this page: HSA, health FSA, dependent care, educational assistance and commuter benefits. The Trump account contribution is excluded from income tax only.</p></div>
+    </div>
+    <p class="meta" style="margin-top:18px">Example rates, not yours: 21% business income tax, 22% employee income tax, and 7.65% Social Security and Medicare tax on each side. State tax is left out.</p>
+  </div></section>
+
+  <section id="planSec" aria-labelledby="hPlan" hidden><div class="wrap"><div class="plan">
+    <p class="lab">Not part of the results above</p>
+    <h2 id="hPlan" style="margin-top:6px">From the person who built this page: a Section 125 wellness plan</h2>
+    <p style="margin-top:12px">This is a program Jay Beatty offers. It was not ranked above. It is shown to businesses with 10 or more W-2 employees, and you told us <span id="planN"></span>.</p>
+    <p style="margin-top:16px" id="planDemo" hidden><a class="btn" id="planLink" href="#">See how it works for a company of&nbsp;<span id="planN2"></span></a></p>
+    <p style="margin-top:16px">To talk it through: <span class="contactLine"></span></p>
+  </div></div></section>
+
+  <section aria-labelledby="hAsk"><div class="wrap ask">
+    <h2 id="hAsk">Send this page to your CPA or insurance agent</h2>
+    <p class="sub" style="margin:0">The button opens an email that holds the link to this page. Your answers ride in the link, so they see what you see.</p>
+    <a class="btn" id="send" href="#">Email this page</a>
+    <p class="meta">Built by <span class="contactLine"></span></p>
+  </div></section>
+</div>
+</main>
+
+<footer><div class="wrap">Information, not tax or legal advice. Federal rules only; state rules and state tax are not covered. Several rows rest on proposed rules and can change. Confirm every number at its source before acting.</div></footer>
+
+<script type="module">
+import { parse, results, daysSince } from './logic.js';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const a = parse(location.search);
+const kRaw = new URLSearchParams(location.search).get('k');
+const k = kRaw === '1' || kRaw === '2' ? kRaw : '';
+if (k) { $('k').value = k; $('k').disabled = false; } // the follow-up code survives a change of answers
+
+if (a) {
+  // Put the answers back into the form so they can be changed.
+  $('w').value = a.w;
+  for (const [name, v] of [['tips', a.tips], ['ot', a.ot ? 'yes' : 'no'], ['c', a.c ? 'yes' : 'no'], ['ret', a.ret]])
+    document.querySelector(`input[name="${name}"][value="${v}"]`).checked = true;
+  for (const v of a.b) document.querySelector(`input[name="b"][value="${v}"]`).checked = true;
+
+  const rules = await (await fetch('rules.json')).json();
+  const R = results(rules, a), today = new Date();
+  const links = list => list.map(s => `<a href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a>`).join(' · ');
+  const checked = iso => `Checked ${esc(iso)}.` + (daysSince(iso, today) > rules.stale_days ? ' <span class="stale">Checked over 90 days ago. Confirm at the source.</span>' : '');
+  const ask = a.ret === 'notsure' ? ' Ask your plan provider whether this applies to your plan.' : '';
+
+  const card = r => {
+    let tag = '', extra = '';
+    if (r.section === 'look') tag = r.fit === 'qualifies'
+      ? '<span class="tag">Qualifies on what you told us</span>'
+      : `<span class="tag may">May qualify</span>`;
+    if (r.section === 'look' && r.fit === 'may') extra += `<p class="meta">Why "may": ${esc(r.why)}</p>`;
+    if (r.note) extra += `<p>${esc(r.note)}</p>`;
+    if (r.due) { // row 19 reads "was due" once its date passes
+      const due = a.ret === 'sep' ? r.due_sep : r.due, past = today > new Date(due + 'T23:59:59');
+      extra += `<p><b>${past ? 'Was due' : 'Due'} ${new Date(due + 'T12:00:00').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</b>${a.ret === 'sep' ? ', the date for SEP and SIMPLE IRAs' : ', the date for most plans'}.</p>`;
+    }
+    const must = r.id === 18 || r.id === 19 ? ask : '';
+    return `<article class="card ${r.section}">
+      <header><h3>${esc(r.name)}</h3><span class="cite">${esc(r.cite)}</span>${tag}</header>
+      <p><span class="lab">What changed</span>${esc(r.changed)}</p>${extra}
+      <div class="years"><div><span class="lab">2026</span>${esc(r.n2026)}</div><div><span class="lab">2027</span>${esc(r.n2027)}</div></div>
+      <p><span class="lab">Do this</span>${esc(r.action)}${must}</p>
+      <p class="meta">Source: ${links(r.sources)}. ${checked(r.checked)}</p>
+    </article>`;
+  };
+  const fill = (id, rows, none) => {
+    $(id).innerHTML = rows.map(card).join('');
+    $('n' + id[0].toUpperCase() + id.slice(1)).textContent = rows.length ? `${rows.length} ${rows.length === 1 ? 'applies' : 'apply'} to your answers.` : none;
+  };
+  fill('changed', R.changed, 'Nothing here: you ticked none of the five programs in question 6.');
+  fill('look', R.look, 'Nothing fits your answers.');
+  fill('must', R.must, 'Nothing here on your answers. The numbers below still apply to every employer.');
+
+  $('strip').innerHTML = rules.strip.map(s => `<tr><th scope="row" style="text-transform:none;letter-spacing:0;font-size:inherit;color:inherit;font-weight:500">${esc(s.name)}</th><td>${esc(s.n2026)}</td><td>${esc(s.n2027)}</td></tr>`).join('');
+  $('stripMeta').innerHTML = `Source: ${links(rules.strip_sources)}. ${checked(rules.strip_checked)}`;
+  $('wotc').innerHTML = `${esc(rules.wotc.text)} Source: ${links([rules.wotc.source])}. ${checked(rules.wotc.checked)}`;
+
+  const C = rules.contact, ref = k ? ` (ref ${k})` : '';
+  const contact = `${esc(C.name)}, <a href="mailto:${esc(C.email)}?subject=${encodeURIComponent('Employer credits page' + ref)}">${esc(C.email)}</a>, <a href="tel:${esc(C.phone.replace(/\D/g, ''))}">${esc(C.phone)}</a>`;
+  document.querySelectorAll('.contactLine').forEach(el => { el.innerHTML = contact; });
+
+  if (R.plan) {
+    $('planSec').hidden = false;
+    $('planN').textContent = $('planN2').textContent = a.w.toLocaleString('en-US');
+    const demo = rules.codes[k]; // no code: the contact only, no demonstration
+    if (demo) { $('planDemo').hidden = false; $('planLink').href = `../${demo}/?scope=company&emp=${Math.min(a.w, 5000)}`; }
+  }
+
+  $('send').href = 'mailto:?subject=' + encodeURIComponent('Employer benefit and payroll changes for our business' + ref)
+    + '&body=' + encodeURIComponent('This page lists the federal benefit and payroll changes that apply to our business, with the source for each. Can we go through it?\n\n' + location.href);
+
+  $('results').hidden = false;
+  $('hChanged').focus({ preventScroll: true });
+  $('results').scrollIntoView();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+{
+  "_note": "The whole rule table for the page. A recheck edits this file only. Source of record: vault note 'Employer credits and changes table 2026-12-26'. Tier 2 rows (7, 8, 14, 15, 20, 21) stay in that note and are not shown.",
+  "fit": { "min_w2": 10 },
+  "codes": { "1": "coin-drop", "2": "aca-fountain" },
+  "contact": { "name": "Jay Beatty", "email": "jay@jaybeatty.com", "phone": "805.218.4663" },
+  "stale_days": 90,
+  "rows": [
+    {
+      "id": 1, "section": "look", "name": "Child care credit", "cite": "§45F",
+      "changed": "The credit is bigger for spending after December 31, 2025, and care contracted through an intermediary or a jointly run facility now counts.",
+      "n2026": "40% of qualified spending (50% for a small business: five-year average gross receipts of $32 million or less), plus 10% of referral spending. Cap $500,000 ($600,000 small).",
+      "n2027": "Same rates. Cap $515,943.67 ($619,132.40 small).",
+      "action": "If you pay for a child care facility, contracted care or a referral service, or would start, ask your CPA about Form 8882.",
+      "sources": [{ "label": "IRS: employer-provided child care credit, 2026 and later", "url": "https://www.irs.gov/businesses/small-businesses-self-employed/employer-provided-child-care-credit-tax-year-2026-and-later" }],
+      "checked": "2026-12-26", "fit": "may", "why": "Your gross receipts set the rate and the cap.", "size": "large", "effort": "high"
+    },
+    {
+      "id": 2, "section": "look", "name": "Trump account employer contribution", "cite": "§128, §530A",
+      "changed": "New for tax years after 2025: an employer can contribute to employees' Trump accounts under a separate written plan. No deposits before July 4, 2026.",
+      "n2026": "$2,500 per employee per year (not per child).",
+      "n2027": "$2,500 per employee per year.",
+      "note": "The contribution is free of income tax but still counts as wages for Social Security, Medicare and federal unemployment tax, under proposed rules.",
+      "action": "Adopt a separate written plan, follow the notice and nondiscrimination rules, and report it on Form W-2, box 12, code TA.",
+      "sources": [
+        { "label": "IRS: proposed rules, Internal Revenue Bulletin 2026-37", "url": "https://www.irs.gov/irb/2026-37_irb" },
+        { "label": "IRS: Form W-2 instructions", "url": "https://www.irs.gov/instructions/iw2w3" }
+      ],
+      "checked": "2026-12-26", "fit": "qualifies", "size": "medium", "effort": "medium"
+    },
+    {
+      "id": 3, "section": "look", "name": "Paid family and medical leave credit", "cite": "§45S",
+      "changed": "Made permanent. For tax years after 2025 it can be figured on insurance premiums, and a six-month service option was added.",
+      "n2026": "12.5% to 25% of wages paid on leave, or of premiums, for up to 12 weeks. The employee's prior-year pay must be $96,000 or less.",
+      "n2027": "Same rates. Confirm the 2027 pay limit at the source.",
+      "action": "It needs a written policy giving at least 2 weeks of leave at 50% of pay or more. Leave that a state requires earns no credit. Ask your CPA about Form 8994.",
+      "sources": [{ "label": "IRS: Form 8994 instructions", "url": "https://www.irs.gov/instructions/i8994" }],
+      "checked": "2026-12-26", "fit": "may", "why": "It depends on your written policy and each employee's prior-year pay.", "size": "medium", "effort": "medium"
+    },
+    {
+      "id": 4, "section": "look", "name": "Retirement plan startup credit", "cite": "§45E",
+      "changed": "SECURE 2.0 terms, in place for tax years after 2022.",
+      "n2026": "Startup costs: 100% (1 to 50 employees) or 50% (51 to 100), up to $5,000 a year for 3 years. Plus up to $1,000 per employee of employer contributions for 5 years, stepping down each year.",
+      "n2027": "Same.",
+      "action": "If you start a plan, ask your CPA about Form 8881, Part I.",
+      "sources": [{ "label": "IRS: Form 8881 instructions", "url": "https://www.irs.gov/instructions/i8881" }],
+      "checked": "2026-12-26", "fit": "may", "why": "It depends on whether the business had a plan in the prior three years.", "size": "large", "effort": "medium"
+    },
+    {
+      "id": 5, "section": "look", "name": "Automatic enrollment credit", "cite": "§45T",
+      "changed": "No recent change.",
+      "n2026": "$500 a year for 3 years.",
+      "n2027": "Same.",
+      "action": "Add automatic enrollment to a new or existing plan, and ask your CPA about Form 8881, Part II.",
+      "sources": [{ "label": "IRS: Form 8881 instructions", "url": "https://www.irs.gov/instructions/i8881" }],
+      "checked": "2026-12-26", "fit": "qualifies", "size": "small", "effort": "low"
+    },
+    {
+      "id": 6, "section": "look", "name": "FICA tip credit", "cite": "§45B",
+      "changed": "Extended to barbering, hair, nail, esthetics and spa businesses for tax years after 2024.",
+      "n2026": "The employer's Social Security and Medicare tax on tips above the wage floor ($5.15 for food and beverage, $7.25 for beauty services).",
+      "n2027": "Same.",
+      "action": "Ask your CPA about Form 8846.",
+      "sources": [{ "label": "IRS: Form 8846 instructions", "url": "https://www.irs.gov/instructions/i8846" }],
+      "checked": "2026-12-26", "fit": "qualifies", "size": "medium", "effort": "low"
+    },
+    {
+      "id": 9, "section": "changed", "name": "Health savings account (HSA)", "cite": "§223",
+      "changed": "Telehealth before the deductible is permanent. From 2026, bronze and catastrophic Exchange plans count as HSA-eligible (individual coverage, not group plans generally), and direct primary care up to $150 a month ($300 family) no longer disqualifies.",
+      "n2026": "Contribution limit $4,400 self, $8,750 family. Deductible at least $1,700 / $3,400. Out-of-pocket cap $8,500 / $17,000.",
+      "n2027": "Limit $4,500 / $9,000. Deductible $1,750 / $3,500. Cap $8,700 / $17,400.",
+      "action": "Update payroll limits and plan design, and tell employees.",
+      "sources": [
+        { "label": "IRS: 2026 limits, Bulletin 2025-21", "url": "https://www.irs.gov/irb/2025-21_irb" },
+        { "label": "IRS: 2027 limits, Bulletin 2026-25", "url": "https://www.irs.gov/irb/2026-25_irb" },
+        { "label": "IRS: Notice 2026-5", "url": "https://www.irs.gov/pub/irs-drop/n-26-05.pdf" }
+      ],
+      "checked": "2026-12-26"
+    },
+    {
+      "id": 10, "section": "changed", "name": "Health FSA", "cite": "§125(i)",
+      "changed": "The limit is indexed each year.",
+      "n2026": "$3,400; carryover $680.",
+      "n2027": "$3,500; carryover $700.",
+      "action": "Update the plan limit and payroll.",
+      "sources": [
+        { "label": "IRS: Rev. Proc. 2025-32 (2026)", "url": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" },
+        { "label": "IRS: Rev. Proc. 2026-35 (2027)", "url": "https://www.irs.gov/irb/2026-48_irb" }
+      ],
+      "checked": "2026-12-26"
+    },
+    {
+      "id": 11, "section": "changed", "name": "Dependent care FSA", "cite": "§129",
+      "changed": "The limit rose from $5,000 for tax years after December 31, 2025. It is not indexed.",
+      "n2026": "$7,500 ($3,750 married filing separately).",
+      "n2027": "Same.",
+      "action": "Amend the plan to adopt the new limit, and rerun nondiscrimination testing.",
+      "sources": [{ "label": "Public Law 119-21", "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm" }],
+      "checked": "2026-12-26"
+    },
+    {
+      "id": 12, "section": "changed", "name": "Educational assistance", "cite": "§127",
+      "changed": "Student loan payments are now a permanent part of it, and the limit is indexed after 2026.",
+      "n2026": "$5,250.",
+      "n2027": "$5,400.",
+      "action": "Confirm the written plan covers student loans and the new limit.",
+      "sources": [
+        { "label": "Public Law 119-21", "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm" },
+        { "label": "IRS: Rev. Proc. 2026-35 (2027)", "url": "https://www.irs.gov/irb/2026-48_irb" }
+      ],
+      "checked": "2026-12-26"
+    },
+    {
+      "id": 13, "section": "changed", "name": "Commuter and parking benefit", "cite": "§132(f)",
+      "changed": "The limits are indexed. The bicycle benefit is repealed from 2026.",
+      "n2026": "$340 a month transit, $340 a month parking.",
+      "n2027": "$350 and $350.",
+      "action": "Update the limits, and tax any bicycle reimbursement as wages.",
+      "sources": [
+        { "label": "IRS: Rev. Proc. 2025-32 (2026)", "url": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" },
+        { "label": "IRS: Rev. Proc. 2026-35 (2027)", "url": "https://www.irs.gov/irb/2026-48_irb" }
+      ],
+      "checked": "2026-12-26"
+    },
+    {
+      "id": 16, "section": "must", "name": "Tips and overtime on the W-2", "cite": "P.L. 119-21 §§70201, 70202",
+      "changed": "From 2026 the W-2 must show cash tips with a tipped-occupation code (code TP, box 14b) and qualified overtime (box 12, code TT, the required premium only). Penalty relief covered 2025 only.",
+      "n2026": "Required.",
+      "n2027": "Required.",
+      "action": "Set payroll up to track tips and overtime separately.",
+      "sources": [
+        { "label": "IRS: Form W-2 instructions", "url": "https://www.irs.gov/pub/irs-pdf/iw2w3.pdf" },
+        { "label": "IRS: overtime fact sheet", "url": "https://www.irs.gov/pub/taxpros/fs-2026-13.pdf" }
+      ],
+      "checked": "2026-12-26"
+    },
+    {
+      "id": 17, "section": "must", "name": "1099 reporting threshold", "cite": "§6041",
+      "changed": "$600 became $2,000 for payments after 2025, and it is indexed from 2027.",
+      "n2026": "$2,000.",
+      "n2027": "$2,100.",
+      "action": "Update the threshold, and keep collecting W-9s.",
+      "sources": [{ "label": "IRS: Publication 15", "url": "https://www.irs.gov/pub/irs-pdf/p15.pdf" }],
+      "checked": "2026-12-26"
+    },
+    {
+      "id": 18, "section": "must", "name": "Roth catch-up contributions", "cite": "§414(v)(7)",
+      "changed": "Catch-up contributions by higher earners must be Roth. In force for 2026 on a good-faith basis; final rules apply from 2027. It does not apply to SIMPLE or SEP plans.",
+      "n2026": "Applies to staff with prior-year FICA wages over $150,000.",
+      "n2027": "Over $155,000.",
+      "action": "Flag affected staff and code their catch-ups as Roth.",
+      "sources": [{ "label": "Federal Register: final rules", "url": "https://www.govinfo.gov/content/pkg/FR-2025-09-16/html/2025-17865.htm" }],
+      "checked": "2026-12-26"
+    },
+    {
+      "id": 19, "section": "must", "name": "Plan amendment deadline", "cite": "SECURE 2.0 §501, Notice 2024-2",
+      "changed": "Amendments for the optional SECURE and SECURE 2.0 provisions a plan has put into use are due. Required provisions come later.",
+      "n2026": "December 31, 2026 for most plans. December 31, 2028 for collectively bargained plans. December 31, 2029 for governmental plans and public-school 403(b) plans.",
+      "n2027": "December 31, 2027 for IRAs, SEPs and SIMPLE IRAs.",
+      "due": "2026-12-31", "due_sep": "2027-12-31",
+      "action": "Sign the plan provider's amendment.",
+      "sources": [
+        { "label": "IRS: Notice 2024-2", "url": "https://www.irs.gov/irb/2024-02_IRB" },
+        { "label": "IRS: Notice 2026-9", "url": "https://www.irs.gov/irb/2026-07_IRB" }
+      ],
+      "checked": "2026-12-26"
+    }
+  ],
+  "strip": [
+    { "name": "Social Security wage base", "n2026": "$184,500", "n2027": "$192,300" },
+    { "name": "Employer FICA rate", "n2026": "6.2% + 1.45% Medicare", "n2027": "Same" },
+    { "name": "401(k) deferral", "n2026": "$24,500", "n2027": "$25,500" },
+    { "name": "Catch-up, age 50 and over", "n2026": "$8,000", "n2027": "$8,500" },
+    { "name": "Catch-up, ages 60 to 63", "n2026": "$11,250", "n2027": "$11,750" },
+    { "name": "SIMPLE deferral", "n2026": "$17,000", "n2027": "$17,500" }
+  ],
+  "strip_sources": [
+    { "label": "IRS: Publication 15", "url": "https://www.irs.gov/pub/irs-pdf/p15.pdf" },
+    { "label": "IRS: Notice 2025-67 (2026)", "url": "https://www.irs.gov/pub/irs-drop/n-25-67.pdf" },
+    { "label": "IRS: Notice 2026-66 (2027)", "url": "https://www.irs.gov/pub/irs-drop/n-26-66.pdf" }
+  ],
+  "strip_checked": "2026-12-26",
+  "wotc": {
+    "text": "The Work Opportunity Tax Credit is not on this list. It ended for people who start work after December 31, 2025.",
+    "source": { "label": "IRS: Work Opportunity Tax Credit", "url": "https://www.irs.gov/businesses/small-businesses-self-employed/work-opportunity-tax-credit" },
+    "checked": "2026-12-29"
+  }
+}
