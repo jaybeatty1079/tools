@@ -70,11 +70,10 @@ input:focus,select:focus{border-color:var(--accent)}
 .row dd{margin:0}
 .row ul{margin:0;padding-left:20px}
 .scorebox{margin-top:32px;display:grid;gap:20px;border-top:1px solid var(--line);padding-top:16px}
-@media(min-width:700px){.scorebox{grid-template-columns:200px 1fr}}
+@media(min-width:700px){.scorebox{grid-template-columns:200px minmax(0,1fr)}}
 .scorebox .v{font-size:clamp(3rem,6vw,4.4rem);font-weight:720;font-stretch:70%;line-height:.95;color:var(--proof-soft)}
 .scorebox .v small{font-size:1rem;font-stretch:100%;font-weight:400;color:var(--muted)}
-.bands{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px;padding:0;list-style:none}
-@media(min-width:700px){.bands{grid-template-columns:repeat(10,1fr)}}
+.bands{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px;padding:0;list-style:none}
 .bands li{border:1px solid var(--line);border-radius:6px;padding:6px 4px;text-align:center;font-size:.85rem;color:var(--muted);line-height:1.3}
 .bands li b{display:block;color:var(--fg);font-weight:600}
 .bands li.on{border-color:var(--proof-soft);color:var(--fg)}
