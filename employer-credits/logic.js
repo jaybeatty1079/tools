@@ -5,6 +5,18 @@ const TIPS = ['no', 'food', 'beauty', 'other'];
 const RET = ['none', 'noauto', 'auto', 'sep', 'notsure'];
 const BEN = ['hsa', 'fsa', 'dcfsa', 'edu', 'commuter'];
 const has401k = r => r === 'noauto' || r === 'auto';
+// 50 states and DC, in the order the page lists them.
+export const STATES = {
+  AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado',
+  CT: 'Connecticut', DE: 'Delaware', DC: 'District of Columbia', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii',
+  ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky',
+  LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota',
+  MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire',
+  NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio',
+  OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota',
+  TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington',
+  WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming',
+};
 
 // Row id -> does it show for these answers. Rows 1 to 3 are open to any employer.
 const SHOWS = {
@@ -40,6 +52,7 @@ export function parse(search) {
     c: p.get('c') === 'yes',
     ret: pick(p.get('ret'), RET),
     b: p.getAll('b').filter(v => BEN.includes(v)),
+    s: Object.keys(STATES).filter(c => p.getAll('s').includes(c)), // known codes only, page order, no repeats
     k: k === '1' || k === '2' ? k : '',
   };
 }
@@ -51,6 +64,23 @@ export function results(rules, a) {
   const look = of('look').sort((x, y) =>
     RANK[x.fit] - RANK[y.fit] || RANK[x.size] - RANK[y.size] || EFFORT[x.effort] - EFFORT[y.effort]);
   return { changed: of('changed'), look, must: of('must'), plan: a.w >= rules.fit.min_w2 };
+}
+
+// State layer: what states.json holds for each ticked state, cut down to the answers.
+// A ticked state with nothing to show goes in `none`; the page says it was not cleared, not that it has no rule.
+export function stateResults(st, a) {
+  const ownPlan = has401k(a.ret) || a.ret === 'sep';
+  const shown = [], none = [];
+  for (const code of a.s) {
+    const s = st.states[code] || {};
+    // The headcount is for the whole business, so it can only rule a state's threshold out, never in.
+    const ret = s.ret && a.w >= s.ret.min ? { ...s.ret, exempt: ownPlan } : null;
+    const lines = s.tax ? ['hsa', 'dcfsa'].filter(b => a.b.includes(b) && s.tax[b]).map(b => s.tax[b]) : [];
+    const tax = lines.length ? { lines, sources: s.tax.sources } : null;
+    if (ret || s.leave || tax) shown.push({ code, name: STATES[code], ret, leave: s.leave || null, tax });
+    else none.push(STATES[code]);
+  }
+  return { shown, none };
 }
 
 export const daysSince = (iso, now = new Date()) => Math.round((now - new Date(iso + 'T00:00:00')) / 864e5);

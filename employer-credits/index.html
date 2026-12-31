@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What changed for employers</title>
-<meta name="description" content="Six questions, then one page: which federal benefit and payroll rules changed for a business like yours, which credits are worth a look, and what must be acted on. Every row has its number, its source and the date it was checked.">
+<meta name="description" content="Seven questions, then one page: which federal benefit and payroll rules changed for a business like yours, which credits are worth a look, what must be acted on, and three state rules for the states you work in. Every row has its number, its source and the date it was checked.">
 <link rel="icon" href="../favicon.svg?v=2" type="image/svg+xml"><link rel="icon" href="../favicon.ico?v=2" sizes="32x32"><link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -52,6 +52,7 @@ legend,.q{display:block;padding:0;margin-bottom:8px;font-weight:620;font-size:1.
 .opt input{width:22px;height:22px;flex:none;margin:0}
 input[type=number]{width:11rem;min-height:48px;padding:10px 14px;background:var(--surface1);color:var(--fg);border:1px solid var(--line-strong);border-radius:6px;font:inherit;font-size:max(1rem,1em)}
 input[type=number]:user-invalid{border-color:var(--warning);outline:2px solid var(--warning)}
+.states{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 14px}
 .help{margin-top:6px;font-size:.9rem;color:var(--muted)}
 .btn{display:inline-flex;align-items:center;min-height:48px;padding:12px 22px;border-radius:6px;background:var(--accent-strong);border:1px solid var(--accent-strong);color:#fff;font:inherit;font-weight:600;font-size:1rem;text-decoration:none;cursor:pointer}
 @media(hover:hover){.btn:hover{filter:brightness(1.12)}}
@@ -64,6 +65,8 @@ input[type=number]:user-invalid{border-color:var(--warning);outline:2px solid va
 .cite{color:var(--muted);font-size:.9rem}
 .tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.85rem;font-weight:600;border:1px solid var(--proof-soft);color:var(--proof-soft)}
 .tag.may{border-color:var(--warning);color:var(--warning)}
+.card.state{border-left-color:var(--accent-soft)}
+.sb{margin-top:16px;padding-top:6px;border-top:1px solid var(--line)}
 .card p{margin-top:10px}
 .years{display:grid;gap:12px;margin-top:14px}
 @media(min-width:640px){.years{grid-template-columns:1fr 1fr}}
@@ -107,13 +110,13 @@ footer{border-top:1px solid var(--line);padding-block:28px 48px;color:var(--mute
 <main>
 <div class="wrap hero">
   <h1>What changed for employers, and what is worth a look</h1>
-  <p class="lede">Six questions about the business. Then one page: the federal benefit and payroll rules that changed for a business like yours, the credits worth a serious look, and what must be acted on.</p>
+  <p class="lede">Seven questions about the business. Then one page: the federal benefit and payroll rules that changed for a business like yours, the credits worth a serious look, and what must be acted on. Tick your states and it adds three state rules for each.</p>
   <p class="sub">Every row shows its number with the year, a link to the IRS or the law, and the date it was checked. Nothing you enter is stored or sent. Your answers live in the page address, so the link you share carries them.</p>
-  <p class="notice">Information for a conversation with your CPA, not advice. Federal only.</p>
+  <p class="notice">Information for a conversation with your CPA, not advice. Federal rules, plus three state rules for the states you tick.</p>
 </div>
 
 <section id="intake" aria-labelledby="hIntake"><div class="wrap">
-  <h2 id="hIntake">Six questions</h2>
+  <h2 id="hIntake">Seven questions</h2>
   <form method="get" action="./" id="form" style="margin-top:24px">
     <input type="hidden" name="k" id="k" disabled>
 
@@ -156,6 +159,11 @@ footer{border-top:1px solid var(--line);padding-block:28px 48px;color:var(--mute
       <div class="opt"><input type="checkbox" name="b" id="b5" value="commuter"><label for="b5">Commuter or parking benefit</label></div>
     </fieldset>
 
+    <fieldset><legend>7. Which states do you have employees in? Tick all that apply, or none.</legend>
+      <div class="states" id="states"></div>
+      <p class="help">For each state you tick, the page shows three things where it has them: a retirement plan mandate, a paid family and medical leave program, and a state tax difference on HSA or dependent care.</p>
+    </fieldset>
+
     <button class="btn" type="submit">Show my page</button>
   </form>
 </div></section>
@@ -183,6 +191,14 @@ footer{border-top:1px solid var(--line);padding-block:28px 48px;color:var(--mute
     <h3 style="margin-top:36px">Numbers for the year</h3>
     <table><thead><tr><th scope="col">Number</th><th scope="col">2026</th><th scope="col">2027</th></tr></thead><tbody id="strip"></tbody></table>
     <p class="meta" id="stripMeta" style="margin-top:10px"></p>
+  </div></section>
+
+  <section id="stateSec" aria-labelledby="hStates" hidden><div class="wrap">
+    <h2 id="hStates">4. In your states</h2>
+    <p class="count" id="nStates"></p>
+    <p class="sub">Three areas only: retirement plan mandates, paid family and medical leave programs, and state tax on HSA and dependent care. Each line was read on the state's own page. State headcount rules count employees in that state, and you gave one number for the whole business, so read each rule against your count there.</p>
+    <div id="stateCards"></div>
+    <p class="sub" id="stateNone" style="margin-top:16px"></p>
   </div></section>
 
   <section aria-labelledby="hWays"><div class="wrap">
@@ -216,13 +232,14 @@ footer{border-top:1px solid var(--line);padding-block:28px 48px;color:var(--mute
 </div>
 </main>
 
-<footer><div class="wrap">Information, not tax or legal advice. Federal rules only; state rules and state tax are not covered. Several rows rest on proposed rules and can change. Confirm every number at its source before acting.</div></footer>
+<footer><div class="wrap">Information, not tax or legal advice. Federal rules, plus three state areas for the states ticked: retirement mandates, paid leave programs, and state tax on HSA and dependent care. Other state rules are not covered, and a state with nothing listed has not been cleared. Several rows rest on proposed rules and can change. Confirm every number at its source before acting.</div></footer>
 
 <script type="module">
-import { parse, results, daysSince } from './logic.js';
+import { parse, results, stateResults, STATES, daysSince } from './logic.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+$('states').innerHTML = Object.entries(STATES).map(([c, n]) => `<div class="opt"><input type="checkbox" name="s" id="s${c}" value="${c}"><label for="s${c}">${n}</label></div>`).join('');
 const a = parse(location.search);
 const kRaw = new URLSearchParams(location.search).get('k');
 const k = kRaw === '1' || kRaw === '2' ? kRaw : '';
@@ -234,8 +251,9 @@ if (a) {
   for (const [name, v] of [['tips', a.tips], ['ot', a.ot ? 'yes' : 'no'], ['c', a.c ? 'yes' : 'no'], ['ret', a.ret]])
     document.querySelector(`input[name="${name}"][value="${v}"]`).checked = true;
   for (const v of a.b) document.querySelector(`input[name="b"][value="${v}"]`).checked = true;
+  for (const c of a.s) $('s' + c).checked = true;
 
-  const rules = await (await fetch('rules.json')).json();
+  const [rules, st] = await Promise.all(['rules.json', 'states.json'].map(f => fetch(f).then(r => r.json())));
   const R = results(rules, a), today = new Date();
   const links = list => list.map(s => `<a href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a>`).join(' · ');
   const checked = iso => `Checked ${esc(iso)}.` + (daysSince(iso, today) > rules.stale_days ? ' <span class="stale">Checked over 90 days ago. Confirm at the source.</span>' : '');
@@ -272,6 +290,26 @@ if (a) {
   $('strip').innerHTML = rules.strip.map(s => `<tr><th scope="row" style="text-transform:none;letter-spacing:0;font-size:inherit;color:inherit;font-weight:500">${esc(s.name)}</th><td>${esc(s.n2026)}</td><td>${esc(s.n2027)}</td></tr>`).join('');
   $('stripMeta').innerHTML = `Source: ${links(rules.strip_sources)}. ${checked(rules.strip_checked)}`;
   $('wotc').innerHTML = `${esc(rules.wotc.text)} Source: ${links([rules.wotc.source])}. ${checked(rules.wotc.checked)}`;
+
+  if (a.s.length) { // question 7: one card per ticked state that has something to show
+    const S = stateResults(st, a);
+    const line = (lab, text) => text ? `<p><b>${lab}</b> ${esc(text)}</p>` : '';
+    const block = (lab, b, body) => `<div class="sb"><p><span class="lab">${lab}</span>${b.program ? `<b>${esc(b.program)}</b>` : ''}</p>${body}<p class="meta">Source: ${links(b.sources)}.</p></div>`;
+    const retDo = r => r.exempt
+      ? `You told us you have a retirement plan. An employer with its own qualified plan is exempt. ${esc(r.exempt_note || 'Check whether the state wants the exemption filed.')}`
+      : esc(r.action || (a.ret === 'notsure'
+        ? 'Ask your plan provider whether your plan counts. If it does not, register with the state program.'
+        : 'You told us you have no retirement plan. Register with the state program, or set up a plan of your own.'));
+    $('stateCards').innerHTML = S.shown.map(s => `<article class="card state"><header><h3>${esc(s.name)}</h3></header>`
+      + (s.ret ? block('Retirement plan mandate', s.ret, line('Who it covers:', s.ret.who) + line('Deadline:', s.ret.deadline) + line('Penalty:', s.ret.penalty) + line('', s.ret.note) + `<p><span class="lab">Do this</span>${retDo(s.ret)}</p>`) : '')
+      + (s.leave ? block('Paid family and medical leave', s.leave, `<div class="years"><div><span class="lab">2026</span>${esc(s.leave.n2026)}</div><div><span class="lab">2027</span>${esc(s.leave.n2027)}</div></div>` + line('', s.leave.note)) : '')
+      + (s.tax ? block('State income tax', s.tax, s.tax.lines.map(t => `<p>${esc(t)}</p>`).join('')) : '')
+      + `<p class="meta">${checked(st.checked)}</p></article>`).join('');
+    const n = S.shown.length, of = a.s.length;
+    $('nStates').textContent = of === 1 ? (n ? 'The state you ticked has something listed.' : 'Nothing is listed for the state you ticked.') : `${n} of the ${of} states you ticked ${n === 1 ? 'has' : 'have'} something listed.`;
+    $('stateNone').textContent = S.none.length ? `Nothing listed for ${S.none.join(', ')}. That means this page has no line to show in these three areas. It is not a finding that the state has no rule.` : '';
+    $('stateSec').hidden = false;
+  }
 
   const C = rules.contact, ref = k ? ` (ref ${k})` : '';
   const contact = `${esc(C.name)}, <a href="mailto:${esc(C.email)}?subject=${encodeURIComponent('Employer credits page' + ref)}">${esc(C.email)}</a>, <a href="tel:${esc(C.phone.replace(/\D/g, ''))}">${esc(C.phone)}</a>`;
